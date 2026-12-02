@@ -98,10 +98,9 @@ export async function findSchedulesForSurgeon(userId: string) {
 }
 
 /*
- * Stage 3D read projection for the theatre-day workspace. It is deliberately
- * separate from findSchedules(): the public /api/schedules response shape is
- * preserved, while the workspace can evaluate staff and equipment allocations
- * without issuing one detail request per case.
+ * Deliberately separate from findSchedules(): the /api/schedules response shape
+ * stays as it is, while the workspace gets staff and equipment allocations in
+ * one query instead of a detail request per case.
  */
 export async function findSchedulesForWorkspace(options?: {
   assignedUserId?: string;

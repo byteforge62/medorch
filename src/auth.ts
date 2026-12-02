@@ -218,9 +218,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 }
             }
 
-            /* sessionVersion is bumped when an account is suspended or its
-               password changes. Checking it on every token read invalidates
-               already-issued JWTs without keeping a session table. */
+            /* Checking the version on every token read is what makes a status
+               change or password reset invalidate already-issued JWTs, without
+               keeping a session table. */
             if (typeof token.id === "string") {
                 const currentUser = await prisma.user.findUnique({
                     where: { id: token.id },

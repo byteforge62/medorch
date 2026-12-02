@@ -22,8 +22,6 @@ import type { PatientRegistrationInput } from "@/server/validation/user.validati
 import { prisma } from "@/server/db/prisma";
 import { createAuditLog } from "@/server/repositories/audit.repository";
 
-/* Verification and reset tokens are separate kinds with separate lifetimes, so
-   each gets its own generator rather than a shared "token(options)" helper. */
 const EMAIL_VERIFICATION_EXPIRY_MINUTES = 30;
 const PASSWORD_RESET_EXPIRY_MINUTES = 15;
 
@@ -53,8 +51,8 @@ function getPasswordResetExpiry(): Date {
   return new Date(Date.now() + PASSWORD_RESET_EXPIRY_MINUTES * 60 * 1000);
 }
 
-/* One transport for both messages. Configuration is checked here rather than at
-   module load so a missing SMTP setting only fails the send, not the whole app. */
+/* Built per send, so a missing SMTP setting fails that send instead of
+   throwing while the module loads. */
 function createMailContext() {
   const smtpUser = process.env.SMTP_USER;
   const smtpPassword = process.env.SMTP_APP_PASSWORD;

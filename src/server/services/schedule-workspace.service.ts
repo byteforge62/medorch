@@ -37,8 +37,8 @@ function serializeSchedule(
     endTime: iso(schedule.endTime),
     status: schedule.status,
     priority: schedule.priority,
-    /* OT staff run the list but do not get clinical notes or patient contact
-       details; the workspace query only selects what this mapper needs. */
+    /* OT staff see the theatre list, not the clinical record, so notes are
+       withheld here as well as in the query's select. */
     clinicalNotes:
       role === "OT_STAFF" ? null : schedule.clinicalNotes,
     patient: schedule.patient

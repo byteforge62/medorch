@@ -456,8 +456,7 @@ export function SchedulesWorkspace({
     [navigateToDate, selectedDateKey],
   );
 
-  /* Show the new status immediately, then refresh from the server. The
-     optimistic value only buys a frame of responsiveness; the refresh is what
+  /* The optimistic value only covers the round trip; the refresh is what
      makes the board authoritative again. */
   const handleStatusUpdated = useCallback(
     (scheduleId: string, status: WorkspaceSchedule['status']) => {

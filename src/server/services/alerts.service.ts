@@ -109,8 +109,8 @@ export async function updateAlertById(
 
   const updateData = { ...data };
 
-  /* isRead is the convenient flag; readAt is what the register displays and
-     sorts by, so keep the two in step. */
+  /* isRead drives the filters; readAt is the timestamp the register shows.
+     Writing them together keeps the two from disagreeing. */
   if (data.isRead !== undefined) {
     Object.assign(updateData, {
       readAt: data.isRead ? new Date() : null,

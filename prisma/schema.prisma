@@ -363,8 +363,8 @@ model VerificationEmailRequest {
   emailHash String
   ipHash    String
   createdAt DateTime @default(now())
-  /// EMAIL_VERIFICATION, PASSWORD_RESET or LOGIN_ATTEMPT; each has its own
-  /// rate-limit window.
+  /// EMAIL_VERIFICATION, PASSWORD_RESET or LOGIN_ATTEMPT. Limits are counted
+  /// per purpose, so one flow cannot exhaust another's allowance.
   purpose String @default("EMAIL_VERIFICATION")
 
   @@index([purpose,emailHash, createdAt])
