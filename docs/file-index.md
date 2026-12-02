@@ -86,12 +86,10 @@ Other:
 ## Shared infrastructure
 
 - `src/server/api/response.ts`: response envelopes.
-- `src/server/api/validation.ts`: malformed JSON handling and Zod parsing helper.
+- `src/server/api/validation.ts`: malformed JSON handling.
 - `src/server/api/request-id.ts`: request correlation ID.
-- `src/server/api/error.ts`: Prisma/domain error message mapping utilities.
 - `src/lib/api/client.ts`: browser-side API client.
 - `src/server/db/prisma.ts`: Prisma singleton.
-- `src/lib/env.ts`: environment validation.
 - `src/components/layout/`: `AppShell`, `Header`, `Sidebar`.
 - `src/components/dashboard/`: dashboards and operational widgets.
 - `src/features/schedules/components/`: schedule calendar, card, filters, form, list, status actions/badge.

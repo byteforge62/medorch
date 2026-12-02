@@ -69,6 +69,9 @@ function messageOf(error: unknown) {
   return error instanceof Error ? error.message : 'The service did not respond.';
 }
 
+/* The list endpoint does not include staff and equipment, so open cases in the
+   next two weeks are detailed individually. In-progress cases are always
+   included, even if their start time is in the past. */
 async function fetchDetails(schedules: Schedule[]) {
   const today = startOfDay(new Date());
   const horizon = addDays(new Date(), 14);
@@ -141,6 +144,8 @@ export function AdminDashboard() {
         setRefreshing(true);
       }
 
+      /* One failing source must not blank the whole dashboard. allSettled lets
+         each panel show its own stale or unavailable state. */
       const [rooms, schedules, equipment, alerts, doctors, users, audit] =
         await Promise.allSettled([
           apiClient.get<Room[]>('/api/ot-rooms'),

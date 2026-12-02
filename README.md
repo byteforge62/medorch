@@ -31,7 +31,7 @@ PostgreSQL.
 | Database | PostgreSQL with Prisma 7 (`@prisma/adapter-pg`) |
 | Auth | Auth.js (NextAuth v5) credentials provider |
 | Validation | Zod |
-| Email | Nodemailer / Resend |
+| Email | Nodemailer over SMTP |
 | Tests | Node test runner (`tsx`), Playwright |
 | CI | GitHub Actions |
 
@@ -82,9 +82,10 @@ credentials live in `prisma/demo-data.ts` and are not reproduced here.
 | `DATABASE_URL` | PostgreSQL connection string used by Prisma and the app |
 | `TEST_DATABASE_URL` | Isolated database for automated tests; loopback host and a name ending in `_test` |
 | `AUTH_SECRET` | Auth.js session/cookie signing secret |
-| `NEXTAUTH_URL` | Public origin of the application, for example `http://localhost:3000` |
+| `NEXTAUTH_URL` | Public origin of the application, for example `http://localhost:3000`; also used to build verification and reset links |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Optional Google OAuth credentials |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Outbound email for verification and password reset |
+| `SMTP_USER`, `SMTP_APP_PASSWORD` | SMTP credentials used by Nodemailer for verification and password-reset mail |
+| `EMAIL_FROM` | Sender address on outbound mail |
 
 Only `.env.example` is committed. Real values belong in `.env` or a deployment
 secret store and must never be committed.
@@ -155,6 +156,12 @@ docs/             Architecture, API, data model and testing documentation
 
 ## Documentation
 
+The complete documentation book starts at [docs/README.md](docs/README.md). It
+covers architecture, authentication, permissions, the scheduling engine, the
+database, every module, testing, security, deployment and known limitations.
+
+Older topic notes:
+
 - [Architecture](docs/architecture.md)
 - [API reference](docs/api-reference.md)
 - [Data model](docs/data-model.md)
@@ -166,8 +173,10 @@ docs/             Architecture, API, data model and testing documentation
 
 ## Limitations
 
-- Email delivery requires `RESEND_API_KEY` (or equivalent SMTP configuration);
-  without it, verification and reset messages are not delivered.
+- Email delivery requires `SMTP_USER`, `SMTP_APP_PASSWORD` and `EMAIL_FROM`;
+  without them, verification and reset messages are not delivered (the
+  account flows themselves still complete; registration reports that the
+  message could not be sent).
 - Google OAuth is optional and only enabled when its credentials are present.
 - The demo seed is synthetic development data and must not be used for real
   patient information.

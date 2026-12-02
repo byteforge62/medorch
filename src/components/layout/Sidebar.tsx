@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
+  Bell,
   Buildings,
   CalendarBlank,
   CalendarCheck,
@@ -80,6 +81,13 @@ const navItems: NavItem[] = [
     href: '/equipment',
     roles: ['ADMIN', 'DOCTOR', 'OT_STAFF'],
     icon: FirstAidKit,
+    group: 'work',
+  },
+  {
+    name: 'Alerts',
+    href: '/alerts',
+    roles: ['ADMIN', 'DOCTOR', 'OT_STAFF', 'PATIENT'],
+    icon: Bell,
     group: 'work',
   },
   {

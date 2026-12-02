@@ -79,7 +79,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const alert = await createAlert(validation.data, session.user.id);
+    /* The service, not the form, decides who may receive the alert: a
+       non-admin caller is always pinned to their own account. */
+    const alert = await createAlert(validation.data, session.user);
 
     return apiSuccess(alert, 200);
   } catch (error) {

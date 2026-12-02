@@ -1,5 +1,8 @@
 import type { ScheduleStatus, UserRole } from "@/generated/prisma/client";
 
+/* The lifecycle is deliberately a graph, not a free-form status field: a case
+   cannot jump from scheduled straight to completed, and closed cases stay
+   closed. */
 const ALLOWED_STATUS_TRANSITIONS = {
   SCHEDULED: ["CONFIRMED", "CANCELLED"],
   CONFIRMED: ["IN_PROGRESS", "DELAYED", "CANCELLED"],
@@ -34,6 +37,8 @@ export function redactScheduleClinicalNotes<
   };
 }
 
+/* OT staff can run a case without seeing the patient's contact details or the
+   clinical notes. Redaction happens on the server, before the payload leaves. */
 export function redactScheduleDetailsForOT<
   T extends {
     clinicalNotes?: unknown;

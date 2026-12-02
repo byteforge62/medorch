@@ -28,6 +28,9 @@ export interface ScheduleStatusActionsProps {
   bare?: boolean;
 }
 
+/* This table mirrors the server's transition graph for the buttons, but it is
+   not the authority: the status API re-checks every transition and rejects
+   anything this table gets wrong. */
 const STATUS_ACTIONS: Record<ScheduleStatus, StatusAction[]> = {
   SCHEDULED: [
     { targetStatus: 'CONFIRMED', label: 'Confirm', variant: 'primary' },

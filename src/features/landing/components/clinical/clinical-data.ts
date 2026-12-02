@@ -618,30 +618,3 @@ export const roleScopes = [
     cannot: ['No clinical records', 'No directory or room data', 'No scheduling control'],
   },
 ] as const;
-
-export type AuditEntry = {
-  time: string;
-  actor: string;
-  role: string;
-  action: string;
-  entity: string;
-};
-
-export const auditSample: AuditEntry[] = [
-  { time: '10:24:08', actor: 'A. Okafor', role: 'OT staff', action: 'Signed in · session started', entity: 'User · OT staff' },
-  { time: '10:21:41', actor: 'M. Lindqvist', role: 'Administrator', action: 'Account approved · doctor role', entity: 'User · pending' },
-  { time: '10:18:12', actor: 'M. Lindqvist', role: 'Administrator', action: 'Room state changed · turnover', entity: 'OT Room · OT-03' },
-  { time: '10:11:57', actor: 'S. Haddad', role: 'Doctor', action: 'Signed in · session started', entity: 'User · Doctor' },
-  { time: '10:04:30', actor: 'M. Lindqvist', role: 'Administrator', action: 'Department updated · Orthopaedics', entity: 'Department · Orthopaedics' },
-  { time: '09:58:02', actor: 'A. Okafor', role: 'OT staff', action: 'Signed out · session ended', entity: 'User · OT staff' },
-  { time: '09:51:19', actor: 'M. Lindqvist', role: 'Administrator', action: 'Equipment registered · Laparoscopy stack', entity: 'Equipment · L-07' },
-  { time: '09:47:44', actor: 'R. Mensah', role: 'Patient', action: 'Signed in · session started', entity: 'User · Patient' },
-];
-
-export const stackNotes = [
-  ['Application', 'Next.js 16 · React 19', 'Server-rendered records with client-side operational views.'],
-  ['Data', 'Prisma 7 · PostgreSQL', 'Relational records with schema-enforced relations.'],
-  ['Identity', 'NextAuth · JWT sessions', 'Session versioning and server-side permission checks.'],
-  ['Validation', 'Zod · server-enforced', 'Every write validated at the API boundary.'],
-  ['Audit', 'Attributed event log', 'Actor, action, entity and timestamp kept for review.'],
-] as const;

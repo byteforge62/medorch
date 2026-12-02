@@ -70,6 +70,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     .update(clientIp)
                     .digest("hex");
 
+                /* Rate-limit records store hashes, not the email or IP, so the
+                   table is useless to anyone who reads a database dump. */
                 if (!(await isLoginAttemptAllowed(emailHash, ipHash))) {
                     return null;
                 }
@@ -82,6 +84,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     ? await verifyPassword(credentials.password, user.passwordHash)
                     : false;
 
+                /* Unknown address and wrong password take the same path on
+                   purpose: the error must not reveal which accounts exist. */
                 if (!user || !passwordValid) {
                     await recordVerificationEmailRequest(
                         emailHash,
@@ -96,6 +100,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     throw new EmailNotVerifiedError();
                 }
 
+                /* Pending accounts get their own code so the login page can
+                   say "awaiting approval" instead of "wrong password". */
                 if (user.status !== "ACTIVE") {
                     throw new AccountPendingApprovalError();
                 }
@@ -212,6 +218,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 }
             }
 
+            /* sessionVersion is bumped when an account is suspended or its
+               password changes. Checking it on every token read invalidates
+               already-issued JWTs without keeping a session table. */
             if (typeof token.id === "string") {
                 const currentUser = await prisma.user.findUnique({
                     where: { id: token.id },

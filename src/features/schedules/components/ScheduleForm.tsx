@@ -186,6 +186,8 @@ export function ScheduleForm({
 
   if (!isOpen) return null;
 
+  /* The dialog is hand-rolled rather than a native <dialog>, so focus has to
+     be kept inside it while it is open: Tab and Shift+Tab wrap at the edges. */
   const handleDialogKeyDown = (
     event: React.KeyboardEvent<HTMLDivElement>,
   ) => {
@@ -218,6 +220,8 @@ export function ScheduleForm({
   };
 
   // Filter OT rooms by department if selected
+  /* Filtering the select is a convenience, not a rule. The API independently
+     rejects a theatre that belongs to another department. */
   const availableOtRooms = departmentId
     ? otRooms.filter((room) => room.departmentId === departmentId)
     : otRooms;

@@ -37,6 +37,8 @@ function serializeSchedule(
     endTime: iso(schedule.endTime),
     status: schedule.status,
     priority: schedule.priority,
+    /* OT staff run the list but do not get clinical notes or patient contact
+       details; the workspace query only selects what this mapper needs. */
     clinicalNotes:
       role === "OT_STAFF" ? null : schedule.clinicalNotes,
     patient: schedule.patient
@@ -136,6 +138,8 @@ export async function getScheduleWorkspace(
     ? await Promise.all([getPatients(), getDoctors()])
     : [[], []];
 
+  /* The server's "today" is only a first guess; the browser replaces it once
+     it knows the local calendar day (see SchedulesWorkspace). */
   const today = new Date();
   const todayKey = [
     today.getFullYear(),

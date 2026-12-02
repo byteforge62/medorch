@@ -64,33 +64,6 @@ export async function createSchedule(data: {
   return createScheduleRecord(data);
 }
 
-export async function updateScheduleById(
-  id: string,
-  data: {
-    patientId?: string;
-    departmentId?: string;
-    otRoomId?: string;
-    surgeonId?: string;
-    procedure?: string;
-    scheduledDate?: Date;
-    startTime?: Date;
-    endTime?: Date;
-    priority?:
-    | "ELECTIVE"
-    | "URGENT"
-    | "EMERGENCY";
-    clinicalNotes?: string | null;
-  },
-) {
-  const existingSchedule = await findScheduleById(id);
-
-  if (!existingSchedule) {
-    throw new Error("SCHEDULE_NOT_FOUND");
-  }
-
-  return updateScheduleRecord(id, data);
-}
-
 export async function updateScheduleStatusById(
   id: string,
   status:
@@ -207,6 +180,9 @@ export async function createScheduleWithValidation(
     throw new Error("INVALID_TIME_RANGE");
   }
 
+  /* Readable checks run first so the user gets "surgeon double-booked" rather
+     than a raw constraint name. The GiST exclusion constraints still decide
+     the race when two requests pass this check at the same instant. */
   const conflicts = await findScheduleConflicts({
     patientId: data.patientId,
     otRoomId: data.otRoomId,
@@ -285,6 +261,8 @@ export async function updateScheduleWithValidation(
     throw new Error("SCHEDULE_NOT_FOUND");
   }
 
+  /* Completed and cancelled cases are the record of what happened. Editing
+     them after the fact would rewrite history that has already been audited. */
   if (
     existingSchedule.status === "COMPLETED" ||
     existingSchedule.status === "CANCELLED"
@@ -292,6 +270,9 @@ export async function updateScheduleWithValidation(
     throw new Error("SCHEDULE_IMMUTABLE");
   }
 
+  /* A PATCH usually carries only the fields the user touched. Fill the rest
+     from the stored case so the conflict check sees the schedule as it will
+     exist after the update, not a half-populated object. */
   const patientId =
     data.patientId ?? existingSchedule.patientId;
 

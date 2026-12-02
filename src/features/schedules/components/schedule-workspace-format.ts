@@ -11,7 +11,7 @@ import {
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-export function parseDateValue(value: Date | string): Date | null {
+function parseDateValue(value: Date | string): Date | null {
   const date = value instanceof Date ? value : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
@@ -51,24 +51,7 @@ export function addDaysLocal(date: Date, days: number): Date {
   return next;
 }
 
-export function startOfLocalDay(value: Date | string): Date | null {
-  const date = parseDateValue(value);
-
-  if (!date) return null;
-
-  date.setHours(0, 0, 0, 0);
-  return date;
-}
-
-export function endOfLocalDay(value: Date | string): Date | null {
-  const start = startOfLocalDay(value);
-
-  if (!start) return null;
-
-  return addDaysLocal(start, 1);
-}
-
-export function minutesOfLocalDay(value: Date | string): number | null {
+function minutesOfLocalDay(value: Date | string): number | null {
   const date = parseDateValue(value);
 
   if (!date) return null;
@@ -330,18 +313,3 @@ export const ROOM_STATUS_DOT: Record<WorkspaceRoomStatus, string> = {
   MAINTENANCE: ROOM_STATUS.MAINTENANCE.dot,
   DISABLED: ROOM_STATUS.DISABLED.dot,
 };
-
-export function formatMonthDay(key: string): string {
-  const date = parseLocalDateKey(key);
-
-  if (!date) return '—';
-
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-  }).format(date);
-}
-
-export function getDateKeyFromInput(value: string): string {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : localDateKey(new Date());
-}

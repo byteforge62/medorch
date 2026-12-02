@@ -162,6 +162,8 @@ export function AlertsWorkspace() {
     [],
   );
 
+  /* Recipients and schedules are only needed once someone opens the composer,
+     so they are fetched lazily rather than on every visit to the page. */
   const loadComposerOptions = useCallback(async () => {
     if (optionsLoaded || optionsLoading) return;
 
@@ -294,6 +296,8 @@ export function AlertsWorkspace() {
     [requestAlerts],
   );
 
+  /* Unread first, then newest. The register is meant to be worked from the
+     top, not read like a chronological log. */
   const orderedAlerts = useMemo(
     () =>
       [...alerts].sort((a, b) => {
@@ -626,7 +630,7 @@ export function AlertsWorkspace() {
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant={severity.badge}>{severity.label}</Badge>
 
-                          <span className="text-ink-subtle font-mono text-[10px] tracking-[0.08em] uppercase">
+                          <span className="text-ink-subtle font-mono text-[11px] tracking-[0.08em] uppercase">
                             {alert.type}
                           </span>
 
@@ -649,7 +653,7 @@ export function AlertsWorkspace() {
                           {alert.message}
                         </p>
 
-                        <div className="text-ink-subtle mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] tracking-[0.04em]">
+                        <div className="text-ink-subtle mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-[0.04em]">
                           <time dateTime={alert.createdAt}>
                             {formatStamp(alert.createdAt)}
                           </time>
@@ -806,7 +810,7 @@ export function AlertsWorkspace() {
                     </Field>
                   ) : (
                     <div className="border-rule bg-surface-subtle rounded-[var(--radius-control)] border px-3 py-2.5">
-                      <p className="text-ink-subtle text-[9px] font-semibold tracking-[0.07em] uppercase">
+                      <p className="text-ink-subtle text-[11px] font-semibold tracking-[0.07em] uppercase">
                         Recipient
                       </p>
                       <p className="text-ink mt-1 text-[12px] font-medium">
@@ -882,7 +886,7 @@ export function AlertsWorkspace() {
                 <>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="border-rule bg-surface-subtle rounded-[var(--radius-control)] border px-3 py-2.5">
-                      <p className="text-ink-subtle text-[9px] font-semibold tracking-[0.07em] uppercase">
+                      <p className="text-ink-subtle text-[11px] font-semibold tracking-[0.07em] uppercase">
                         Recipient
                       </p>
                       <p className="text-ink mt-1 text-[12px] font-medium">
@@ -893,7 +897,7 @@ export function AlertsWorkspace() {
                     </div>
 
                     <div className="border-rule bg-surface-subtle rounded-[var(--radius-control)] border px-3 py-2.5">
-                      <p className="text-ink-subtle text-[9px] font-semibold tracking-[0.07em] uppercase">
+                      <p className="text-ink-subtle text-[11px] font-semibold tracking-[0.07em] uppercase">
                         Signal
                       </p>
                       <p className="text-ink mt-1 text-[12px] font-medium">

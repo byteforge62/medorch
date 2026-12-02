@@ -1,0 +1,108 @@
+# 24 — Deployment
+
+## What is committed
+
+- A standard Next.js 16 application (`next build` / `next start`).
+- PostgreSQL 17 as the only stateful dependency.
+- GitHub Actions CI for validation, tests and build.
+- `docker-compose.yml` for local PostgreSQL only.
+
+## What is not committed
+
+- No `Dockerfile`.
+- No `vercel.json`, `netlify.toml`, `fly.toml`, Render manifest or Kubernetes
+  manifests.
+- No infrastructure-as-code or migration runner for production.
+- No hosting-specific environment configuration.
+
+Deployment is therefore **not configured in this repository** and has not been
+verified. The steps below are the minimum a standard Node host would need; they
+are not a claim that a deployment exists.
+
+## Build requirements
+
+- Node.js 22.
+- `npm ci`.
+- `npx prisma generate` before building (the client is committed under
+  `src/generated/prisma`, but regenerating is the safe step).
+- `npm run build`.
+- A reachable PostgreSQL database for runtime, not necessarily for build.
+- Environment variables from [chapter 22](./22-Environment-Configuration.md).
+
+The production build was verified locally without a database connection; the
+application connects at request time.
+
+## Minimum deployment sequence
+
+```bash
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run build
+npm start
+```
+
+`next start` listens on port 3000 by default. A reverse proxy should terminate
+TLS and forward to it.
+
+## Required production configuration
+
+| Item | Requirement |
+| --- | --- |
+| Database | Managed PostgreSQL 17 (or compatible), reachable from the app |
+| `DATABASE_URL` | Production connection string with a least-privilege role |
+| `AUTH_SECRET` | Strong, unique, stored as a secret |
+| `NEXTAUTH_URL` | Exact public HTTPS origin |
+| `AUTH_GOOGLE_*`, `SMTP_*`, `EMAIL_FROM` | As needed for OAuth and mail |
+| `btree_gist` | Must be creatable/applied for the schedule constraints |
+
+The overlap migration must run in production; without it the engine loses its
+race-safe database guarantee.
+
+## Operational considerations
+
+- **Sessions** are JWT; no shared session store is required. All instances must
+  share the same `AUTH_SECRET`.
+- **Migrations** should be applied once per release before starting new
+  instances. `migrate deploy` does not prompt.
+- **Time zone** — set `TZ` deliberately. Server-side `Intl` formatting uses the
+  process time zone, while schedule instants are absolute.
+- **Email** — Gmail SMTP is suitable for a demo, not for production volume. Use
+  a transactional provider and update `src/server/email/*` accordingly.
+- **Rate limiting** is database-backed and therefore shared across instances.
+- **Audit** grows without retention policy; plan for archival.
+- **Backups** are the host's responsibility.
+- **Security headers** (CSP, HSTS) should be set at the proxy or in
+  `next.config.ts`; they are not currently configured.
+
+## Health and readiness
+
+The application has no `/health` endpoint. A load balancer can use the public
+landing page (`/`) or the login page for a liveness probe. A database-aware
+readiness probe would require adding an endpoint; none exists.
+
+## Rollback
+
+- Application: deploy the previous build.
+- Database: migrations are forward-only; a rollback requires a reverse
+  migration or a restore. The overlap constraints and later token tables should
+  not be dropped in a running system without understanding the effect on
+  scheduling and auth.
+
+## What must be verified before calling a deployment live
+
+1. `prisma migrate deploy` completed and `btree_gist` constraints exist.
+2. Sign-in, sign-out and session invalidation work over HTTPS.
+3. Registration, verification and approval work (or registration is disabled).
+4. Schedule creation rejects a real overlap and accepts an adjacent booking.
+5. OT staff are scoped and redacted; patients see only their own data.
+6. Email links point at the public origin.
+7. Backups and monitoring exist.
+
+This repository has not performed those checks against a deployed environment.
+
+## Related chapters
+
+- [Environment configuration](./22-Environment-Configuration.md)
+- [Security](./19-Security.md)
+- [Known limitations](./26-Known-Limitations.md)

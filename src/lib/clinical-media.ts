@@ -1,7 +1,6 @@
 import type { StaticImageData } from 'next/image';
 
 import anaesthesiaWorkstation from '@/assets/clinical/anaesthesia-workstation.webp';
-import blurMap from '@/assets/clinical/blur.json';
 import clinicalCorridor from '@/assets/clinical/clinical-corridor.webp';
 import clinicalCorridorTeam from '@/assets/clinical/clinical-corridor-team.webp';
 import patientMonitor from '@/assets/clinical/patient-monitor.webp';
@@ -43,7 +42,6 @@ type ClinicalMediaEntry = {
   purpose: string;
 };
 
-const blur = blurMap as Record<string, string>;
 
 export const clinicalMedia: Record<ClinicalMediaKey, ClinicalMediaEntry> = {
   'theatre-suite': {
@@ -119,64 +117,3 @@ export const clinicalMedia: Record<ClinicalMediaKey, ClinicalMediaEntry> = {
     purpose: 'Department and workforce environment context.',
   },
 };
-
-export function blurFor(key: ClinicalMediaKey) {
-  return blur[key];
-}
-
-/*----------------------------------------------------------------------
-  Category → plate mapping for the equipment register. The register is
-  keyed by the categories the database actually carries, so a new
-  category simply falls back to the generic plant plate rather than
-  inventing an image.
----------------------------------------------------------------------- */
-
-export function equipmentPlate(category: string, name = ''): ClinicalMediaKey {
-  const value = `${category} ${name}`.toLowerCase();
-
-  if (value.includes('monitor') || value.includes('ecg')) {
-    return 'vitals-monitor';
-  }
-  if (value.includes('anaesthesia') || value.includes('ventilator')) {
-    return 'anaesthesia-workstation';
-  }
-  if (value.includes('light') || value.includes('table')) {
-    return 'theatre-suite';
-  }
-  if (value.includes('ultrasound') || value.includes('imaging')) {
-    return 'patient-monitor';
-  }
-  if (value.includes('steril') || value.includes('suction')) {
-    return 'theatre-plant';
-  }
-  return 'theatre-plant';
-}
-
-/*----------------------------------------------------------------------
-  Department identity. The four seeded divisions map to a specialty
-  plate; anything else receives the theatre environment plate and a
-  neutral glyph, never an unrelated image.
----------------------------------------------------------------------- */
-
-export function departmentPlate(name: string): ClinicalMediaKey {
-  const value = name.toLowerCase();
-
-  if (value.includes('cardio')) return 'vitals-monitor';
-  if (value.includes('neuro')) return 'theatre-suite';
-  if (value.includes('ortho')) return 'theatre-plant';
-  if (value.includes('general')) return 'treatment-room';
-
-  return 'clinical-corridor';
-}
-
-export function departmentGlyph(
-  name: string,
-): 'theatre' | 'anaesthesia' | 'sterile' | 'imaging' {
-  const value = name.toLowerCase();
-
-  if (value.includes('cardio')) return 'anaesthesia';
-  if (value.includes('neuro')) return 'imaging';
-  if (value.includes('ortho')) return 'sterile';
-
-  return 'theatre';
-}

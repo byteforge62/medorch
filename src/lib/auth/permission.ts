@@ -1,5 +1,10 @@
 import { UserRole } from "@/generated/prisma/enums";
 
+/*
+ * One matrix, two consumers: the API uses it to authorize, and the UI uses it
+ * to decide which controls to show. Hiding a button is a courtesy; the API
+ * check is the actual boundary.
+ */
 export const ROLE_PERMISSIONS = {
     ADMIN: [
     "users:read",

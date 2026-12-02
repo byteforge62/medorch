@@ -88,6 +88,7 @@ model User {
   email        String     @unique
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens PasswordResetToken[]
+  /// Bumped on suspension or password change to invalidate issued JWTs.
   sessionVersion Int @default(0)
   emailVerifiedAt DateTime?
   passwordHash String
@@ -215,6 +216,8 @@ model Schedule {
   surgeonId     String
   createdById   String
   procedure     String
+  /// Calendar day shown in the theatre list. startTime and endTime are the
+  /// actual instants used for overlap checks; scheduledDate is not derived.
   scheduledDate DateTime
   startTime     DateTime
   endTime       DateTime
@@ -266,6 +269,7 @@ model ScheduleEquipment {
   scheduleId  String
   equipmentId String
   assignedAt  DateTime  @default(now())
+  /// Null while the equipment is still claimed by this case.
   releasedAt  DateTime?
 
   schedule  Schedule  @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
@@ -359,6 +363,8 @@ model VerificationEmailRequest {
   emailHash String
   ipHash    String
   createdAt DateTime @default(now())
+  /// EMAIL_VERIFICATION, PASSWORD_RESET or LOGIN_ATTEMPT; each has its own
+  /// rate-limit window.
   purpose String @default("EMAIL_VERIFICATION")
 
   @@index([purpose,emailHash, createdAt])

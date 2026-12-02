@@ -49,26 +49,3 @@ export function SkeletonCard({
   );
 }
 
-/** A grid of skeleton cards with an announced loading status. */
-export function SkeletonGrid({
-  count = 3,
-  label = 'Loading operational records',
-  className = 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3',
-}: {
-  count?: number;
-  label?: string;
-  className?: string;
-}) {
-  return (
-    <div>
-      <p role="status" className="sr-only">
-        {label}
-      </p>
-      <div className={className}>
-        {Array.from({ length: count }).map((_, index) => (
-          <SkeletonCard key={index} />
-        ))}
-      </div>
-    </div>
-  );
-}

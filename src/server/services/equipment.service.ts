@@ -71,6 +71,9 @@ await recordAudit({
 return equipment;
 }
 
+/* Status is the register's operational flag (available, in use, maintenance,
+   retired). It is separate from a case assignment, which is why releasing an
+   assignment is a different call. */
 export async function updateEquipmentStatusById(
   id: string,
   status: EquipmentStatus,

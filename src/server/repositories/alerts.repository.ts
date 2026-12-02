@@ -9,6 +9,9 @@ export type FindAlertsFilter = {
   type?: AlertType;
 };
 
+/* Filters are built only from the fields that were actually supplied; an
+   undefined filter must not silently become `userId: undefined` and widen the
+   query. */
 export async function findAlerts(filter: FindAlertsFilter) {
   const where: {
     userId?: string;

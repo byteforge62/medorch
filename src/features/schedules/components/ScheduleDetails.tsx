@@ -387,13 +387,18 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
     }
   };
 
-  const handleReleaseEquipment = async (equipmentId: string) => {
+  const handleReleaseEquipment = async (assignmentId: string) => {
     setActionLoading(true);
     setError('');
 
     try {
+      /*
+       * The release endpoint is keyed by the ScheduleEquipment assignment id,
+       * not the Equipment id. Both are UUIDs, so passing the wrong one fails
+       * only at request time (404) and is easy to miss in review.
+       */
       await apiClient.patch(
-        `/api/schedules/${scheduleId}/equipment/${equipmentId}`,
+        `/api/schedules/${scheduleId}/equipment/${assignmentId}`,
         {},
       );
 
@@ -1095,7 +1100,7 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
                         type="button"
                         disabled={actionLoading}
                         onClick={() =>
-                          void handleReleaseEquipment(assignment.equipmentId)
+                          void handleReleaseEquipment(assignment.id)
                         }
                         className="text-danger shrink-0 text-[11.5px] font-semibold disabled:opacity-50"
                       >

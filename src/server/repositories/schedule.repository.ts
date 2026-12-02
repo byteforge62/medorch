@@ -469,6 +469,9 @@ export async function updateScheduleStatus(
   actorUserId?: string
 ) {
   return prisma.$transaction(async (tx) => {
+    /* Compare-and-set: if another user changed the status while this request
+       was in flight, count is 0 and we report a conflict instead of silently
+       overwriting their decision. */
     const update = await tx.schedule.updateMany({
       where: {
         id,
@@ -567,6 +570,12 @@ export async function findSurgeonById(id: string) {
   });
 }
 
+/*
+ * Half-open interval overlap: [start, end). A case ending at 10:00 and one
+ * starting at 10:00 do not collide, which is what lets theatres run back-to-
+ * back lists. Cancelled and completed cases are ignored because they no longer
+ * hold the room, surgeon or patient.
+ */
 export async function findScheduleConflicts(data: {
   patientId: string;
   otRoomId: string;

@@ -542,26 +542,3 @@ export function EquipmentCard({
     </article>
   );
 }
-
-/*----------------------------------------------------------------------
-  Section rail label
-  ----------------------------------------------------------------------
-  A quiet heading used above the card families inside a dashboard grid.
----------------------------------------------------------------------- */
-
-export function CardSectionLabel({
-  children,
-  aside,
-}: {
-  children: React.ReactNode;
-  aside?: React.ReactNode;
-}) {
-  return (
-    <div className="mb-2 flex items-baseline justify-between gap-3">
-      <p className="text-ink-muted text-[10px] font-semibold tracking-[0.1em] uppercase">
-        {children}
-      </p>
-      {aside ? <div className="text-ink-subtle text-[10px]">{aside}</div> : null}
-    </div>
-  );
-}

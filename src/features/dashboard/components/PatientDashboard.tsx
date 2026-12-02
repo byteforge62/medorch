@@ -162,7 +162,7 @@ function AppointmentRow({ appointment }: { appointment: Appointment }) {
       className="hover:border-cobalt/25 hover:bg-cobalt-soft/20 group flex items-center gap-4 rounded-[var(--radius-md)] border border-transparent px-3 py-3 transition-colors"
     >
       <span className="bg-surface-muted flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[9px]">
-        <span className="text-ink-subtle text-[9px] leading-none font-semibold tracking-[0.08em]">
+        <span className="text-ink-subtle text-[10.5px] leading-none font-semibold tracking-[0.08em]">
           {parts.month}
         </span>
         <span className="text-foreground mt-0.5 text-[15px] leading-none font-semibold tabular-nums">

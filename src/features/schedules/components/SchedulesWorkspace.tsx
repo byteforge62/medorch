@@ -419,6 +419,9 @@ export function SchedulesWorkspace({
     }
   }, [announce, selectedSchedule]);
 
+  /* Within the loaded week a date change is local state plus a history entry.
+     Crossing a week boundary needs the server, because that is where the next
+     week's schedules come from. */
   const navigateToDate = useCallback(
     (nextKey: string) => {
       if (!parseLocalDateKey(nextKey)) {
@@ -453,6 +456,9 @@ export function SchedulesWorkspace({
     [navigateToDate, selectedDateKey],
   );
 
+  /* Show the new status immediately, then refresh from the server. The
+     optimistic value only buys a frame of responsiveness; the refresh is what
+     makes the board authoritative again. */
   const handleStatusUpdated = useCallback(
     (scheduleId: string, status: WorkspaceSchedule['status']) => {
       setWeekState((current) => ({
