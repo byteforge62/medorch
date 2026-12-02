@@ -19,6 +19,25 @@ Deployment is therefore **not configured in this repository** and has not been
 verified. The steps below are the minimum a standard Node host would need; they
 are not a claim that a deployment exists.
 
+## Deploy gate
+
+`.github/workflows/deploy.yml` is the only deployment entry point. It is
+triggered by the CI workflow completing, never by the push itself, and its job
+runs only when `github.event.workflow_run.conclusion` is `success` for a `push`
+to `main` or `master` (the default branch is `master` here). A failed, cancelled
+or skipped CI run produces no deploy job at all.
+
+It checks out `github.event.workflow_run.head_sha`, so the deployed commit is
+exactly the one CI verified rather than the current tip of `main`. The job runs
+in the `production` GitHub environment, so it can use that environment's
+secrets and required reviewers.
+
+The target itself is still unset: the deploy step runs the `DEPLOY_COMMAND`
+repository variable, and while that variable is empty the workflow records "No
+deployment performed" in its summary and stops. Performing a real deploy —
+running `prisma migrate deploy`, choosing a host, and setting that variable —
+remains an open task.
+
 ## Build requirements
 
 - Node.js 22.

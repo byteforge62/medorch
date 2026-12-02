@@ -1,0 +1,84 @@
+name: Deploy
+
+# Deployment is triggered by CI finishing, not by the push itself, so a failing
+# run can never reach the deploy step: workflow_run fires for every conclusion
+# and the job below refuses anything but `success`. The optional `event == push`
+# guard keeps a green pull-request run from deploying a branch.
+#
+# Wire up a target by setting one repository variable (Settings → Secrets and
+# variables → Actions → Variables):
+#   DEPLOY_COMMAND  e.g. `npx vercel deploy --prod --token "$VERCEL_TOKEN"`
+#                   or  `docker build -t medorch . && docker push ...`
+# Until it is set the workflow runs, records that nothing was deployed, and
+# stops. Secrets referenced by the command come from the `production`
+# environment.
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    # Same branches CI watches: this repository's default branch is `master`.
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+# Never cancel a deploy halfway and never let an older one overtake a newer one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+
+    # An environment named `production` gives the deploy its own secrets and
+    # lets required reviewers hold it before anything runs.
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+
+    steps:
+      - name: Confirm the gate
+        run: |
+          echo "CI run ${{ github.event.workflow_run.id }} concluded ${{ github.event.workflow_run.conclusion }}."
+          echo "Deploying commit ${{ github.event.workflow_run.head_sha }}."
+          {
+            echo "### Deploy gate"
+            echo "- CI run: ${{ github.event.workflow_run.html_url }}"
+            echo "- Result: ${{ github.event.workflow_run.conclusion }}"
+            echo "- Commit: \`${{ github.event.workflow_run.head_sha }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v4
+        with:
+          # Deploy exactly what CI verified, not whatever main points at now.
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate
+
+      - name: Deploy
+        if: vars.DEPLOY_COMMAND != ''
+        env:
+          DEPLOY_COMMAND: ${{ vars.DEPLOY_COMMAND }}
+        run: bash -c "$DEPLOY_COMMAND"
+
+      - name: No deploy command configured
+        if: vars.DEPLOY_COMMAND == ''
+        run: |
+          echo "::notice::CI succeeded, but DEPLOY_COMMAND is not set, so nothing was deployed."
+          echo "### No deployment performed" >> "$GITHUB_STEP_SUMMARY"
+          echo "CI passed for \`${{ github.event.workflow_run.head_sha }}\`. Set the \`DEPLOY_COMMAND\` repository variable to make this workflow deploy." >> "$GITHUB_STEP_SUMMARY"
