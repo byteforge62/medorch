@@ -32,11 +32,19 @@ exactly the one CI verified rather than the current tip of `main`. The job runs
 in the `production` GitHub environment, so it can use that environment's
 secrets and required reviewers.
 
-The target itself is still unset: the deploy step runs the `DEPLOY_COMMAND`
-repository variable, and while that variable is empty the workflow records "No
-deployment performed" in its summary and stops. Performing a real deploy —
-running `prisma migrate deploy`, choosing a host, and setting that variable —
-remains an open task.
+The deploy steps are `scripts/deploy.sh`, committed so they are reviewed like
+any other change instead of living as an opaque command in repository
+settings. The script runs `prisma migrate deploy`, builds, copies `.next`,
+`public`, `prisma` and the lockfile to the host over rsync, installs
+production dependencies there and restarts the `DEPLOY_SERVICE` unit (default
+`medorch`). It reads `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`,
+`DEPLOY_SERVICE` and `DEPLOY_SSH_KEY` plus `DATABASE_URL` from the
+`production` environment.
+
+The target itself is still unset: while `DEPLOY_HOST`, `DEPLOY_USER` or
+`DEPLOY_PATH` is empty the script records "No deploy target configured" and
+stops without deploying. Choosing a host, creating the ssh user and
+directory, and setting those values remains an open task.
 
 ## Build requirements
 
