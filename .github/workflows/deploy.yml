@@ -69,6 +69,8 @@ jobs:
 
       - name: Generate Prisma client
         run: npm run prisma:generate
+        env:
+          DATABSE_URL: ${{ vars.DATABASE_URL }}
 
       - name: Deploy
         if: vars.DEPLOY_COMMAND != ''
