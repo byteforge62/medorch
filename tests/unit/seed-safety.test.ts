@@ -1,0 +1,208 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  assertSeedDatabaseTarget,
+  findScheduleConflicts,
+  isDryRunRequested,
+  isProductionSeedConfirmed,
+  planSeedWrite,
+  schedulesOverlap,
+  type ScheduleSlot,
+} from "../../prisma/seed-safety";
+
+const slot = (overrides: Partial<ScheduleSlot> = {}): ScheduleSlot => ({
+  id: "schedule-a",
+  patientId: "patient-a",
+  otRoomId: "room-a",
+  surgeonId: "surgeon-a",
+  startTime: new Date("2026-01-05T09:00:00.000Z"),
+  endTime: new Date("2026-01-05T10:00:00.000Z"),
+  status: "SCHEDULED",
+  ...overrides,
+});
+
+test("production reuses an existing row without rewriting it", () => {
+  assert.deepEqual(
+    planSeedWrite({
+      mode: "production",
+      existingId: "existing-id",
+      expectedId: "stable-id",
+    }),
+    { action: "reuse", update: false },
+  );
+});
+
+test("development keeps updating its own rows but refuses a foreign one", () => {
+  assert.deepEqual(
+    planSeedWrite({
+      mode: "development",
+      existingId: "stable-id",
+      expectedId: "stable-id",
+    }),
+    { action: "reuse", update: true },
+  );
+
+  assert.deepEqual(
+    planSeedWrite({
+      mode: "development",
+      existingId: "someone-elses-id",
+      expectedId: "stable-id",
+    }),
+    { action: "conflict" },
+  );
+
+  assert.deepEqual(
+    planSeedWrite({
+      mode: "development",
+      existingId: "someone-elses-id",
+      expectedId: "stable-id",
+      allowForeignId: true,
+    }),
+    { action: "reuse", update: true },
+  );
+});
+
+test("a missing row is always created", () => {
+  for (const mode of ["development", "production"] as const) {
+    assert.deepEqual(planSeedWrite({ mode, expectedId: "stable-id" }), {
+      action: "create",
+    });
+  }
+});
+
+test("half-open ranges touch without overlapping", () => {
+  const first = slot();
+  const adjacent = slot({
+    id: "schedule-b",
+    startTime: new Date("2026-01-05T10:00:00.000Z"),
+    endTime: new Date("2026-01-05T11:00:00.000Z"),
+  });
+
+  assert.equal(schedulesOverlap(first, adjacent), false);
+  assert.equal(
+    schedulesOverlap(first, slot({ endTime: new Date("2026-01-05T09:30:00.000Z") })),
+    true,
+  );
+});
+
+test("conflicts are reported for a shared theatre, surgeon or patient", () => {
+  const candidate = slot();
+
+  for (const shared of [
+    { otRoomId: "room-a" },
+    { surgeonId: "surgeon-a" },
+    { patientId: "patient-a" },
+  ]) {
+    const other = slot({
+      id: "schedule-b",
+      otRoomId: "room-b",
+      surgeonId: "surgeon-b",
+      patientId: "patient-b",
+      ...shared,
+    });
+
+    assert.deepEqual(
+      findScheduleConflicts(candidate, [other]).map((conflict) => conflict.id),
+      ["schedule-b"],
+      `expected a conflict when ${Object.keys(shared)[0]} matches`,
+    );
+  }
+});
+
+test("terminal cases and unrelated resources never conflict", () => {
+  const candidate = slot();
+
+  assert.deepEqual(
+    findScheduleConflicts(candidate, [
+      slot({ id: "cancelled", status: "CANCELLED" }),
+      slot({ id: "completed", status: "COMPLETED" }),
+      slot({
+        id: "elsewhere",
+        otRoomId: "room-b",
+        surgeonId: "surgeon-b",
+        patientId: "patient-b",
+      }),
+      slot({
+        id: "later",
+        startTime: new Date("2026-01-05T10:00:00.000Z"),
+        endTime: new Date("2026-01-05T11:00:00.000Z"),
+      }),
+    ]),
+    [],
+  );
+
+  assert.deepEqual(
+    findScheduleConflicts(slot({ status: "CANCELLED" }), [
+      slot({ id: "schedule-b" }),
+    ]),
+    [],
+  );
+});
+
+test("the production confirmation accepts only explicit truthy values", () => {
+  for (const value of ["true", "TRUE", "1", "yes", " true "]) {
+    assert.equal(isProductionSeedConfirmed(value), true);
+  }
+
+  for (const value of [undefined, "", "false", "0", "production"]) {
+    assert.equal(isProductionSeedConfirmed(value), false);
+  }
+
+  assert.equal(isDryRunRequested("1"), true);
+  assert.equal(isDryRunRequested(undefined), false);
+});
+
+test("the production target guard rejects loopback, test and unexpected hosts", () => {
+  const production = { mode: "production" as const };
+
+  assert.throws(() => assertSeedDatabaseTarget(undefined, production), /not configured/);
+  assert.throws(() => assertSeedDatabaseTarget("not a url", production), /valid connection/);
+
+  for (const host of ["localhost", "127.0.0.1", "[::1]"]) {
+    assert.throws(
+      () =>
+        assertSeedDatabaseTarget(
+          `postgresql://user:pass@${host}:5432/medorch`,
+          production,
+        ),
+      /loopback/,
+    );
+  }
+
+  assert.throws(
+    () =>
+      assertSeedDatabaseTarget(
+        "postgresql://user:pass@db.example.com:5432/medorch_test",
+        production,
+      ),
+    /test database/,
+  );
+
+  assert.throws(
+    () =>
+      assertSeedDatabaseTarget(
+        "postgresql://user:pass@ep-a.eu-central-1.aws.neon.tech/medorch",
+        { ...production, expectedHost: "ep-b.eu-central-1.aws.neon.tech" },
+      ),
+    /SEED_EXPECTED_HOST/,
+  );
+
+  assert.deepEqual(
+    assertSeedDatabaseTarget(
+      "postgresql://user:pass@ep-a-pooler.eu-central-1.aws.neon.tech/medorch?sslmode=require",
+      { ...production, expectedHost: "ep-a-pooler.eu-central-1.aws.neon.tech" },
+    ),
+    { host: "ep-a-pooler.eu-central-1.aws.neon.tech", database: "medorch" },
+  );
+});
+
+test("development seeding may target a loopback database", () => {
+  assert.deepEqual(
+    assertSeedDatabaseTarget(
+      "postgresql://user:pass@localhost:5432/medorch",
+      { mode: "development" },
+    ),
+    { host: "localhost", database: "medorch" },
+  );
+});

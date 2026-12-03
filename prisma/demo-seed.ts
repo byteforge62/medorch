@@ -1,23 +1,66 @@
 import { createHash } from "node:crypto";
 
+import type { Prisma } from "@/generated/prisma/client";
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "@/server/auth/password";
 
 import { DEMO_SEED_CONFIG } from "./demo-data";
+import {
+  findScheduleConflicts,
+  planSeedWrite,
+  type SeedMode,
+} from "./seed-safety";
 
-const connectionString = process.env.DATABASE_URL;
+type SeedClient = Prisma.TransactionClient;
 
-if (!connectionString) {
-  throw new Error("DATABASE_URL is not configured.");
+export type SeedTransactionHost = {
+  $transaction<T>(
+    run: (tx: SeedClient) => Promise<T>,
+    options?: { maxWait?: number; timeout?: number },
+  ): Promise<T>;
+};
+
+export type SeedSummary = {
+  mode: SeedMode;
+  dryRun: boolean;
+  anchor: string;
+  adminSource: "demo" | "existing production admin";
+  created: Record<string, number>;
+  updated: Record<string, number>;
+  reused: Record<string, number>;
+  skipped: { entity: string; key: string; reason: string }[];
+  rolledBack: boolean;
+};
+
+export type DemoSeedOptions = {
+  mode?: SeedMode;
+  dryRun?: boolean;
+  userPassword?: string;
+  anchor?: Date;
+  client?: SeedTransactionHost;
+};
+
+let seedClient: PrismaClient | undefined;
+
+function getSeedClient(): PrismaClient {
+  if (!seedClient) {
+    const connectionString = process.env.DATABASE_URL;
+
+    if (!connectionString) {
+      throw new Error("DATABASE_URL is not configured.");
+    }
+
+    seedClient = new PrismaClient({
+      adapter: new PrismaPg({ connectionString }),
+    });
+  }
+
+  return seedClient;
 }
 
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString }),
-});
-
 // Deterministic UUIDs let demo-owned records retain their IDs across repeated seed executions
-function stableId(key: string): string {
+export function stableId(key: string): string {
   const chars = createHash("sha256")
     .update(`medorch-demo:${key}`)
     .digest("hex")
@@ -41,43 +84,14 @@ function stableId(key: string): string {
   ].join("-");
 }
 
-function requiredId(
-  map: Map<string, string>,
-  key: string,
-  entity: string,
-): string {
-  const id = map.get(key);
-
-  if (!id) {
-    throw new Error(`Missing ${entity} configuration reference: ${key}`);
-  }
-
-  return id;
+export function startOfUtcDay(value: Date): Date {
+  const result = new Date(value);
+  result.setUTCHours(0, 0, 0, 0);
+  return result;
 }
 
-function ensureSeedOwnership(
-  existingId: string | undefined,
-  expectedId: string,
-  description: string,
-  allowExisting = false,
-) {
-  if (
-    existingId &&
-    existingId !== expectedId &&
-    !allowExisting
-  ) {
-    throw new Error(
-      `${description} already exists but is not owned by this demo seed. ` +
-        "No conflicting record was modified. Choose a different unique value in prisma/demo-data.ts if appropriate.",
-    );
-  }
-}
-
-function dateAtOffset(
-  anchor: Date,
-  dayOffset: number,
-  time = "00:00",
-): Date {
+// Demo timelines are anchored to the seed day, so the dashboard always has a today
+function dateAtOffset(anchor: Date, dayOffset: number, time = "00:00"): Date {
   const result = new Date(anchor);
   result.setUTCDate(result.getUTCDate() + dayOffset);
 
@@ -109,41 +123,133 @@ function dateOfBirth(value: string): Date {
   return parsed;
 }
 
-export type DemoSeedOptions = {
-  /* Production runs are opt-in and never rewrite an account that exists. */
-  allowProduction?: boolean;
-  userPassword?: string;
+function requiredId(
+  map: Map<string, string>,
+  key: string,
+  entity: string,
+): string {
+  const id = map.get(key);
+
+  if (!id) {
+    throw new Error(`Missing ${entity} configuration reference: ${key}`);
+  }
+
+  return id;
+}
+
+function createSummary(
+  mode: SeedMode,
+  dryRun: boolean,
+  anchor: Date,
+): SeedSummary {
+  return {
+    mode,
+    dryRun,
+    anchor: anchor.toISOString(),
+    adminSource: mode === "production" ? "existing production admin" : "demo",
+    created: {},
+    updated: {},
+    reused: {},
+    skipped: [],
+    rolledBack: false,
+  };
+}
+
+function tally(
+  summary: SeedSummary,
+  bucket: "created" | "updated" | "reused",
+  entity: string,
+) {
+  summary[bucket][entity] = (summary[bucket][entity] ?? 0) + 1;
+}
+
+function skip(
+  summary: SeedSummary,
+  entity: string,
+  key: string,
+  reason: string,
+) {
+  summary.skipped.push({ entity, key, reason });
+}
+
+type SeedContext = {
+  mode: SeedMode;
+  anchor: Date;
+  summary: SeedSummary;
+  adminPasswordHash: string;
+  demoPasswordHash: string;
 };
 
-export async function runDemoSeed(options: DemoSeedOptions = {}) {
-  const isProductionSeed = options.allowProduction === true;
+const DRY_RUN_ROLLBACK = Symbol("medorch-demo-seed-dry-run");
 
-  if (process.env.NODE_ENV === "production" && !isProductionSeed) {
+/**
+ * Writes the demo dataset in a single transaction. In production existing rows
+ * are reused untouched and missing demo rows are only created when their slot
+ * is free, so a re-run can neither duplicate nor overwrite live data.
+ */
+export async function runDemoSeed(
+  options: DemoSeedOptions = {},
+): Promise<SeedSummary> {
+  const mode = options.mode ?? "development";
+  const dryRun = options.dryRun === true;
+
+  if (process.env.NODE_ENV === "production" && mode !== "production") {
     throw new Error(
       "Demo seeding is disabled in production. Use `npm run db:seed:production` to acknowledge it explicitly.",
     );
   }
 
-  if (
-    isProductionSeed &&
-    (!options.userPassword || options.userPassword.length < 12)
-  ) {
+  if (mode === "production" && !isUsableProductionPassword(options.userPassword)) {
     throw new Error(
       "Production demo seeding needs DEMO_SEED_PASSWORD with at least 12 characters.",
     );
   }
 
-  const anchor = new Date();
-  anchor.setUTCHours(0, 0, 0, 0);
+  const anchor = startOfUtcDay(options.anchor ?? new Date());
+  const summary = createSummary(mode, dryRun, anchor);
 
+  // Hashed before the transaction opens so the write lock is not held during bcrypt
   const demoPasswordHash = await hashPassword(
     options.userPassword ?? DEMO_SEED_CONFIG.passwords.demo,
   );
+  const adminPasswordHash =
+    mode === "production"
+      ? demoPasswordHash
+      : await hashPassword(DEMO_SEED_CONFIG.passwords.admin);
 
-  // Production reuses the deployed admin, so this hash is never used there
-  const adminPasswordHash = isProductionSeed
-    ? demoPasswordHash
-    : await hashPassword(DEMO_SEED_CONFIG.passwords.admin);
+  const host: SeedTransactionHost =
+    options.client ?? (getSeedClient() as unknown as SeedTransactionHost);
+
+  try {
+    await host.$transaction(
+      async (tx) => {
+        await seedDemoData(tx, {
+          mode,
+          anchor,
+          summary,
+          adminPasswordHash,
+          demoPasswordHash,
+        });
+
+        if (dryRun) throw DRY_RUN_ROLLBACK;
+      },
+      { maxWait: 20_000, timeout: 120_000 },
+    );
+  } catch (error) {
+    if (error !== DRY_RUN_ROLLBACK) throw error;
+    summary.rolledBack = true;
+  }
+
+  return summary;
+}
+
+function isUsableProductionPassword(value: string | undefined) {
+  return typeof value === "string" && value.length >= 12;
+}
+
+async function seedDemoData(db: SeedClient, context: SeedContext) {
+  const { mode, anchor, summary } = context;
+  const isProduction = mode === "production";
 
   const userIds = new Map<string, string>();
   const departmentIds = new Map<string, string>();
@@ -155,10 +261,14 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
 
   const recordIds = new Map<string, string>();
 
+  const createdDepartments = new Set<string>();
+  const createdRooms = new Set<string>();
+  const createdEquipment = new Set<string>();
+
   for (const user of DEMO_SEED_CONFIG.users) {
     // Production never creates the demo admin; attribution uses the existing ACTIVE admin
-    if (isProductionSeed && user.key === "admin") {
-      const existingAdmin = await prisma.user.findFirst({
+    if (isProduction && user.key === "admin") {
+      const existingAdmin = await db.user.findFirst({
         where: { role: "ADMIN", status: "ACTIVE" },
         orderBy: { createdAt: "asc" },
         select: { id: true },
@@ -172,47 +282,52 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
 
       userIds.set(user.key, existingAdmin.id);
       recordIds.set(user.key, existingAdmin.id);
+      tally(summary, "reused", "users");
       continue;
     }
 
     const expectedId = stableId(`user:${user.key}`);
 
-    const existing = await prisma.user.findUnique({
+    const existing = await db.user.findUnique({
       where: { email: user.email },
       select: { id: true },
     });
 
-    // Older seeds may have used a different admin id, so match the original
-    ensureSeedOwnership(
-      existing?.id,
+    const decision = planSeedWrite({
+      mode,
+      existingId: existing?.id,
       expectedId,
-      `User ${user.email}`,
-      user.key === "admin",
-    );
+      allowForeignId: user.key === "admin",
+    });
+
+    if (decision.action === "conflict") {
+      throw new Error(
+        `User ${user.email} already exists but is not owned by this demo seed. ` +
+          "No conflicting record was modified. Choose a different unique value in prisma/demo-data.ts if appropriate.",
+      );
+    }
 
     // Existing accounts are skipped untouched: no name, role, status or password change
-    if (existing && isProductionSeed) {
+    if (decision.action === "reuse" && !decision.update && existing) {
+      tally(summary, "reused", "users");
       userIds.set(user.key, existing.id);
       recordIds.set(user.key, existing.id);
       continue;
     }
 
     const passwordHash =
-      user.key === "admin"
-        ? adminPasswordHash
-        : demoPasswordHash;
+      user.key === "admin" ? context.adminPasswordHash : context.demoPasswordHash;
 
-    const approvedAt =
-      user.status === "ACTIVE" ? new Date(anchor) : null;
+    const approvedAt = user.status === "ACTIVE" ? new Date(anchor) : null;
 
     // SEED_VERIFIED_PATIENTS=1 marks seeded patients verified so local testing runs without SMTP
     const emailVerifiedAt =
-      (process.env.SEED_VERIFIED_PATIENTS === "1" || isProductionSeed) &&
+      (process.env.SEED_VERIFIED_PATIENTS === "1" || isProduction) &&
       user.role === "PATIENT"
         ? new Date(anchor)
         : undefined;
 
-    const saved = await prisma.user.upsert({
+    const saved = await db.user.upsert({
       where: { email: user.email },
       create: {
         id: expectedId,
@@ -236,6 +351,7 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       },
     });
 
+    tally(summary, decision.action === "create" ? "created" : "updated", "users");
     userIds.set(user.key, saved.id);
     recordIds.set(user.key, saved.id);
   }
@@ -243,18 +359,32 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
   for (const department of DEMO_SEED_CONFIG.departments) {
     const expectedId = stableId(`department:${department.key}`);
 
-    const existing = await prisma.department.findUnique({
+    const existing = await db.department.findUnique({
       where: { name: department.name },
       select: { id: true },
     });
 
-    ensureSeedOwnership(
-      existing?.id,
+    const decision = planSeedWrite({
+      mode,
+      existingId: existing?.id,
       expectedId,
-      `Department "${department.name}"`,
-    );
+    });
 
-    const saved = await prisma.department.upsert({
+    if (decision.action === "conflict") {
+      throw new Error(
+        `Department "${department.name}" already exists but is not owned by this demo seed. ` +
+          "No conflicting record was modified. Choose a different unique value in prisma/demo-data.ts if appropriate.",
+      );
+    }
+
+    if (decision.action === "reuse" && !decision.update && existing) {
+      tally(summary, "reused", "departments");
+      departmentIds.set(department.key, existing.id);
+      recordIds.set(department.key, existing.id);
+      continue;
+    }
+
+    const saved = await db.department.upsert({
       where: { name: department.name },
       create: {
         id: expectedId,
@@ -269,16 +399,19 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       },
     });
 
+    if (decision.action === "create") {
+      tally(summary, "created", "departments");
+      createdDepartments.add(department.key);
+    } else {
+      tally(summary, "updated", "departments");
+    }
+
     departmentIds.set(department.key, saved.id);
     recordIds.set(department.key, saved.id);
   }
 
   for (const profile of DEMO_SEED_CONFIG.doctorProfiles) {
-    const userId = requiredId(
-      userIds,
-      profile.userKey,
-      "user",
-    );
+    const userId = requiredId(userIds, profile.userKey, "user");
 
     const departmentId = requiredId(
       departmentIds,
@@ -288,18 +421,32 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
 
     const expectedId = stableId(`doctor-profile:${profile.key}`);
 
-    const existing = await prisma.doctorProfile.findUnique({
+    const existing = await db.doctorProfile.findUnique({
       where: { userId },
       select: { id: true },
     });
 
-    ensureSeedOwnership(
-      existing?.id,
+    const decision = planSeedWrite({
+      mode,
+      existingId: existing?.id,
       expectedId,
-      `Doctor profile "${profile.key}"`,
-    );
+    });
 
-    const saved = await prisma.doctorProfile.upsert({
+    if (decision.action === "conflict") {
+      throw new Error(
+        `Doctor profile "${profile.key}" already exists but is not owned by this demo seed. ` +
+          "No conflicting record was modified. Choose a different unique value in prisma/demo-data.ts if appropriate.",
+      );
+    }
+
+    if (decision.action === "reuse" && !decision.update && existing) {
+      tally(summary, "reused", "doctorProfiles");
+      doctorIds.set(profile.key, existing.id);
+      recordIds.set(profile.key, existing.id);
+      continue;
+    }
+
+    const saved = await db.doctorProfile.upsert({
       where: { userId },
       create: {
         id: expectedId,
@@ -315,24 +462,28 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       },
     });
 
+    tally(
+      summary,
+      decision.action === "create" ? "created" : "updated",
+      "doctorProfiles",
+    );
     doctorIds.set(profile.key, saved.id);
     recordIds.set(profile.key, saved.id);
   }
 
   for (const department of DEMO_SEED_CONFIG.departments) {
+    // A reused department keeps whatever head of department production already has
+    if (isProduction && !createdDepartments.has(department.key)) continue;
+
     const headDoctorId = requiredId(
       doctorIds,
       department.headDoctorKey,
       "doctor profile",
     );
 
-    await prisma.department.update({
+    await db.department.update({
       where: {
-        id: requiredId(
-          departmentIds,
-          department.key,
-          "department",
-        ),
+        id: requiredId(departmentIds, department.key, "department"),
       },
       data: { headDoctorId },
     });
@@ -341,22 +492,36 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
   for (const patient of DEMO_SEED_CONFIG.patients) {
     const expectedId = stableId(`patient:${patient.key}`);
 
-    const existing = await prisma.patient.findUnique({
+    const existing = await db.patient.findUnique({
       where: { patientCode: patient.patientCode },
       select: { id: true },
     });
 
-    ensureSeedOwnership(
-      existing?.id,
+    const decision = planSeedWrite({
+      mode,
+      existingId: existing?.id,
       expectedId,
-      `Patient ${patient.patientCode}`,
-    );
+    });
+
+    if (decision.action === "conflict") {
+      throw new Error(
+        `Patient ${patient.patientCode} already exists but is not owned by this demo seed. ` +
+          "No conflicting record was modified. Choose a different unique value in prisma/demo-data.ts if appropriate.",
+      );
+    }
+
+    if (decision.action === "reuse" && !decision.update && existing) {
+      tally(summary, "reused", "patients");
+      patientIds.set(patient.key, existing.id);
+      recordIds.set(patient.key, existing.id);
+      continue;
+    }
 
     const userId = patient.userKey
       ? requiredId(userIds, patient.userKey, "user")
       : null;
 
-    const saved = await prisma.patient.upsert({
+    const saved = await db.patient.upsert({
       where: { patientCode: patient.patientCode },
       create: {
         id: expectedId,
@@ -380,6 +545,11 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       },
     });
 
+    tally(
+      summary,
+      decision.action === "create" ? "created" : "updated",
+      "patients",
+    );
     patientIds.set(patient.key, saved.id);
     recordIds.set(patient.key, saved.id);
   }
@@ -387,16 +557,30 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
   for (const room of DEMO_SEED_CONFIG.rooms) {
     const expectedId = stableId(`room:${room.key}`);
 
-    const existing = await prisma.oTRoom.findUnique({
+    const existing = await db.oTRoom.findUnique({
       where: { code: room.code },
       select: { id: true },
     });
 
-    ensureSeedOwnership(
-      existing?.id,
+    const decision = planSeedWrite({
+      mode,
+      existingId: existing?.id,
       expectedId,
-      `Operating theatre "${room.code}"`,
-    );
+    });
+
+    if (decision.action === "conflict") {
+      throw new Error(
+        `Operating theatre "${room.code}" already exists but is not owned by this demo seed. ` +
+          "No conflicting record was modified. Choose a different unique value in prisma/demo-data.ts if appropriate.",
+      );
+    }
+
+    if (decision.action === "reuse" && !decision.update && existing) {
+      tally(summary, "reused", "otRooms");
+      roomIds.set(room.key, existing.id);
+      recordIds.set(room.key, existing.id);
+      continue;
+    }
 
     const departmentId = requiredId(
       departmentIds,
@@ -404,7 +588,7 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       "department",
     );
 
-    const saved = await prisma.oTRoom.upsert({
+    const saved = await db.oTRoom.upsert({
       where: { code: room.code },
       create: {
         id: expectedId,
@@ -424,6 +608,13 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       },
     });
 
+    if (decision.action === "create") {
+      tally(summary, "created", "otRooms");
+      createdRooms.add(room.key);
+    } else {
+      tally(summary, "updated", "otRooms");
+    }
+
     roomIds.set(room.key, saved.id);
     recordIds.set(room.key, saved.id);
   }
@@ -431,16 +622,30 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
   for (const equipment of DEMO_SEED_CONFIG.equipment) {
     const expectedId = stableId(`equipment:${equipment.key}`);
 
-    const existing = await prisma.equipment.findUnique({
+    const existing = await db.equipment.findUnique({
       where: { serialNumber: equipment.serialNumber },
       select: { id: true },
     });
 
-    ensureSeedOwnership(
-      existing?.id,
+    const decision = planSeedWrite({
+      mode,
+      existingId: existing?.id,
       expectedId,
-      `Equipment "${equipment.serialNumber}"`,
-    );
+    });
+
+    if (decision.action === "conflict") {
+      throw new Error(
+        `Equipment "${equipment.serialNumber}" already exists but is not owned by this demo seed. ` +
+          "No conflicting record was modified. Choose a different unique value in prisma/demo-data.ts if appropriate.",
+      );
+    }
+
+    if (decision.action === "reuse" && !decision.update && existing) {
+      tally(summary, "reused", "equipment");
+      equipmentIds.set(equipment.key, existing.id);
+      recordIds.set(equipment.key, existing.id);
+      continue;
+    }
 
     const departmentId = requiredId(
       departmentIds,
@@ -451,12 +656,9 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
     const maintenanceDueAt =
       equipment.maintenanceDueInDays === null
         ? null
-        : dateAtOffset(
-            anchor,
-            equipment.maintenanceDueInDays,
-          );
+        : dateAtOffset(anchor, equipment.maintenanceDueInDays);
 
-    const saved = await prisma.equipment.upsert({
+    const saved = await db.equipment.upsert({
       where: { serialNumber: equipment.serialNumber },
       create: {
         id: expectedId,
@@ -476,39 +678,38 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       },
     });
 
+    if (decision.action === "create") {
+      tally(summary, "created", "equipment");
+      createdEquipment.add(equipment.key);
+    } else {
+      tally(summary, "updated", "equipment");
+    }
+
     equipmentIds.set(equipment.key, saved.id);
     recordIds.set(equipment.key, saved.id);
   }
 
   const scheduleDataByKey = new Map<
     string,
-    {
-      id: string;
-      startTime: Date;
-      endTime: Date;
-      status: string;
-    }
+    { id: string; startTime: Date; endTime: Date; status: string }
   >();
 
-  // Cancel and re-time demo rows in one transaction so the constraints never see the gap
-  await prisma.$transaction(async (tx) => {
-    const demoScheduleIds = DEMO_SEED_CONFIG.schedules.map((schedule) =>
-      stableId(`schedule:${schedule.key}`),
-    );
+  const demoScheduleIds = DEMO_SEED_CONFIG.schedules.map((schedule) =>
+    stableId(`schedule:${schedule.key}`),
+  );
 
-    await tx.schedule.updateMany({
+  // Cancelling first lets a re-run move demo cases without tripping the overlap constraints
+  if (!isProduction) {
+    await db.schedule.updateMany({
       where: { id: { in: demoScheduleIds } },
       data: { status: "CANCELLED" },
     });
+  }
 
-    for (const schedule of DEMO_SEED_CONFIG.schedules) {
+  for (const schedule of DEMO_SEED_CONFIG.schedules) {
     const id = stableId(`schedule:${schedule.key}`);
 
-    const patientId = requiredId(
-      patientIds,
-      schedule.patientKey,
-      "patient",
-    );
+    const patientId = requiredId(patientIds, schedule.patientKey, "patient");
 
     const departmentId = requiredId(
       departmentIds,
@@ -534,10 +735,7 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       "creator user",
     );
 
-    const scheduledDate = dateAtOffset(
-      anchor,
-      schedule.dayOffset,
-    );
+    const scheduledDate = dateAtOffset(anchor, schedule.dayOffset);
 
     const startTime = dateAtOffset(
       anchor,
@@ -545,17 +743,95 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       schedule.startTime,
     );
 
-    const endTime = new Date(
-      startTime.getTime() + schedule.durationMinutes * 60_000,
-    );
-
     if (
       !Number.isFinite(schedule.durationMinutes) ||
       schedule.durationMinutes <= 0
     ) {
-      throw new Error(
-        `Invalid duration for demo schedule "${schedule.key}".`,
+      throw new Error(`Invalid duration for demo schedule "${schedule.key}".`);
+    }
+
+    const endTime = new Date(
+      startTime.getTime() + schedule.durationMinutes * 60_000,
+    );
+
+    const existingById = await db.schedule.findUnique({
+      where: { id },
+      select: { id: true, startTime: true, endTime: true, status: true },
+    });
+
+    // Production keeps a demo case where production already placed it
+    if (existingById && isProduction) {
+      tally(summary, "reused", "schedules");
+      scheduleIds.set(schedule.key, existingById.id);
+      recordIds.set(schedule.key, existingById.id);
+      scheduleDataByKey.set(schedule.key, {
+        id: existingById.id,
+        startTime: existingById.startTime,
+        endTime: existingById.endTime,
+        status: existingById.status,
+      });
+      continue;
+    }
+
+    // Match an older demo schedule by content before inserting, so a re-run cannot duplicate it
+    const existingLegacySchedule = existingById
+      ? null
+      : await db.schedule.findFirst({
+          where: {
+            patientId,
+            departmentId,
+            otRoomId,
+            surgeonId,
+            procedure: schedule.procedure,
+            startTime,
+            endTime,
+          },
+          select: { id: true },
+        });
+
+    const existingScheduleId = existingById?.id ?? existingLegacySchedule?.id ?? null;
+    const candidateId = existingScheduleId ?? id;
+
+    const nearby = await db.schedule.findMany({
+      where: {
+        id: { notIn: [...demoScheduleIds, candidateId] },
+        startTime: { lt: endTime },
+        endTime: { gt: startTime },
+        OR: [{ otRoomId }, { surgeonId }, { patientId }],
+      },
+      select: {
+        id: true,
+        otRoomId: true,
+        surgeonId: true,
+        patientId: true,
+        startTime: true,
+        endTime: true,
+        status: true,
+      },
+    });
+
+    const conflicts = findScheduleConflicts(
+      {
+        id: candidateId,
+        patientId,
+        otRoomId,
+        surgeonId,
+        startTime,
+        endTime,
+        status: schedule.status,
+      },
+      nearby,
+    );
+
+    // A live booking wins; the demo case is reported instead of forced in
+    if (conflicts.length > 0) {
+      skip(
+        summary,
+        "schedules",
+        schedule.key,
+        `slot overlaps ${conflicts.map((conflict) => conflict.id).join(", ")}; left untouched`,
       );
+      continue;
     }
 
     const scheduleData = {
@@ -573,60 +849,38 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       clinicalNotes: schedule.clinicalNotes,
     };
 
-    // Match an older demo schedule by content before inserting, so a re-run cannot duplicate it
-    const existingById = await tx.schedule.findUnique({
-      where: { id },
-      select: { id: true },
-    });
-
-    const existingLegacySchedule = existingById
-      ? null
-      : await tx.schedule.findFirst({
-          where: {
-            patientId,
-            departmentId,
-            otRoomId,
-            surgeonId,
-            procedure: schedule.procedure,
-            startTime,
-            endTime,
-          },
-          select: { id: true },
-        });
-
-    const existingScheduleId =
-      existingById?.id ?? existingLegacySchedule?.id;
-
     const saved = existingScheduleId
-      ? await tx.schedule.update({
+      ? await db.schedule.update({
           where: { id: existingScheduleId },
           data: scheduleData,
         })
-      : await tx.schedule.create({
+      : await db.schedule.create({
           data: { id, ...scheduleData },
         });
 
+    tally(
+      summary,
+      existingScheduleId ? "updated" : "created",
+      "schedules",
+    );
     scheduleIds.set(schedule.key, saved.id);
     recordIds.set(schedule.key, saved.id);
-
     scheduleDataByKey.set(schedule.key, {
       id: saved.id,
       startTime,
       endTime,
       status: schedule.status,
     });
-    }
-  });
+  }
 
   const equipmentInUse = new Set<string>();
   const occupiedRooms = new Set<string>();
 
   for (const schedule of DEMO_SEED_CONFIG.schedules) {
-    const scheduleId = requiredId(
-      scheduleIds,
-      schedule.key,
-      "schedule",
-    );
+    const scheduleId = scheduleIds.get(schedule.key);
+
+    // A skipped or reused-away demo case carries no child rows
+    if (!scheduleId) continue;
 
     const scheduleData = scheduleDataByKey.get(schedule.key);
 
@@ -637,23 +891,43 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
     }
 
     const isTerminal =
-      schedule.status === "COMPLETED" ||
-      schedule.status === "CANCELLED";
+      schedule.status === "COMPLETED" || schedule.status === "CANCELLED";
 
     if (schedule.status === "IN_PROGRESS") {
-      occupiedRooms.add(
-        requiredId(roomIds, schedule.roomKey, "room"),
-      );
+      occupiedRooms.add(requiredId(roomIds, schedule.roomKey, "room"));
     }
 
     for (const assignment of schedule.staffAssignments) {
-      const userId = requiredId(
-        userIds,
-        assignment.userKey,
-        "staff user",
+      const userId = requiredId(userIds, assignment.userKey, "staff user");
+
+      const expectedId = stableId(
+        `schedule-staff:${schedule.key}:${assignment.userKey}:${assignment.role}`,
       );
 
-      await prisma.scheduleStaff.upsert({
+      const existing = await db.scheduleStaff.findUnique({
+        where: {
+          scheduleId_userId_role: {
+            scheduleId,
+            userId,
+            role: assignment.role,
+          },
+        },
+        select: { id: true },
+      });
+
+      const decision = planSeedWrite({
+        mode,
+        existingId: existing?.id,
+        expectedId,
+        allowForeignId: true,
+      });
+
+      if (decision.action === "reuse" && !decision.update) {
+        tally(summary, "reused", "scheduleStaff");
+        continue;
+      }
+
+      await db.scheduleStaff.upsert({
         where: {
           scheduleId_userId_role: {
             scheduleId,
@@ -662,9 +936,7 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
           },
         },
         create: {
-          id: stableId(
-            `schedule-staff:${schedule.key}:${assignment.userKey}:${assignment.role}`,
-          ),
+          id: expectedId,
           scheduleId,
           userId,
           role: assignment.role,
@@ -674,6 +946,12 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
           assignedAt: scheduleData.startTime,
         },
       });
+
+      tally(
+        summary,
+        existing ? "updated" : "created",
+        "scheduleStaff",
+      );
     }
 
     for (const equipmentKey of schedule.equipmentKeys) {
@@ -683,27 +961,46 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
         "equipment",
       );
 
-      await prisma.scheduleEquipment.upsert({
-        where: {
-          scheduleId_equipmentId: {
+      const expectedId = stableId(
+        `schedule-equipment:${schedule.key}:${equipmentKey}`,
+      );
+
+      const existing = await db.scheduleEquipment.findUnique({
+        where: { scheduleId_equipmentId: { scheduleId, equipmentId } },
+        select: { id: true },
+      });
+
+      const decision = planSeedWrite({
+        mode,
+        existingId: existing?.id,
+        expectedId,
+        allowForeignId: true,
+      });
+
+      if (decision.action === "reuse" && !decision.update) {
+        tally(summary, "reused", "scheduleEquipment");
+      } else {
+        await db.scheduleEquipment.upsert({
+          where: { scheduleId_equipmentId: { scheduleId, equipmentId } },
+          create: {
+            id: expectedId,
             scheduleId,
             equipmentId,
+            assignedAt: scheduleData.startTime,
+            releasedAt: isTerminal ? scheduleData.endTime : null,
           },
-        },
-        create: {
-          id: stableId(
-            `schedule-equipment:${schedule.key}:${equipmentKey}`,
-          ),
-          scheduleId,
-          equipmentId,
-          assignedAt: scheduleData.startTime,
-          releasedAt: isTerminal ? scheduleData.endTime : null,
-        },
-        update: {
-          assignedAt: scheduleData.startTime,
-          releasedAt: isTerminal ? scheduleData.endTime : null,
-        },
-      });
+          update: {
+            assignedAt: scheduleData.startTime,
+            releasedAt: isTerminal ? scheduleData.endTime : null,
+          },
+        });
+
+        tally(
+          summary,
+          existing ? "updated" : "created",
+          "scheduleEquipment",
+        );
+      }
 
       if (!isTerminal) {
         equipmentInUse.add(equipmentId);
@@ -711,18 +1008,31 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
     }
 
     for (const note of schedule.notes) {
-      const authorId = requiredId(
-        userIds,
-        note.authorKey,
-        "note author",
-      );
+      const authorId = requiredId(userIds, note.authorKey, "note author");
 
-      await prisma.scheduleNote.upsert({
-        where: {
-          id: stableId(`schedule-note:${note.key}`),
-        },
+      const id = stableId(`schedule-note:${note.key}`);
+
+      const existing = await db.scheduleNote.findUnique({
+        where: { id },
+        select: { id: true },
+      });
+
+      const decision = planSeedWrite({
+        mode,
+        existingId: existing?.id,
+        expectedId: id,
+        allowForeignId: true,
+      });
+
+      if (decision.action === "reuse" && !decision.update) {
+        tally(summary, "reused", "scheduleNotes");
+        continue;
+      }
+
+      await db.scheduleNote.upsert({
+        where: { id },
         create: {
-          id: stableId(`schedule-note:${note.key}`),
+          id,
           scheduleId,
           authorId,
           content: note.content,
@@ -733,62 +1043,76 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
           content: note.content,
         },
       });
+
+      tally(summary, existing ? "updated" : "created", "scheduleNotes");
     }
   }
 
-  // Keep resource status consistent with demo assignments.
+  // Resource status is only synced for rows this seed created in production
   for (const room of DEMO_SEED_CONFIG.rooms) {
-    await prisma.oTRoom.update({
-      where: {
-        id: requiredId(roomIds, room.key, "room"),
-      },
+    if (isProduction && !createdRooms.has(room.key)) continue;
+
+    const id = requiredId(roomIds, room.key, "room");
+
+    await db.oTRoom.update({
+      where: { id },
       data: {
-        status: occupiedRooms.has(
-          requiredId(roomIds, room.key, "room"),
-        )
-          ? "OCCUPIED"
-          : room.status,
+        status: occupiedRooms.has(id) ? "OCCUPIED" : room.status,
       },
     });
   }
 
   for (const equipment of DEMO_SEED_CONFIG.equipment) {
-    const id = requiredId(
-      equipmentIds,
-      equipment.key,
-      "equipment",
-    );
+    if (isProduction && !createdEquipment.has(equipment.key)) continue;
 
-    await prisma.equipment.update({
+    const id = requiredId(equipmentIds, equipment.key, "equipment");
+
+    await db.equipment.update({
       where: { id },
       data: {
-        status: equipmentInUse.has(id)
-          ? "IN_USE"
-          : equipment.status,
+        status: equipmentInUse.has(id) ? "IN_USE" : equipment.status,
       },
     });
   }
 
   for (const alert of DEMO_SEED_CONFIG.alerts) {
-    const userId = requiredId(
-      userIds,
-      alert.userKey,
-      "alert recipient",
-    );
+    const userId = requiredId(userIds, alert.userKey, "alert recipient");
 
     const scheduleId = alert.scheduleKey
-      ? requiredId(scheduleIds, alert.scheduleKey, "schedule")
+      ? scheduleIds.get(alert.scheduleKey)
       : null;
+
+    if (alert.scheduleKey && !scheduleId) {
+      skip(summary, "alerts", alert.key, "linked demo schedule was not created");
+      continue;
+    }
 
     const id = stableId(`alert:${alert.key}`);
     const createdAt = dateAtOffset(anchor, alert.dayOffset);
 
-    await prisma.alert.upsert({
+    const existing = await db.alert.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    const decision = planSeedWrite({
+      mode,
+      existingId: existing?.id,
+      expectedId: id,
+      allowForeignId: true,
+    });
+
+    if (decision.action === "reuse" && !decision.update) {
+      tally(summary, "reused", "alerts");
+      continue;
+    }
+
+    await db.alert.upsert({
       where: { id },
       create: {
         id,
         userId,
-        scheduleId,
+        scheduleId: scheduleId ?? null,
         type: alert.type,
         title: alert.title,
         message: alert.message,
@@ -799,7 +1123,7 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
       },
       update: {
         userId,
-        scheduleId,
+        scheduleId: scheduleId ?? null,
         type: alert.type,
         title: alert.title,
         message: alert.message,
@@ -809,25 +1133,42 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
         createdAt,
       },
     });
+
+    tally(summary, existing ? "updated" : "created", "alerts");
   }
 
   for (const log of DEMO_SEED_CONFIG.auditLogs) {
-    const userId = requiredId(
-      userIds,
-      log.actorKey,
-      "audit actor",
-    );
+    const userId = requiredId(userIds, log.actorKey, "audit actor");
 
-    const entityId = requiredId(
-      recordIds,
-      log.entityKey,
-      "audit entity",
-    );
+    const entityId = recordIds.get(log.entityKey);
+
+    // An audit entry is only useful when its subject exists
+    if (!entityId) {
+      skip(summary, "auditLogs", log.key, "referenced demo record was not created");
+      continue;
+    }
 
     const id = stableId(`audit:${log.key}`);
     const createdAt = dateAtOffset(anchor, log.dayOffset);
 
-    await prisma.auditLog.upsert({
+    const existing = await db.auditLog.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    const decision = planSeedWrite({
+      mode,
+      existingId: existing?.id,
+      expectedId: id,
+      allowForeignId: true,
+    });
+
+    if (decision.action === "reuse" && !decision.update) {
+      tally(summary, "reused", "auditLogs");
+      continue;
+    }
+
+    await db.auditLog.upsert({
       where: { id },
       create: {
         id,
@@ -849,23 +1190,36 @@ export async function runDemoSeed(options: DemoSeedOptions = {}) {
         createdAt,
       },
     });
+
+    tally(summary, existing ? "updated" : "created", "auditLogs");
+  }
+}
+
+export function printSeedSummary(summary: SeedSummary) {
+  if (summary.dryRun) {
+    console.log("[seed] Dry run complete: the transaction was rolled back.");
+  } else {
+    console.log("[seed] MedOrch demo data seeded successfully.");
   }
 
-  console.log("MedOrch demo data seeded successfully.");
   console.log({
-    departments: departmentIds.size,
-    users: userIds.size,
-    doctorProfiles: doctorIds.size,
-    patients: patientIds.size,
-    operatingRooms: roomIds.size,
-    equipment: equipmentIds.size,
-    schedules: scheduleIds.size,
-    alerts: DEMO_SEED_CONFIG.alerts.length,
-    auditExamples: DEMO_SEED_CONFIG.auditLogs.length,
-    adminEmail: "admin@medorch.local",
+    mode: summary.mode,
+    anchor: summary.anchor,
+    admin: summary.adminSource,
+    created: summary.created,
+    updated: summary.updated,
+    reused: summary.reused,
+    skipped: summary.skipped.length,
   });
+
+  for (const entry of summary.skipped) {
+    console.warn(
+      `[seed] skipped ${entry.entity} "${entry.key}": ${entry.reason}`,
+    );
+  }
 }
 
 export async function disconnectDemoSeed(): Promise<void> {
-  await prisma.$disconnect();
+  await seedClient?.$disconnect();
+  seedClient = undefined;
 }

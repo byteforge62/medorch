@@ -1,32 +1,40 @@
 import "dotenv/config";
 
-import { disconnectDemoSeed, runDemoSeed } from "./demo-seed";
+import { disconnectDemoSeed, printSeedSummary, runDemoSeed } from "./demo-seed";
+import {
+  assertSeedDatabaseTarget,
+  isDryRunRequested,
+  isProductionSeedConfirmed,
+} from "./seed-safety";
 
 async function main() {
-  if (process.env.SEED_CONFIRM_PRODUCTION !== "1") {
+  // Two explicit signals: one acknowledges production, one names the expected host
+  if (!isProductionSeedConfirmed(process.env.SEED_CONFIRM_PRODUCTION)) {
     throw new Error(
-      "Refusing to seed: run with SEED_CONFIRM_PRODUCTION=1 once you have confirmed DATABASE_URL points at the intended database.",
+      "Refusing to seed: set SEED_CONFIRM_PRODUCTION=true after checking the target database.",
     );
   }
 
-  const databaseUrl = process.env.DATABASE_URL;
+  const target = assertSeedDatabaseTarget(process.env.DATABASE_URL, {
+    mode: "production",
+    expectedHost: process.env.SEED_EXPECTED_HOST,
+  });
 
-  if (!databaseUrl) {
-    throw new Error("DATABASE_URL is not configured.");
-  }
+  // Host and database only; credentials never reach the log
+  console.log(`[seed] production target: ${target.host}/${target.database}`);
 
-  if (
-    databaseUrl === process.env.TEST_DATABASE_URL ||
-    /_test(\?|$)/.test(databaseUrl)
-  ) {
-    throw new Error("Refusing to seed a test database.");
-  }
-
-  // RunDemoSeed rejects a missing or short DEMO_SEED_PASSWORD before writing
-  await runDemoSeed({
-    allowProduction: true,
+  const summary = await runDemoSeed({
+    mode: "production",
+    dryRun:
+      isDryRunRequested(process.env.SEED_DRY_RUN) ||
+      process.argv.includes("--dry-run"),
     userPassword: process.env.DEMO_SEED_PASSWORD,
   });
+
+  printSeedSummary(summary);
+  console.log(
+    "[seed] No existing row was deleted; existing rows were reused as they are.",
+  );
 }
 
 main()
