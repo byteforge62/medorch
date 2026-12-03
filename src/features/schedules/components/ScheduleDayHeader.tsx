@@ -87,8 +87,7 @@ export function ScheduleDayHeader({
         <div className="min-w-0">
           <p className="ui-kicker">Theatre scheduling · day desk</p>
 
-          {/* "Today · 21 Nov" becomes two lines on a phone, so the separator
-              never dangles at the end of the first line. */}
+          {/* "Today · 21 Nov" becomes two lines on a phone, so the separator never dangles at the end of the */}
           <h1 className="display text-midnight mt-3 text-[clamp(1.9rem,1.3rem+2.2vw,3rem)]">
             {formatDayHeading(dateKey, todayKey)
               .split(' · ')

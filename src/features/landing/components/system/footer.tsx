@@ -2,9 +2,6 @@ import React from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 
-/*======================================================================
-  Footer — columns, editorial, or a single compact rule
-====================================================================== */
 
 type FooterColumn = { title: string; links: { label: string; href: string }[] };
 

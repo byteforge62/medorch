@@ -8,11 +8,7 @@ interface EmptyStateProps {
   action?: React.ReactNode;
 }
 
-/**
- * EmptyState — a plain notice on the surface, not a decorated placeholder.
- * The glyph marks the absence of records; it is not boxed, so it does not
- * repeat the same coloured square on every page.
- */
+// EmptyState — a plain notice on the surface, not a decorated placeholder
 export function EmptyState({
   title = 'No data found',
   description = 'There are no records to display at this time.',

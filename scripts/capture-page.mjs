@@ -1,12 +1,5 @@
 #!/usr/bin/env node
-/**
- * Capture a full-page screenshot with headless Chrome over CDP.
- *
- * Usage:
- *   node scripts/capture-page.mjs <url> <output.png> [width] [height] [--viewport]
- *
- * Chrome is driven directly so no browser-test dependency is added to the app.
- */
+// Capture a full-page screenshot with headless Chrome over CDP
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';

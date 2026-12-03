@@ -17,11 +17,7 @@ interface ScheduleListProps {
   onStatusUpdated?: (scheduleId: string, newStatus: ScheduleStatus) => void;
 }
 
-/**
- * ScheduleList — the board itself: a ruled table-like list with a printed
- * column header so the eye can track date, assignment and status vertically.
- * Rows are separated by hairlines instead of stacked as individual cards.
- */
+// Board as a ruled list with a printed column header, not a data table
 export function ScheduleList({
   schedules,
   isLoading,

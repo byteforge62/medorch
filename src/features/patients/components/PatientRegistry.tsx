@@ -10,25 +10,6 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 
-/*======================================================================
-  Patient Registry — a working index, not a table
-  ======================================================================
-  A clinician does not arrive at this screen to read a grid of rows; they
-  arrive with a person in mind. So the screen is a master–detail index:
-
-    · discovery sits at the top, with the record count and the filters that
-      actually matter to a ward (contactable / missing a number)
-    · the left column is an identity-first list — monogram, name, code,
-      contact state — where selecting a person is a single click
-    · the right column is that person's plate: the record in full, its
-      actions, and, when adding or editing, the form in place
-
-  No horizontal table, no column headers, no row of database fields.
-
-  All data access, validation, permissions and CRUD behaviour are unchanged:
-  the same GET/POST/PATCH calls, the same payload shapes, the same
-  ADMIN-only create and edit rules.
-====================================================================== */
 
 interface Patient {
   id: string;
@@ -196,8 +177,7 @@ export function PatientRegistry() {
     });
   }, [patients, search, contactFilter]);
 
-  // The selection follows the data: a filter that removes the selected person
-  // moves the plate to the first remaining record instead of showing a stale one.
+  // Selection follows the data: a filter moves the plate to the first remaining record
   const selected =
     filteredPatients.find((p) => p.id === selectedId) ?? filteredPatients[0] ?? null;
 

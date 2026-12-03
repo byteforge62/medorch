@@ -13,9 +13,6 @@ import {
 } from '@/features/auth/components/auth-styles';
 import { AuthDivider, GoogleAuthButton } from '@/features/auth/components/GoogleAuthButton';
 
-/*======================================================================
-  Sign-in form — printed fields, one signal button.
-====================================================================== */
 
 export function LoginForm({
   initialError = '',

@@ -9,12 +9,6 @@ import { AlertCenter } from '@/features/alerts/components/AlertCenter';
 import { BrandMark, Wordmark } from '@/components/shared/Brand';
 import { PRIMARY_NAVIGATION_ID } from '@/components/layout/Sidebar';
 
-/*======================================================================
-  Breadcrumb labels
-  ======================================================================
-  Record identifiers are operational data, not navigation copy. The
-  command line names the record type instead of printing a UUID.
-====================================================================== */
 
 const ROUTE_LABELS: Record<string, string> = {
   dashboard: 'Dashboard',
@@ -56,9 +50,6 @@ function breadcrumbLabel(segment: string, index: number, segments: string[]) {
   return ROUTE_LABELS[segment] ?? segment.replaceAll('-', ' ');
 }
 
-/*======================================================================
-  LiveClock — the desk timebase.
-====================================================================== */
 
 const clockStore = {
   subscribe(onTick: () => void) {
@@ -95,12 +86,6 @@ function LiveClock() {
   );
 }
 
-/*======================================================================
-  Command line
-  ======================================================================
-  A paper rail, not another floating card. It holds orientation on the left
-  and the day's instruments on the right: time, alert register and identity.
-====================================================================== */
 
 export function Header({
   onToggleSidebar,

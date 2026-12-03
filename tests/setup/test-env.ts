@@ -1,16 +1,3 @@
-/**
- * Test environment loader.
- *
- * Every database-backed suite is started with:
- *
- *   node --import tsx --import ./tests/setup/test-env.ts --test ...
- *
- * so this module runs before any application module is imported. It points
- * the application at TEST_DATABASE_URL and refuses to continue unless that
- * database is unambiguously disposable. Nothing here may weaken the guard:
- * a misconfigured environment must abort the run, never fall back to the
- * development database.
- */
 import 'dotenv/config';
 
 const testUrl = process.env.TEST_DATABASE_URL;

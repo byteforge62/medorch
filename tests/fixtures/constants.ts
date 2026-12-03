@@ -1,8 +1,4 @@
-/**
- * Fixture constants shared by the seed (Node) and the Playwright suite.
- * Keep this module free of application imports: Playwright loads it with its
- * own TypeScript transform, which does not use the Next.js path aliases.
- */
+// Fixture constants shared by the seed (Node) and the Playwright suite
 export const FIXTURE_PASSWORD = 'QaPass!2345';
 
 export const ACCOUNT_EMAILS = {

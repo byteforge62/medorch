@@ -1,30 +1,5 @@
 'use strict';
 
-/**
- * Runtime authorization and isolation suite for MedOrch.
- *
- * This suite sends real HTTP requests against a running production server
- * (`next start`) backed by a disposable, seeded PostgreSQL database. It
- * authenticates ADMIN, DOCTOR, OT_STAFF, and two PATIENT accounts through
- * the real NextAuth credentials flow and probes authorization boundaries
- * over live HTTP.
- *
- * Do not point this suite at any valuable database. It requires a local
- * `medorch_runtime_test_*` database so it can never accidentally target a
- * development or production database by name.
- *
- * The suite runs under Node's built-in test runner (`npm run test:runtime`),
- * matching every other suite in `tests/`; `scripts/run-runtime-tests.mjs`
- * provisions the disposable database, starts the production server, exports
- * RUNTIME_APP_PORT/RUNTIME_SERVER_PID, and tears everything down.
- *
- * Scope note: today this suite is limited to endpoints that accept an HTTP
- * request carrying the `authjs.session-token` cookie. The MedOrch
- * register/login flow sets a different cookie shape, so the suite does not
- * attempt register/login-driven fake accounts or fresh token creation here.
- * Those paths are covered by the existing register/login tests and by the
- * database-backed permission/read-handler suites.
- */
 
 import { describe, test, before as beforeAll } from 'node:test';
 import { expect } from './helpers/expect';
@@ -58,10 +33,7 @@ if (!process.env.NEXT_PUBLIC_APP_URL) {
 
 const APP_URL = new URL(process.env.NEXT_PUBLIC_APP_URL);
 
-// Fixtures must match the deterministic seed in prisma/demo-data.ts (admin
-// password differs from the shared demo password). The two PATIENT accounts
-// must be distinct for the cross-account isolation probes and are seeded with
-// the development-only SEED_VERIFIED_PATIENTS=1 flag.
+// Must match prisma/demo-data.ts: admin has its own password, two PATIENTs cover isolation
 const CREDENTIALS = {
   admin: { email: 'admin@medorch.local', password: 'MedOrch@Dev123!' },
   doctor: {
@@ -82,12 +54,7 @@ const CREDENTIALS = {
   },
 };
 
-/**
- * Route handlers answer with the shared `{ success, data }` envelope. This
- * helper returns the same Response but unwraps successful bodies, so the
- * assertions below read the resource itself. Error bodies are untouched so
- * their `message`/`success` fields stay inspectable.
- */
+// Route handlers answer with the shared `{ success, data }` envelope
 function unwrapEnvelope(body: unknown): unknown {
   if (
     body &&
@@ -169,9 +136,7 @@ async function fetchWithTimeout(
 async function signInWithCredentials(
   credentials: (typeof CREDENTIALS)[keyof typeof CREDENTIALS],
 ): Promise<TokenPair> {
-  // Auth.js v5 handshake: GET /api/auth/csrf returns the token in the JSON
-  // body and sets the matching `authjs.csrf-token` cookie (double-submit).
-  // Both must be replayed on the credentials callback.
+  // Auth.js v5: the csrf endpoint returns a token and sets authjs.csrf-token; replay both
   const csrfRes = await fetch(APP_URL.origin + '/api/auth/csrf', {
     redirect: 'manual',
   });
@@ -197,8 +162,7 @@ async function signInWithCredentials(
   body.set('email', credentials.email);
   body.set('password', credentials.password);
 
-  // `redirect: 'manual'` keeps the 302 that carries Set-Cookie for the
-  // session; following the redirect would hide those headers.
+  // redirect: manual keeps the 302 that carries the session cookie
   const loginRes = await fetch(
     APP_URL.origin + '/api/auth/callback/credentials',
     {
@@ -249,9 +213,6 @@ function resolveServerBaseUrl(): string {
   return serverBaseUrl;
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
 
 describe('runtime authorization', () => {
   let tokens: Record<RoleKey, TokenPair>;
@@ -535,8 +496,7 @@ describe('runtime authorization', () => {
       expect((schedule as { clinicalNotes?: unknown }).clinicalNotes ?? null).toBeNull();
     }
 
-    // Each row is a staff assignment wrapping the schedule it grants access
-    // to, so the detail probe uses the nested schedule id.
+    // Rows are staff assignments wrapping the schedule, so probe the nested id
     const firstId =
       (schedules[0] as { schedule?: { id?: string } }).schedule?.id ??
       (schedules[0] as { id: string }).id;
@@ -627,8 +587,7 @@ describe('runtime authorization', () => {
     );
     expect(ownApptsRes.status).toBe(200);
 
-    // The portal contract is one patient payload containing their schedules;
-    // there is no per-appointment portal endpoint to probe.
+    // The portal returns one patient payload; there is no per-appointment endpoint
     const ownAppts = (await ownApptsRes.json()) as {
       id: string;
       schedules: Array<{ id: string }>;
@@ -652,8 +611,7 @@ describe('runtime authorization', () => {
       foreignAppts.schedules.some((schedule) => schedule.id === ownId),
     ).toBe(false);
 
-    // The staff schedule register is closed to patients, including for their
-    // own appointment id.
+    // The staff register is closed to patients, even for their own appointment
     const directSchedule = await authenticatedFetch(
       patientAToken,
       `/api/schedules/${ownId}`,

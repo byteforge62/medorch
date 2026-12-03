@@ -2,14 +2,6 @@ import { Clock, Warning } from '@phosphor-icons/react/dist/ssr';
 
 import { Badge } from '@/components/ui/Badge';
 
-/*======================================================================
-  Theatre day — product panel
-  ======================================================================
-  What an administrator or OT coordinator opens first: the day's list by
-  theatre lane, with the six case states the product actually records.
-  Sample names and times; the conflict line is the guard the service and
-  the database both enforce.
-====================================================================== */
 
 type Case = {
   window: string;

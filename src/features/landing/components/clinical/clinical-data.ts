@@ -1,16 +1,3 @@
-/*======================================================================
-  Clinical direction — sample theatre day
-  ======================================================================
-  Interface preview only. These rows exist to show the shape of the
-  product: no patient names, no patient identifiers, no outcome data.
-  Every room, case and record below is synthetic and labelled as such
-  in the UI.
-
-  Fields follow the deployed schema: OTRoom (code, department, state),
-  Schedule (procedure, start, duration, status, priority), ScheduleStaff
-  (role), ScheduleEquipment (set) and AuditLog (actor, action, entity).
-====================================================================== */
-
 export type CaseStatus =
   | 'In progress'
   | 'Confirmed'

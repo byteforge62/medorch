@@ -2,14 +2,6 @@
 
 import React, { useId, useState } from 'react';
 
-/*======================================================================
-  Form primitives
-  ======================================================================
-  One control surface (border, radius, shadow, focus) shared by text,
-  select and textarea. Validation is expressed twice: a coloured border and
-  a message with `role="alert"` wired through aria-describedby — colour is
-  never the only signal.
-====================================================================== */
 
 const baseControl =
   'w-full rounded-[var(--radius-control)] border bg-sheet px-3 text-[0.875rem] text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--dur-fast)] placeholder:text-ink-subtle disabled:cursor-not-allowed disabled:opacity-50';

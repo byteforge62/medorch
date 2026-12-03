@@ -65,9 +65,7 @@ interface ScheduleFormProps {
   onSuccess: () => void;
 }
 
-/* One control surface for the whole form: same height, border, radius and
-   focus ring as the shared Input primitives, so a select never looks like a
-   different kind of control from a text field. */
+// Selects share the Input surface so they never look like a different control
 const fieldLabel =
   'mb-2 block text-[12.5px] font-semibold text-ink-secondary';
 
@@ -186,8 +184,7 @@ export function ScheduleForm({
 
   if (!isOpen) return null;
 
-  /* The dialog is hand-rolled rather than a native <dialog>, so focus has to
-     be kept inside it while it is open: Tab and Shift+Tab wrap at the edges. */
+  // Hand-rolled dialog: focus stays inside while open, Tab wraps at the edges
   const handleDialogKeyDown = (
     event: React.KeyboardEvent<HTMLDivElement>,
   ) => {
@@ -219,9 +216,7 @@ export function ScheduleForm({
     }
   };
 
-  // Filter OT rooms by department if selected
-  /* Filtering the select is a convenience, not a rule. The API independently
-     rejects a theatre that belongs to another department. */
+  // Department filtering is a convenience; the API still validates the room
   const availableOtRooms = departmentId
     ? otRooms.filter((room) => room.departmentId === departmentId)
     : otRooms;
@@ -290,9 +285,7 @@ export function ScheduleForm({
         otRoomId,
         surgeonId,
         procedure: procedure.trim(),
-        // The API validates scheduledDate as a plain ISO calendar date
-        // (YYYY-MM-DD), so send the raw date string rather than a full
-        // datetime. This also avoids a timezone shift moving the date.
+        // Send the raw ISO date; a full datetime would shift the calendar day
         scheduledDate,
         startTime: startDateTime.toISOString(),
         endTime: endDateTime.toISOString(),

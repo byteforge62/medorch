@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 
 
-/* Every route answers with the same envelope, so the browser client can check
-   `success` once instead of guessing at each endpoint's shape. */
+// One response envelope, so the client checks success once
 export function apiSuccess<T>(
     data: T,
     status: number = 200,
@@ -18,8 +17,7 @@ export function apiSuccess<T>(
 
 
 
-/* requestId is echoed on failures so a user can quote it when reporting a
-   problem and the server log can be searched for the same value. */
+// Failures echo requestId so a report can be matched to the server log
 export function apiError(
     message: string,
     status: number,

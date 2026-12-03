@@ -2,13 +2,6 @@ import React from 'react';
 import type { ReactNode } from 'react';
 import { SectionHeading } from '@/components/ui/Type';
 
-/*======================================================================
-  Showcase — how a product plate is presented
-  ======================================================================
-  framed   centred plate on a recessed band
-  offset   plate anchored beside/over the heading edge
-  bleed    full-width band with annotation keys beneath
-====================================================================== */
 
 export function Showcase({
   variant = 'framed',

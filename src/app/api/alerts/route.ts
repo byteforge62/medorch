@@ -79,8 +79,7 @@ export async function POST(request: Request) {
       );
     }
 
-    /* The service, not the form, decides who may receive the alert: a
-       non-admin caller is always pinned to their own account. */
+    // Non-admins can only address themselves; the service pins the recipient
     const alert = await createAlert(validation.data, session.user);
 
     return apiSuccess(alert, 200);

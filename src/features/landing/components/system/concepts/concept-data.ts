@@ -1,20 +1,3 @@
-/*======================================================================
-  Sample records for the three creative concepts
-  ======================================================================
-  Shapes come from the Prisma schema that is actually deployed:
-
-    OTRoom           code, name, department, capacity, status
-    Schedule         procedure, priority, status, startTime, endTime
-    ScheduleStaff    surgeon / anaesthetist / nurse / technician
-    ScheduleEquipment assignment and release
-    Equipment        category, serial, availability, maintenanceDueAt
-    AuditLog         action, entity, actor, description, createdAt
-
-  Every value below is synthetic. Each concept labels its preview as
-  sample data; none of it may be presented as a live theatre or a real
-  clinician, patient or hospital.
-====================================================================== */
-
 export const DAY_START = 8 * 60;
 export const DAY_END = 16 * 60;
 

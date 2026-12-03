@@ -1,12 +1,4 @@
-/**
- * Minimal `expect`-style assertion helper for suites that run under Node's
- * built-in test runner (`node --import tsx --test`). It exists so runtime
- * suites can stay assertion-compatible with their original vitest form
- * without adding a project-wide vitest dependency.
- *
- * Only the matchers actually used by the runtime suites are implemented;
- * extend deliberately if a new matcher is needed.
- */
+// Minimal expect-style assertions for suites on Node's test runner
 import assert from 'node:assert/strict';
 
 type MatcherName =

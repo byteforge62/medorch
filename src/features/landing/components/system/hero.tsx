@@ -4,13 +4,6 @@ import Link from 'next/link';
 import { buttonClasses } from '@/components/ui/Button';
 import { Body, Display, Eyebrow } from '@/components/ui/Type';
 
-/*======================================================================
-  Hero — three genuinely different compositions over one API
-  ======================================================================
-  split       copy left, product plate right, editorial masthead
-  statement   centred declaration; the interface sits underneath it
-  overlay     dark field, copy left, plate bleeding off the right edge
-====================================================================== */
 
 export function Hero({
   variant = 'split',

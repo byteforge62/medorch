@@ -5,8 +5,7 @@ import type { UserRole } from "@/generated/prisma/client";
 
 import { hasPermission, type Permission } from "@/lib/auth/permission";
 
-/* Page guards redirect; API handlers use getApiSession and return 401/403
-   instead, because a fetch following a redirect would receive HTML. */
+// Pages redirect; API handlers return 401/403 so fetch never receives HTML
 export async function requireAuth() {
   const session = await auth();
 

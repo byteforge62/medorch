@@ -18,11 +18,7 @@ interface SurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
 }
 
-/*
- * Surfaces read the semantic tokens only, so a palette scope restyles them
- * with no per-component variant. Elevation is a material decision, not a
- * decoration: `feature` sits above the page, `inset` below it.
- */
+// Semantic tokens only, so a palette scope restyles without code changes
 const variantStyles: Record<SurfaceVariant, string> = {
   plain: 'border border-border',
   feature: 'border border-border shadow-sm',

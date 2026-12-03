@@ -76,14 +76,6 @@ interface ScheduleCardProps {
   ) => void;
 }
 
-/**
- * ScheduleCard — one line on the board, not a card in a grid.
- *
- * Each case is a ruled row with a status rail, a tabular time gutter and the
- * clinical assignment in the middle; status controls and links sit at the end
- * of the line. The row opens into a second strip only when the record carries
- * clinical notes or the user can act on the status, so the list stays dense.
- */
 export function ScheduleCard({
   schedule,
   canManageSchedules = false,

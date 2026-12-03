@@ -162,8 +162,7 @@ export function AlertsWorkspace() {
     [],
   );
 
-  /* Recipients and schedules are only needed once someone opens the composer,
-     so they are fetched lazily rather than on every visit to the page. */
+  // Composer data is fetched on first open, not on every visit
   const loadComposerOptions = useCallback(async () => {
     if (optionsLoaded || optionsLoading) return;
 
@@ -296,8 +295,6 @@ export function AlertsWorkspace() {
     [requestAlerts],
   );
 
-  /* Unread first, then newest. The register is meant to be worked from the
-     top, not read like a chronological log. */
   const orderedAlerts = useMemo(
     () =>
       [...alerts].sort((a, b) => {

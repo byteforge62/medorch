@@ -71,21 +71,10 @@ interface StaffAssignment {
   };
 }
 
-/*======================================================================
-  Theatre state
-  ======================================================================
-  A theatre's state is derived from the cases booked into it, never from a
-  stored flag: a room with a case in progress is live, a room with a case
-  later today is committed, and a room with nothing today is free.
-
-  Each state carries a label as well as a colour, so the board is readable
-  without relying on hue.
-====================================================================== */
 
 type TheatreState = 'live' | 'next' | 'committed' | 'free';
 
-/* A live theatre uses the same violet as an OCCUPIED room elsewhere, so the
-   room reads consistently on the board and in the theatre register. */
+// A live theatre shares the violet of an OCCUPIED room, so the room reads the same
 const THEATRE_STATE: Record<
   TheatreState,
   { label: string; dot: string; text: string; soft: string; rail: string }
@@ -120,8 +109,7 @@ const THEATRE_STATE: Record<
   },
 };
 
-/* Rails follow the shared schedule contract: in-progress is expected work
-   (warning), a delay is a broken commitment (danger). */
+// In-progress reads as warning, delay as danger, per the status contract
 const ROW_TONE: Record<ScheduleStatus, string> = {
   IN_PROGRESS: 'bg-warning',
   DELAYED: 'bg-danger',
@@ -177,8 +165,7 @@ function roleLabel(role: string) {
   return role.charAt(0) + role.slice(1).toLowerCase();
 }
 
-/* The axis runs from the earliest start to the latest end of the visible
-   day, padded by an hour each side, so the blocks always fill the frame. */
+// Axis spans earliest start to latest end of the visible day, padded an hour
 function axisFor(assignments: StaffAssignment[]) {
   const starts = assignments
     .map((a) => minutesOf(a.schedule.startTime))
@@ -197,18 +184,6 @@ function axisFor(assignments: StaffAssignment[]) {
   return { from: Math.max(0, from), to: Math.min(24 * 60, to) };
 }
 
-/*======================================================================
-  OTStaffDashboard — theatre command
-  ======================================================================
-  The screen answers one question first: what is happening in each theatre
-  right now, and what is about to happen? That makes the room board the top
-  object, and turns the day into one continuous time axis with a lane per
-  theatre, so overlaps and gaps are visible as shapes rather than inferred
-  from timestamps.
-
-  Assignment detail follows underneath, because a scrub nurse still needs
-  their own line. All figures are derived from the fetched assignments.
-====================================================================== */
 
 export function OTStaffDashboard({ userName }: { userName: string }) {
   const [assignments, setAssignments] = useState<StaffAssignment[]>([]);
@@ -280,9 +255,7 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
     [assignments, todayKey],
   );
 
-  /* Equipment is attached to a case, not to a room record, so each of today's
-     distinct cases is read for its real allocations. Failures are reported as
-     a partial result rather than hidden. */
+  // Equipment is allocated per case, so each of today's cases is read separately
   useEffect(() => {
     const caseIds = [...new Set(today.map((item) => item.schedule.id))].slice(
       0,
@@ -679,7 +652,7 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
           </div>
 
           <div className="px-5 py-5">
-            {/* hour scale */}
+            {/* Hour scale */}
             <div className="relative ml-[7.5rem] h-5">
               {hourMarks.map((mark) => {
                 const left = ((mark - axis.from) / span) * 100;

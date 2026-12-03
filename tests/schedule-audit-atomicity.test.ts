@@ -24,7 +24,6 @@ test("schedule mutation and audit record commit or roll back together", async ()
   try {
     const now = new Date();
 
-    // Create isolated fixtures for this test.
     const setup = await pool.connect();
 
     try {
@@ -110,7 +109,6 @@ test("schedule mutation and audit record commit or roll back together", async ()
       setup.release();
     }
 
-    // Case 1: the schedule update and its audit record commit together.
     const successfulTransaction = await pool.connect();
 
     try {
@@ -173,8 +171,7 @@ test("schedule mutation and audit record commit or roll back together", async ()
       "The successful mutation should have one audit record.",
     );
 
-    // Case 2: an invalid audit user violates the foreign key.
-    // The preceding schedule update must be rolled back.
+    // The preceding schedule update must be rolled back
     const failedTransaction = await pool.connect();
 
     let auditInsertError: unknown;

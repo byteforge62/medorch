@@ -9,18 +9,6 @@ import theatreSuite from '@/assets/clinical/theatre-suite.webp';
 import treatmentRoom from '@/assets/clinical/treatment-room.webp';
 import vitalsMonitor from '@/assets/clinical/vitals-monitor.webp';
 
-/*======================================================================
-  Clinical media register
-  ======================================================================
-  Every photograph used in the product is declared here with the plate
-  code printed beside it in the interface, a factual caption, and the
-  Pexels source it was licensed from. The full licence and usage record
-  lives in docs/design-system/final-visual-upgrade/ASSET_MANIFEST.md.
-
-  None of these photographs shows an identifiable patient, a hospital
-  brand or a record. They are environmental evidence: rooms, plant and
-  clinical work, used to anchor the interface in the real theatre floor.
-====================================================================== */
 
 export type ClinicalMediaKey =
   | 'theatre-suite'

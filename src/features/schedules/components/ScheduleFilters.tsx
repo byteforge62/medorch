@@ -24,14 +24,6 @@ interface ScheduleFiltersProps {
   onReset: () => void;
 }
 
-/**
- * ScheduleFilters — a control strip rather than a form card.
- *
- * All six controls sit in one responsive row under a mono header so the board
- * itself stays above the fold. The department→room dependency is preserved:
- * changing department clears a room selected under the old department, since
- * it would otherwise silently filter every schedule out.
- */
 export function ScheduleFilters({
   filters,
   onFilterChange,

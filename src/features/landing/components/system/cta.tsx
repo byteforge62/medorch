@@ -4,14 +4,6 @@ import Link from 'next/link';
 import { buttonClasses } from '@/components/ui/Button';
 import { Body, Display } from '@/components/ui/Type';
 
-/*======================================================================
-  Closing call to action — three weights
-  ======================================================================
-  split     statement left, actions right
-  centered  a single centred invitation
-  panel     inset plate; the strongest close, used by the enterprise
-            direction
-====================================================================== */
 
 export function CtaBand({
   variant = 'split',

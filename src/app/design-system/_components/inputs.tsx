@@ -10,13 +10,6 @@ import {
 } from '@/components/ui/Input';
 import { Specimen } from '@/app/design-system/_components/specimen';
 
-/*======================================================================
-  Form specimens
-  ======================================================================
-  Field wires its control's id and aria-describedby automatically by
-  cloning the single control it receives, so validation is announced
-  rather than only coloured.
-====================================================================== */
 
 export function InputSpecimens() {
   return (

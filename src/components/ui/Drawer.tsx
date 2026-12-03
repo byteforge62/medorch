@@ -4,8 +4,7 @@ import React, { useEffect, useId, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from '@phosphor-icons/react';
 
-/* Client detection without a mount effect: the server snapshot is false, so
-   the portal is only created after hydration. */
+// Portal is created after hydration; the server snapshot is always false
 const subscribeToNothing = () => () => {};
 const useIsClient = () =>
   useSyncExternalStore(
@@ -14,14 +13,6 @@ const useIsClient = () =>
     () => false,
   );
 
-/**
- * Drawer — a slide-over working surface.
- *
- * Used where a task should not cost the operator their place in a register:
- * booking, assigning a room, checking equipment out. It is a real modal
- * dialog: Escape closes it, background scroll is locked, focus moves in and
- * returns to the trigger, and the backdrop is a labelled close control.
- */
 export function Drawer({
   open,
   onClose,
@@ -45,8 +36,7 @@ export function Drawer({
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = `drawer-title-${id}`;
   const descriptionId = `drawer-description-${id}`;
-  // Portal to <body>: the workspace page-transition owns a stacking context,
-  // so an in-tree fixed panel would slide under the sticky command bar.
+  // Portalled to <body>: the page transition's stacking context would clip a fixed panel
   const isClient = useIsClient();
 
   useEffect(() => {

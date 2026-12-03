@@ -176,7 +176,6 @@ export async function verifyPatientEmail(tokenHash: string): Promise<boolean> {
       });
     }
 
-    // Invalidate all outstanding verification tokens for this user.
     await tx.emailVerificationToken.deleteMany({
       where: { userId: verificationToken.userId },
     });

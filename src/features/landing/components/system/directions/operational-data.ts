@@ -1,11 +1,3 @@
-/*======================================================================
-  Operational sample records for the three landing directions
-  ======================================================================
-  These describe the shape of the Theatres, Schedules, Equipment and
-  Accounts modules. Every record is sample data: no hospital, clinician or
-  patient is real, and each surface that renders them is labelled Preview.
-====================================================================== */
-
 export type RoomStateName = 'In progress' | 'Available' | 'Turnover' | 'Delayed';
 
 export const roomRows: {

@@ -21,14 +21,6 @@ import {
   workflowSteps,
 } from '@/features/landing/components/system/content';
 
-/*======================================================================
-  Direction A — Clinical Technology
-  ----------------------------------------------------------------------
-  Register: precision instrument. Cool clinical ground, teal working
-  colour, a split hero that pairs a statement with the schedule, then a
-  measured sequence: facts → interface → capabilities → method → close.
-  Composition: asymmetric 6/6 hero, 3-column feature grid, centred plate.
-====================================================================== */
 
 const navItems = [
   { label: 'Theatres', href: '#theatres' },
@@ -45,13 +37,6 @@ const navItems = [
   },
 ];
 
-/*----------------------------------------------------------------------
-  Theatre board — the room record as a ruled table
-  ----------------------------------------------------------------------
-  Column alignment is the design: room, domain, the case in it, how full
-  the room is, and its state. On narrow screens the same values re-flow
-  into a stacked row rather than scrolling sideways.
----------------------------------------------------------------------- */
 function TheatreBoardA() {
   return (
     <section
@@ -154,9 +139,6 @@ function TheatreBoardA() {
   );
 }
 
-/*----------------------------------------------------------------------
-  Coordination — one case, its people and its set
----------------------------------------------------------------------- */
 function CoordinationA() {
   return (
     <section

@@ -50,11 +50,7 @@ function weekRange(selected: Date) {
   const nextMonday = new Date(monday);
   nextMonday.setDate(nextMonday.getDate() + 7);
 
-  /*
-   * The browser decides the local calendar day. The server query is padded by
-   * a day on each side so a timezone offset can never clip a Sunday-night or
-   * Monday-morning case out of the visible week.
-   */
+  // The browser decides the local calendar day
   const from = new Date(monday);
   from.setDate(from.getDate() - 1);
 

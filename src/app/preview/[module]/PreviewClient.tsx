@@ -1,21 +1,9 @@
 'use client';
 
-/*======================================================================
-  Preview harness — REAL page components, stubbed transport
-  ======================================================================
-  This route mounts the actual module components that ship in the app. The
-  only thing that differs from production is the transport: `installPreviewFetch`
-  answers `/api/*` with labelled synthetic fixtures so the screens can be
-  inspected without PostgreSQL.
-
-  Nothing here is a mockup, and nothing is written to a database. The frame
-  carries a banner so a screenshot can never be mistaken for a real record.
-====================================================================== */
 
 import { installPreviewFetch } from '@/features/preview/data/fixtures';
 
-// Installed at import time, before any mounted component's effect issues a
-// request. Guarded internally so a second import is a no-op.
+// Installed before any component effect fetches; a second import is a no-op
 installPreviewFetch();
 
 import Link from 'next/link';
@@ -44,8 +32,7 @@ const PREVIEW_USER = {
 };
 
 function AdminControlRoom() {
-  // The real admin branch renders the operations console on its own; the preview
-  // mounts the same thing rather than reintroducing a page header.
+  // The admin branch already renders its own console, header included
   return <AdminDashboard />;
 }
 

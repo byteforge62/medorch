@@ -392,11 +392,7 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
     setError('');
 
     try {
-      /*
-       * The release endpoint is keyed by the ScheduleEquipment assignment id,
-       * not the Equipment id. Both are UUIDs, so passing the wrong one fails
-       * only at request time (404) and is easy to miss in review.
-       */
+      // Release is keyed by the assignment id, not the equipment id
       await apiClient.patch(
         `/api/schedules/${scheduleId}/equipment/${assignmentId}`,
         {},

@@ -31,17 +31,7 @@ interface SiteNavProps {
   className?: string;
 }
 
-/*
- * Four navigation treatments over one accessible structure:
- *
- *  minimal      editorial rule, no container — the page owns the margin
- *  floating     detached capsule that floats over content
- *  transparent  no chrome until the page scrolls (here: over a dark hero)
- *  solid        full-width bar with a hairline
- *
- * Mobile is identical in all four: a disclosure button and a panel, with
- * Escape returning focus to the trigger.
- */
+// Four nav treatments over one accessible structure
 const variantStyles: Record<NavVariant, string> = {
   minimal: 'border-b border-border bg-paper',
   floating:

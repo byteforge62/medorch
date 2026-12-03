@@ -25,12 +25,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
 }
 
-/*
- * Design system: every variant meets 4.5:1 for text-on-fill (or 3:1 for a
- * control boundary). Icon and text variants carry their own padding so they
- * are never a shrunken primary button; icon buttons require an aria-label,
- * because the child is a glyph.
- */
+// Every variant keeps 4.5:1 text contrast, 3:1 for control boundaries
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
     'bg-primary text-primary-ink shadow-xs hover:bg-primary-hover active:bg-primary-active',
@@ -54,8 +49,7 @@ const sizeStyles: Record<ButtonSize, string> = {
   lg: 'h-12 px-6 text-[0.9375rem] font-semibold',
 };
 
-/* Icon and text variants read as controls, not as filled buttons: their
-   type size follows the size prop but their box is set by the glyph. */
+// Icon and text variants size to the glyph, not the filled-button box
 const iconSizes: Record<ButtonSize, string> = {
   xs: 'h-7 w-7',
   sm: 'h-8 w-8',
@@ -89,8 +83,7 @@ export function ArrowGlyph() {
   );
 }
 
-/* Shared class builder: lets a <Link> render as a button without nesting an
-   interactive element inside an anchor. */
+// Shared class builder so a Link can look like a button without nesting one
 export function buttonClasses({
   variant = 'primary',
   size = 'md',

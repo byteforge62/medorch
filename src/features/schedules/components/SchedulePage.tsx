@@ -30,11 +30,6 @@ const statusTone: Record<string, string> = {
   CANCELLED: 'bg-border',
 };
 
-/**
- * StatusDistribution — one stacked bar showing how the accessible cases are
- * distributed across their lifecycle, with a printed legend beneath. Built
- * from the same records the list shows; no invented metrics.
- */
 function StatusDistribution({ counts, total }: { counts: StatusCount[]; total: number }) {
   if (total === 0) return null;
 
@@ -193,18 +188,14 @@ export function SchedulePage() {
     };
   }, [canManageSchedules]);
 
-  // Client-side filtering logic
   const filteredSchedules = useMemo(() => {
     return schedules.filter((item) => {
-      // Status filter
       if (filters.status && item.status !== filters.status) {
         return false;
       }
-      // Priority filter
       if (filters.priority && item.priority !== filters.priority) {
         return false;
       }
-      // Date filter
       if (filters.date) {
         try {
           const itemDate = new Date(item.scheduledDate)
@@ -217,15 +208,12 @@ export function SchedulePage() {
           return false;
         }
       }
-      // Department filter
       if (filters.departmentId && item.departmentId !== filters.departmentId) {
         return false;
       }
-      // OT Room filter
       if (filters.otRoomId && item.otRoomId !== filters.otRoomId) {
         return false;
       }
-      // Search filter (procedure, patient name, surgeon name)
       if (filters.search.trim()) {
         const query = filters.search.toLowerCase().trim();
         const procMatch = item.procedure.toLowerCase().includes(query);

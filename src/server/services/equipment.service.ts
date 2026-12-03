@@ -71,8 +71,7 @@ await recordAudit({
 return equipment;
 }
 
-/* Availability status and case assignment are separate records: releasing
-   equipment from a case is a different call from changing its status. */
+// Status and case assignment are separate records with separate calls
 export async function updateEquipmentStatusById(
   id: string,
   status: EquipmentStatus,

@@ -221,11 +221,7 @@ export function buildTimeAxis(
   const earliest = Math.min(...points);
   const latest = Math.max(...points);
 
-  /*
-   * Fit the axis to the booked day with an hour of breathing room on each
-   * side, never shorter than four hours. This keeps short cases readable
-   * without inventing a duration or hiding the surrounding theatre day.
-   */
+  // Axis covers the booked day plus an hour each side, never shorter than a shift
   const startHour = Math.max(0, Math.min(23, Math.floor(earliest / 60) - 1));
   const endHour = Math.min(
     24,
@@ -244,8 +240,7 @@ export function buildTimeAxis(
   };
 }
 
-/* Labels and rails come from the product-wide status contract, so a case
-   reads identically here, on the dashboard and in the theatre board. */
+// Labels come from the shared status contract so a case reads the same everywhere
 export const SCHEDULE_STATUS_LABEL: Record<WorkspaceScheduleStatus, string> = {
   SCHEDULED: SCHEDULE_STATUS.SCHEDULED.label,
   CONFIRMED: SCHEDULE_STATUS.CONFIRMED.label,

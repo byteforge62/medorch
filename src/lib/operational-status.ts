@@ -1,23 +1,3 @@
-/*======================================================================
-  Operational status — one contract for the whole product
-  ======================================================================
-  A record's state must read the same in the register, the dashboard, the
-  theatre board and the patient portal. These objects are the single source
-  for label, colour and meaning; screens map them into their own markup
-  rather than defining a second vocabulary.
-
-  Semantics
-  ---------
-  success   complete or genuinely available
-  primary   in normal operational use (confirmed, in a theatre, in use)
-  warning   needs attention but is not harm (in progress, maintenance due)
-  danger    harm or a broken commitment (critical alert, delayed case)
-  info      informational
-  neutral   absent, withdrawn or not applicable
-
-  Colour alone never carries the state: every object ships a text label.
-====================================================================== */
-
 export type ScheduleStatusValue =
   | 'SCHEDULED'
   | 'CONFIRMED'

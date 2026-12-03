@@ -137,8 +137,7 @@ test("accessible-name fix does not change visible button text", () => {
 });
 
 test("status actions without a schedule label keep the generic accessible name", () => {
-  // Both current consumers (ScheduleCard, ScheduleDetails) pass a label, but
-  // the component must stay valid for any consumer that omits it.
+  // Both consumers pass a label, but the component must work without one
   const html = renderToStaticMarkup(
     <ScheduleStatusActions
       scheduleId="schedule-1"

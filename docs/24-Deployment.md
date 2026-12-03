@@ -80,7 +80,10 @@ TLS and forward to it.
 | `DATABASE_URL` | Production connection string with a least-privilege role |
 | `AUTH_SECRET` | Strong, unique, stored as a secret |
 | `NEXTAUTH_URL` | Exact public HTTPS origin |
-| `AUTH_GOOGLE_*`, `SMTP_*`, `EMAIL_FROM` | As needed for OAuth and mail |
+| `APP_URL` | Exact public HTTPS origin; verification and reset links are refused if it is loopback in production |
+| `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_FROM` | Required for verification and reset mail; with Gmail the app password is 16 characters and `EMAIL_FROM` must be that mailbox |
+| `SMTP_HOST`, `SMTP_PORT` | Optional, default `smtp.gmail.com:465`; port 587 uses STARTTLS |
+| `AUTH_GOOGLE_*` | Optional Google OAuth credentials |
 | `btree_gist` | Must be creatable/applied for the schedule constraints |
 
 The overlap migration must run in production; without it the engine loses its
@@ -101,6 +104,35 @@ race-safe database guarantee.
 - **Backups** are the host's responsibility.
 - **Security headers** (CSP, HSTS) should be set at the proxy or in
   `next.config.ts`; they are not currently configured.
+
+## Synthetic demo data
+
+`prisma/seed.production.ts` populates a deployed database with the fictional
+dataset from `prisma/demo-data.ts` (4 departments, 7 theatres, 10 equipment
+records, 5 doctor profiles, 10 patients, 11 demo accounts, 10 scheduled
+operations across every status, 4 alerts, 3 audit entries). The development
+entry `prisma/seed.ts` is unchanged and still refuses `NODE_ENV=production`.
+
+It never deletes or truncates, and it is safe to re-run:
+
+- every row is upserted on a deterministic id or a unique demo value;
+- an account whose email already exists is skipped untouched, including its
+  password, role and status;
+- no administrator is created — schedule attribution uses the existing ACTIVE
+  admin, and demo logins take `DEMO_SEED_PASSWORD` instead of a committed
+  credential;
+- the schedule batch runs in one transaction that rolls back entirely if a demo
+  booking would collide with real data for the same theatre, surgeon or patient.
+
+The command is deliberately separate from deployment:
+
+```bash
+SEED_CONFIRM_PRODUCTION=1 DEMO_SEED_PASSWORD='<12+ characters>' \
+  npm run db:seed:production
+```
+
+Run it with the production `DATABASE_URL` (for example `vercel env pull` first).
+It refuses a test database and refuses an unset confirmation flag.
 
 ## Health and readiness
 

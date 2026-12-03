@@ -1,11 +1,5 @@
 import React from 'react';
 
-/*======================================================================
-  Specimen — the labelled unit of the playground
-  ======================================================================
-  Every variant on /design-system is wrapped in one of these, so the label
-  (component, variant prop, usage) sits beside the thing it describes.
-====================================================================== */
 
 export function Specimen({
   name,

@@ -6,17 +6,6 @@ import type { UserRole } from '@/generated/prisma/client';
 import { Header } from '@/components/layout/Header';
 import { Sidebar } from '@/components/layout/Sidebar';
 
-/*======================================================================
-  AppShell — the cobalt rail beside a porcelain daybook.
-  ======================================================================
-  The rail is the constant: a midnight spine with the same cobalt/teal
-  signal language as the public site. The command line is porcelain, and
-  content sits directly on the canvas — individual modules own their
-  working surfaces, so no screen becomes one giant nested card.
-
-  Navigation state and the page transition survive client navigation; only
-  the working content is re-keyed.
-====================================================================== */
 
 export function AppShell({
   children,

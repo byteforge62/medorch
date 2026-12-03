@@ -2,22 +2,6 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from '@phosphor-icons/react';
 
-/*======================================================================
-  Clinical card family
-  ======================================================================
-  These are the designed objects the operations dashboards are built
-  from. Each member has its own anatomy rather than being the same
-  rounded rectangle with different contents:
-
-    MetricCard          instrument tile — label, large figure, icon plate,
-                        optional bar series drawn from real counts
-    TheatreStatusCard   room plate — code, live state, day strip, load
-    AlertCard           signal plate — severity plate, title, response
-    EquipmentCard       register tile — category plate, state, assignment
-
-  Every colour is a semantic token, so the family follows the product
-  palette and every number rendered inside is supplied by the caller.
-====================================================================== */
 
 export type CardTone =
   | 'primary'
@@ -75,13 +59,6 @@ const TONE: Record<
   },
 };
 
-/*----------------------------------------------------------------------
-  Series bars
-  ----------------------------------------------------------------------
-  A compact column chart for real per-day counts. The value of each bar
-  is exposed to assistive technology, and the chart carries a text
-  summary; it is never the only way to read the figures.
----------------------------------------------------------------------- */
 
 export function SparkBars({
   values,
@@ -147,9 +124,6 @@ export function SparkBars({
   );
 }
 
-/*----------------------------------------------------------------------
-  Metric card
----------------------------------------------------------------------- */
 
 export function MetricCard({
   label,
@@ -263,9 +237,6 @@ export function MetricCard({
   );
 }
 
-/*----------------------------------------------------------------------
-  Theatre / operational status card
----------------------------------------------------------------------- */
 
 export type StatusSegment = {
   id: string;
@@ -395,9 +366,6 @@ export function TheatreStatusCard({
   );
 }
 
-/*----------------------------------------------------------------------
-  Alert card
----------------------------------------------------------------------- */
 
 export function AlertCard({
   icon,
@@ -479,9 +447,6 @@ export function AlertCard({
   );
 }
 
-/*----------------------------------------------------------------------
-  Equipment card
----------------------------------------------------------------------- */
 
 export function EquipmentCard({
   icon,

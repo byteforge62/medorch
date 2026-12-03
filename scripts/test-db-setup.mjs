@@ -1,18 +1,4 @@
-/**
- * Provisions the isolated test database.
- *
- *   node scripts/test-db-setup.mjs [--reset]
- *
- * Safety contract:
- *   - only a loopback PostgreSQL host is accepted;
- *   - the database name must end in `_test`;
- *   - the development DATABASE_URL is never used for CREATE/DROP;
- *   - `--reset` drops and recreates only the guarded test database.
- *
- * The connection used for administration is TEST_DATABASE_URL itself; the
- * server-level `postgres` database is used purely to create/drop the test
- * database, never to modify application data.
- */
+// Provisions the isolated test database
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

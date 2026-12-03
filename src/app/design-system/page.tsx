@@ -18,14 +18,6 @@ export const metadata: Metadata = {
     'Browser-rendered component playground for the MedOrch design system: variants, states, tokens, and the clinical landing direction under review.',
 };
 
-/*======================================================================
-  /design-system — the playground
-  ======================================================================
-  Isolated from production functionality: no session, no API calls, no
-  database. Every component below is the shipping implementation. The
-  clinical landing direction is a prototype under review on its own route;
-  src/app/page.tsx is untouched.
-====================================================================== */
 
 const sectionIndex = [
   ['tokens', 'Tokens & palettes'],

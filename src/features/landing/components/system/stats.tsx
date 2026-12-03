@@ -1,12 +1,5 @@
 import React from 'react';
 
-/*======================================================================
-  Statistics band — three arrangements of the same real facts
-  ======================================================================
-  inline   ruled figures directly on the page
-  plate    inverted band, one cell per fact
-  rail     a single bounded strip
-====================================================================== */
 
 export function StatsBand({
   variant = 'inline',

@@ -68,11 +68,14 @@ jobs:
         run: npm run prisma:generate
         env:
           DATABASE_URL: postgresql://medorch:medorch@localhost:5432/medorch
+          # Migrations prefer the non-pooled endpoint when one is configured.
+          DIRECT_URL: ${{ vars.DIRECT_URL }}
 
       - name: Deploy
         run: bash scripts/deploy.sh
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ vars.DIRECT_URL }}
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           DEPLOY_USER: ${{ vars.DEPLOY_USER }}
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}

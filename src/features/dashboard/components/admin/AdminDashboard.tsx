@@ -69,9 +69,7 @@ function messageOf(error: unknown) {
   return error instanceof Error ? error.message : 'The service did not respond.';
 }
 
-/* The list endpoint does not include staff and equipment, so open cases in the
-   next two weeks are detailed individually. In-progress cases are always
-   included, even if their start time is in the past. */
+// The list endpoint omits staff and equipment, so open cases are read individually
 async function fetchDetails(schedules: Schedule[]) {
   const today = startOfDay(new Date());
   const horizon = addDays(new Date(), 14);
@@ -144,8 +142,7 @@ export function AdminDashboard() {
         setRefreshing(true);
       }
 
-      /* One failing source must not blank the whole dashboard. allSettled lets
-         each panel show its own stale or unavailable state. */
+      // One failing source must not blank the whole dashboard
       const [rooms, schedules, equipment, alerts, doctors, users, audit] =
         await Promise.allSettled([
           apiClient.get<Room[]>('/api/ot-rooms'),
@@ -252,9 +249,7 @@ export function AdminDashboard() {
     };
   }, [data, now]);
 
-  /* Real caseload per day for the next seven days, counted from the schedule
-     register. No projection or smoothing: a day with no booked case is drawn
-     as an empty column. */
+  // Real caseload per day for the next seven days, counted from the schedule register
   const weekLoad = useMemo(() => {
     const start = startOfDay(now);
     const days = Array.from({ length: 7 }, (_, index) => addDays(start, index));

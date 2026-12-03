@@ -293,7 +293,7 @@ export function ScheduleTimeline({
         />
       ) : null}
 
-      {/* Desktop / tablet time-positioned board. */}
+      {/* Desktop / tablet time-positioned board */}
       <div
         className="hidden overflow-x-auto md:block"
         data-schedule-timeline
@@ -518,7 +518,7 @@ export function ScheduleTimeline({
         </div>
       </div>
 
-      {/* Mobile: exact-position lane minimaps + readable agenda. */}
+      {/* Mobile: exact-position lane minimaps + readable agenda */}
       <div className="md:hidden" data-schedule-mobile>
         <div className="border-rule divide-rule border-t">
           {lanes.map(({ room, cases, allCases, state }) => (

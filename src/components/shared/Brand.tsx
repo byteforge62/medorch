@@ -1,18 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 
-/*======================================================================
-  MedOrch brand
-  ======================================================================
-  A rounded cobalt plate carrying a white medical cross intersected by a
-  bio-teal ECG pulse. The same geometry is shipped as:
-    public/brand/medorch-symbol.svg
-    public/brand/medorch-logo.svg
-    public/brand/medorch-favicon.svg
-
-  Two fixed colourways keep the mark legible on porcelain and on the
-  midnight rail without inventing a second logo.
-====================================================================== */
 
 const mark = {
   light: {
@@ -84,13 +72,6 @@ export function BrandMark({
   );
 }
 
-/*======================================================================
-  Wordmark
-  ======================================================================
-  A two-tone sans lockup. The mark carries the clinical geometry; the
-  wordmark stays quiet enough for a navigation rail and compact enough
-  for a 320px viewport.
-====================================================================== */
 
 export function Wordmark({
   className = '',

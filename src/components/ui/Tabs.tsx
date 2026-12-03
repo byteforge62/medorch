@@ -21,13 +21,6 @@ interface TabsProps {
   className?: string;
 }
 
-/*
- * Segmented pill switcher. The active pill is a single shared element moved
- * with Framer Motion's layout animation, so switching reads as one object
- * sliding rather than two buttons changing colour. Arrow keys move between
- * tabs, Home/End jump to the ends, and the tab list stays a single stop in
- * the tab order.
- */
 export function Tabs({
   items,
   value,

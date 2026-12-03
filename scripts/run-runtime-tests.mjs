@@ -1,28 +1,4 @@
-/**
- * Runtime authorization harness for MedOrch.
- *
- * Repairs the three historical blockers of `npm run test:runtime` without
- * adding dependencies or changing the test file's intent:
- *   1. no Vitest dependency — the suite now runs on Node's built-in test
- *      runner like every other suite in tests/;
- *   2. no server — this script builds-checks, starts `next start` on a free
- *      loopback port and exports RUNTIME_APP_PORT / RUNTIME_SERVER_PID;
- *   3. no safe database — it creates a disposable `medorch_runtime_test_*`
- *      database inside the existing local Postgres container, applies
- *      committed migrations and the deterministic seed (with the
- *      development-only SEED_VERIFIED_PATIENTS flag), and drops it again.
- *
- * Safety rules enforced here:
- *   - the configured DATABASE_URL host must be loopback;
- *   - the database name must start with `medorch_runtime_test_` before any
- *     CREATE/DROP runs;
- *   - the ordinary development database is never targeted;
- *   - teardown runs even when tests fail (try/finally), and Ctrl-C drops the
- *     database and stops the server.
- *
- * Usage: node scripts/run-runtime-tests.mjs [--keep]
- *   --keep  leave the disposable database and server running for debugging.
- */
+// Runtime authorization harness for MedOrch
 import { spawn, spawnSync } from 'node:child_process';
 import net from 'node:net';
 import path from 'node:path';
@@ -81,9 +57,7 @@ async function waitForHttp(url, timeoutMs) {
   throw new Error(`server did not become ready at ${url} within ${timeoutMs}ms`);
 }
 
-// ---------------------------------------------------------------------------
 // Preconditions
-// ---------------------------------------------------------------------------
 process.chdir(ROOT);
 
 const dotenvLines = fs.existsSync('.env') ? fs.readFileSync('.env', 'utf8') : '';
@@ -126,9 +100,7 @@ if (containerStatus.stdout?.trim() !== 'true') {
   );
 }
 
-// ---------------------------------------------------------------------------
 // Disposable database
-// ---------------------------------------------------------------------------
 const dbName = `medorch_runtime_test_${randomBytes(6).toString('hex')}`;
 if (!dbName.startsWith('medorch_runtime_test_')) fail('database name guard failed');
 

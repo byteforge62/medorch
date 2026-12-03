@@ -1,16 +1,3 @@
-/*======================================================================
-  Landing content — the application's own vocabulary
-  ======================================================================
-  Everything here is taken from what the product actually models: the ten
-  modules, the six schedule states, the four role scopes, the equipment
-  availability states and the audit vocabulary. No hospital customers, no
-  clinical statistics, no certifications, no testimonials.
-
-  The schedule and equipment rows are an *interface preview*: illustrative
-  records that show the shape of the product. They are labelled as such in
-  the UI and must never be presented as live data.
-====================================================================== */
-
 export const modules = [
   { code: '01', name: 'Dashboard', note: 'Role-composed operational overview.' },
   { code: '02', name: 'Schedules', note: 'Bookings, status transitions and conflict checks.' },

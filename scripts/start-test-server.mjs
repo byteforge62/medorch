@@ -1,14 +1,4 @@
-/**
- * Starts the production server for the Playwright suite.
- *
- * 1. Requires TEST_DATABASE_URL (guarded, loopback-only, *_test name).
- * 2. Drops, recreates and migrates only that database.
- * 3. Seeds the deterministic QA fixtures.
- * 4. Runs `next start` on a loopback port with DATABASE_URL pointed at it.
- *
- * The server never reads the development database: the environment is
- * replaced before Next starts.
- */
+// Starts the production server for the Playwright suite
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

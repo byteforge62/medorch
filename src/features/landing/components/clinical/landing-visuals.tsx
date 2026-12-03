@@ -1,13 +1,5 @@
 import { clinicalMedia, type ClinicalMediaKey } from '@/lib/clinical-media';
 
-/*======================================================================
-  Landing photography
-  ======================================================================
-  A single server-rendered image plate. The landing page has exactly one
-  photograph: the anaesthesia workstation explains resource coordination.
-  It is a native responsive image, so the below-fold plate adds no client
-  component or image-loader JavaScript to the public page.
-====================================================================== */
 
 export function LandingPhoto({
   media,
@@ -62,13 +54,6 @@ export function LandingPhoto({
   );
 }
 
-/*======================================================================
-  Theatre plan
-  ======================================================================
-  A measured plan of one operating theatre. It is a diagram, not a stock
-  illustration: the table, laminar field, anaesthesia position, sterile
-  set and theatre doors are the same objects the room record coordinates.
-====================================================================== */
 
 export function TheatrePlan({ className = '' }: { className?: string }) {
   return (

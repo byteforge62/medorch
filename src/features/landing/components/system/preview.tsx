@@ -8,14 +8,6 @@ import {
 } from '@/components/ui/Indicators';
 import { auditRows, equipmentRows, scheduleRows } from '@/features/landing/components/system/content';
 
-/*======================================================================
-  Product previews
-  ======================================================================
-  A framed slice of the real interface vocabulary: the six schedule states,
-  equipment availability and the audit trail. Rows are sample records, and
-  every frame is labelled "Preview" so a landing prototype can never be
-  mistaken for live clinical data.
-====================================================================== */
 
 export function ProductFrame({
   title = 'MedOrch · Schedules',

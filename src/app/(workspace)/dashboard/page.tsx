@@ -5,9 +5,7 @@ import { PatientDashboard } from '@/features/dashboard/components/PatientDashboa
 import { DoctorDashboard } from '@/features/dashboard/components/DoctorDashboard';
 import { OTStaffDashboard } from '@/features/dashboard/components/OTStaffDashboard';
 
-/* Each role gets its own composed workspace. The ADMIN branch is a light
-   clinical operations surface; clinicians and patients keep their clinical
-   reading of the dashboard. */
+// Each role gets its own composed workspace
 
 export default async function DashboardPage() {
   const session = await requireAuth();

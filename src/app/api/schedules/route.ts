@@ -18,8 +18,7 @@ export async function GET(request: Request) {
       return response;
     }
 
-    /* OT staff only see the cases they are assigned to, and never the
-       clinical notes, even though schedules:read is granted to the role. */
+    // OT staff get their assigned cases, without clinical notes
     if (session.user.role === "OT_STAFF") {
       const assignments = await getSchedulesForStaff(session.user.id);
 
@@ -99,9 +98,7 @@ export async function POST(request: Request) {
       error,
     );
 
-    /* The database exclusion constraints catch a race the service check could
-       not see. Map that constraint violation to the same 409 the normal
-       conflict path returns. */
+    // The database exclusion constraints catch a race the service check could not see
     const conflictMessage = getScheduleConstraintConflictMessage(error);
 
     if (conflictMessage) {

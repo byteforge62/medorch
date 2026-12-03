@@ -111,7 +111,6 @@ export function DoctorDirectory() {
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState('');
 
-  // Escape closes the mobile profile sheet, matching the backdrop affordance.
   useEffect(() => {
     if (!selectedDoctorId) return;
 

@@ -79,10 +79,7 @@ function formatDate(value?: string | null) {
   }).format(new Date(value));
 }
 
-/**
- * Readiness derived from the maintenance date the record already carries.
- * Nothing is invented: if there is no date, the register says so.
- */
+// Readiness derived from the maintenance date the record already carries
 function readinessFor(value?: string | null) {
   if (!value) {
     return { label: 'no date', className: 'text-foreground-subtle' };

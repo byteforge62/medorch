@@ -60,13 +60,7 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   return json.data as T;
 }
 
-/**
- * In-flight GET requests are shared so that several widgets mounting on the
- * same screen (dashboard overview, room grid, alert summary, schedule list)
- * produce one network request instead of one per component. Only concurrent
- * requests are coalesced: once a request settles the key is released, so an
- * explicit Refresh always reaches the network again.
- */
+// Concurrent GETs for the same key share one in-flight request
 const inflightGets = new Map<string, Promise<unknown>>();
 
 function getShared<T>(url: string, options?: RequestInit): Promise<T> {

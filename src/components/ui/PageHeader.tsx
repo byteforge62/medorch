@@ -12,12 +12,6 @@ interface PageHeaderProps {
   actions?: React.ReactNode;
 }
 
-/**
- * PageHeader — the masthead of every screen.
- *
- * IBM Plex Sans carries the page at display scale. A single hairline closes
- * the header; panels beneath it do not repeat the same title/description rhythm.
- */
 export function PageHeader({
   eyebrow,
   title,

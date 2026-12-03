@@ -19,12 +19,7 @@ interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   children: React.ReactNode;
 }
 
-/*
- * Status pills: soft background + dark ink pairs, every pair measured at
- * >= 4.5:1 (docs/design-system/medorch/MASTER.md). Status is never conveyed
- * by color alone — the label text is always present.
- * Note: "purple" is retained as the ADMIN role variant key (now cobalt).
- */
+// Status pills: soft background with dark ink, every pair measured at 4.5:1
 const variantStyles: Record<BadgeVariant, string> = {
   active: 'bg-[var(--color-status-active-soft)] text-[var(--color-status-active)]',
   scheduled:

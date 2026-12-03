@@ -4,13 +4,6 @@ import {
   SquaresFour,
 } from '@phosphor-icons/react/dist/ssr';
 
-/*======================================================================
-  How a case is booked
-  ======================================================================
-  Three steps, each describing a rule the codebase enforces: one validated
-  request, three overlap guards, an attributed outcome. The dark panel is
-  the refusal path — the part most scheduling tools get wrong.
-====================================================================== */
 
 const steps = [
   {

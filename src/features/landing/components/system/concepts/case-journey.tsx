@@ -11,19 +11,6 @@ import {
   type JourneyStage,
 } from '@/features/landing/components/system/concepts/concept-data';
 
-/*======================================================================
-  Concept B — Surgical case journey
-  ----------------------------------------------------------------------
-  The page follows one case through the seven records it touches. There
-  is no product card: each stage *is* the product surface, expressed as
-  the record it writes. A spine, a stage rail and a progress line are the
-  only structure; the serif is the register of a clinical document.
-
-  Scroll-linked behaviour: the stage rail marks where the reader is, the
-  spine fills, and the sticky strip names the current record. Selecting a
-  stage jumps to it; each stage opens its own audit entry. Reduced motion
-  removes the transitions, not the information.
-====================================================================== */
 
 const TONE: Record<string, string> = {
   neutral: '#5f5949',
@@ -352,7 +339,7 @@ export function CaseJourneyConcept() {
         {/* — Journey ------------------------------------------------ */}
         <div ref={journeyRef} className="mx-auto max-w-[80rem] px-5 pb-6 sm:px-8">
           <div className="relative">
-            {/* spine */}
+            {/* Spine */}
             <div
               className="absolute top-0 bottom-0 left-[15px] hidden w-px sm:block"
               style={{ backgroundColor: '#d8d0bf' }}

@@ -106,8 +106,7 @@ test("OT detail redaction nulls every patient demographic the detail query selec
     },
   });
 
-  // Regression: patient.phone previously passed through to OT_STAFF because
-  // findScheduleById selects it while redactScheduleDetailsForOT omitted it.
+  // Regression: patient.phone reached OT_STAFF because findScheduleById selected it
   assert.deepEqual(result, {
     id: "schedule-id",
     clinicalNotes: null,

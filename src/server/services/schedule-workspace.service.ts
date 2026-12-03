@@ -37,8 +37,7 @@ function serializeSchedule(
     endTime: iso(schedule.endTime),
     status: schedule.status,
     priority: schedule.priority,
-    /* OT staff see the theatre list, not the clinical record, so notes are
-       withheld here as well as in the query's select. */
+    // Notes are withheld for OT staff here as well as in the query select
     clinicalNotes:
       role === "OT_STAFF" ? null : schedule.clinicalNotes,
     patient: schedule.patient
@@ -100,14 +99,6 @@ function serializeSchedule(
   };
 }
 
-/**
- * The server-side read boundary for the Schedules workspace.
- *
- * It returns only the fields the workspace needs, redacts clinical notes for
- * OT_STAFF, narrows OT_STAFF to assigned cases, and loads reference options
- * only for roles that can edit or create. Writes continue through the
- * existing API contracts.
- */
 export async function getScheduleWorkspace(
   user: {
     id: string;
@@ -138,8 +129,7 @@ export async function getScheduleWorkspace(
     ? await Promise.all([getPatients(), getDoctors()])
     : [[], []];
 
-  /* The server's "today" is only a first guess; the browser replaces it once
-     it knows the local calendar day (see SchedulesWorkspace). */
+  // Server today is a first guess; the browser swaps in the local day
   const today = new Date();
   const todayKey = [
     today.getFullYear(),

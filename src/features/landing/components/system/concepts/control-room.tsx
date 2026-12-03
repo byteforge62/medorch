@@ -15,19 +15,6 @@ import {
   theatreRooms,
 } from '@/features/landing/components/system/concepts/concept-data';
 
-/*======================================================================
-  Concept A — Digital theatre control room
-  ----------------------------------------------------------------------
-  The page is an instrument, not a brochure. A room rail, one day lane
-  for the selected theatre, and a context column share one console.
-  Selecting a room re-reads the lane; selecting a case re-reads people,
-  sets and the audit trail. A room hold can be placed and released to
-  show resource allocation happening against the same record.
-
-  Dark is the material, not a theme: the console is the first and almost
-  the only thing on the page. A short operator legend and the CTA sit
-  below the fold so the product can be evaluated before it is sold.
-====================================================================== */
 
 const ACCENT = '#e2b268';
 const SIGNAL = '#77d6ad';

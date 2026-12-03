@@ -134,8 +134,7 @@ export function OTRoomManagement() {
   useEffect(() => {
     let cancelled = false;
 
-    // Occupancy is read from the schedule record, never invented: if the
-    // endpoint is unavailable the floor simply shows no current procedure.
+    // Occupancy comes from the schedule record; a failed request shows no procedure
     apiClient
       .get<RoomSchedule[]>('/api/schedules')
       .then((response) => {
@@ -328,8 +327,7 @@ export function OTRoomManagement() {
 
   const selected = rooms.find((room) => room.id === selectedRoomId) ?? rooms[0] ?? null;
 
-  // The schedule record identifies its theatre by code, so match on that
-  // rather than assuming an id the payload does not carry.
+  // Theatre is matched by code, not by an id the payload does not carry
   const casesFor = (room: OTRoom) =>
     schedules.filter(
       (item) =>

@@ -30,8 +30,7 @@ export function authorizeApiSession(
     };
   }
 
-  /* Multiple permissions mean "any of these", so a route can accept, say,
-     alerts:manage OR alerts:update for different roles. */
+  // Multiple permissions mean any of these, not all
   const requiredPermissions = Array.isArray(permissions)
     ? permissions
     : [permissions];

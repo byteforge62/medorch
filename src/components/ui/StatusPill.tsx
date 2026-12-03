@@ -16,11 +16,7 @@ interface StatusPillProps extends React.HTMLAttributes<HTMLSpanElement> {
   children: React.ReactNode;
 }
 
-/*
- * Status is never conveyed by colour alone: the label is always present, and
- * the dot is aria-hidden. Tones map to the semantic tokens (success, warning,
- * danger, info) so a palette scope keeps the meaning and changes the light.
- */
+// Label always accompanies the dot; colour is never the only signal
 const toneStyles: Record<StatusTone, string> = {
   positive: 'bg-success-soft text-success',
   attention: 'bg-warning-soft text-warning',

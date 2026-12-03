@@ -20,15 +20,6 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { apiClient } from '@/lib/api/client';
 import { ALERT_SEVERITY } from '@/lib/operational-status';
 
-/*======================================================================
-  Patient dashboard
-  ======================================================================
-  Only what the patient portal actually exposes is shown: their own
-  scheduled procedures (/api/me/appointments), their own notifications
-  (/api/alerts), and the identity carried by the portal payload plus the
-  session. Clinical notes, results and contact details are not exposed by
-  these endpoints, so the record panel says so rather than inventing them.
-====================================================================== */
 
 type PortalScheduleStatus =
   | 'SCHEDULED'
@@ -243,9 +234,7 @@ export function PatientDashboard({ userName }: { userName?: string }) {
     }
   }, []);
 
-  /* Both sources load independently: a failing notification feed must not
-     blank out the appointment list. The loaders below are reused by the
-     retry buttons, which may reset their own loading flag. */
+  // Feed and appointments load independently; one failure must not blank the other
   useEffect(() => {
     let cancelled = false;
 

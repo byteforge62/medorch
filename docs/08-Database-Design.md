@@ -304,6 +304,35 @@ Rows older than 24 hours are deleted opportunistically during rate-limit checks.
   uses the server's local timezone. See [Known limitations](./26-Known-Limitations.md)
   for the implication on deployments with a different timezone.
 
+## Connections and pooling
+
+The application reaches PostgreSQL through Prisma 7's `@prisma/adapter-pg`, which
+wraps the `pg` driver. `src/server/db/prisma.ts` creates the client once and
+reuses it via `globalThis` in development; `src/server/db/pool.ts` sizes the
+underlying pool.
+
+Serverless deployments multiply pools: each warm instance has its own. The
+resolve there is to keep the pool small per instance and let the database-side
+pooler multiplex. `resolvePoolSettings()` therefore reads the connection string
+and chooses a ceiling:
+
+| Endpoint | Detected by | Pool size |
+| --- | --- | --- |
+| Pooled (Neon `-pooler`, PgBouncer on 6543) | `-pooler` in the host, or port 6543 | 10 (the pg default) |
+| Direct | anything else | 1, so an instance cannot claim more than one database connection |
+
+`DATABASE_POOL_MAX` overrides the choice. `connectionTimeoutMillis` is 10s so a
+saturated pool fails the request instead of hanging until the function is killed,
+and `idleTimeoutMillis` is 10s so idle instances release their connections
+between bursts.
+
+Migrations need the **direct** endpoint: `prisma migrate` takes advisory locks
+and issues DDL that a transaction-mode pooler does not reliably support. Prisma
+7's config exposes a single datasource URL, so `prisma.config.ts` uses `DIRECT_URL`
+when it is set and falls back to `DATABASE_URL`, while the application always
+reads `DATABASE_URL` (which can stay pooled). The adapter does not enable named
+prepared statements, so transaction-mode pooling is safe at runtime.
+
 ## Related chapters
 
 - [Scheduling engine](./09-Scheduling-Engine.md)

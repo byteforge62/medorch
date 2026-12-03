@@ -1,8 +1,3 @@
-/* Section-level loading state. The workspace layout owns the rail and command
-   bar, so this fallback replaces only the working area during navigation.
-   The skeleton cards mirror the real panels' box, so content arrives without
-   a layout shift. */
-
 import { SkeletonCard } from '@/components/ui/SkeletonCard';
 
 export default function WorkspaceLoading() {

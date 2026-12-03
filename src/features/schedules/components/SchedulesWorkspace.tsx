@@ -231,11 +231,7 @@ export function SchedulesWorkspace({
 
   const schedules = weekState.items;
 
-  /*
-   * The server cannot know the browser's timezone. The visible day and the
-   * "today" marker therefore come from the client clock. Only a request that
-   * omitted `?date=` is corrected; an explicit URL date is respected.
-   */
+  // The server cannot know the browser's timezone
   const todayKey = now ? localDateKey(now) : data.todayKey;
   const selectedDateKey =
     !initialDateWasExplicit && dateState.value === initialDateKey
@@ -419,9 +415,7 @@ export function SchedulesWorkspace({
     }
   }, [announce, selectedSchedule]);
 
-  /* Within the loaded week a date change is local state plus a history entry.
-     Crossing a week boundary needs the server, because that is where the next
-     week's schedules come from. */
+  // Within the loaded week a date change is local state plus a history entry
   const navigateToDate = useCallback(
     (nextKey: string) => {
       if (!parseLocalDateKey(nextKey)) {
@@ -456,8 +450,7 @@ export function SchedulesWorkspace({
     [navigateToDate, selectedDateKey],
   );
 
-  /* The optimistic value only covers the round trip; the refresh is what
-     makes the board authoritative again. */
+  // The optimistic value covers the round trip only; the refresh is authoritative
   const handleStatusUpdated = useCallback(
     (scheduleId: string, status: WorkspaceSchedule['status']) => {
       setWeekState((current) => ({

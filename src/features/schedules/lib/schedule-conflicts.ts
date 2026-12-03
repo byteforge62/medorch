@@ -154,14 +154,6 @@ function pairwise(
   return result;
 }
 
-/**
- * Detects the resource problems the UI can prove from the data it has.
- *
- * Theatre, surgeon and patient overlaps are database-enforced. Staff and
- * equipment findings are advisory because the existing service/DB does not
- * enforce those allocations. Warnings are operational facts, not confirmed
- * double-bookings.
- */
 export function detectScheduleConflicts(
   schedules: ConflictSchedule[],
 ): ScheduleConflict[] {

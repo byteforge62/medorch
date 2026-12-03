@@ -3,9 +3,6 @@ import { ArrowRight, Plus, Trash, DownloadSimple } from '@phosphor-icons/react/d
 import { Button } from '@/components/ui/Button';
 import { Row, Specimen } from '@/app/design-system/_components/specimen';
 
-/*======================================================================
-  Button specimens
-====================================================================== */
 
 const variants = [
   ['primary', 'Primary'],

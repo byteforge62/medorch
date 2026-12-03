@@ -16,10 +16,6 @@ const OAUTH_ERRORS: Record<string, string> = {
   Configuration: 'Authentication is not fully configured on this deployment.',
 };
 
-/**
- * Sign-in — the front desk.
- * The identity plate carries the product; the paper panel carries one task.
- */
 export default async function LoginPage({
   searchParams,
 }: {

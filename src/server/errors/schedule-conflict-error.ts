@@ -20,7 +20,6 @@ export function getScheduleConstraintConflictMessage(
     try {
       details.push(JSON.stringify(databaseError.meta ?? ""));
     } catch {
-      // Ignore unprintable error metadata.
     }
   }
 

@@ -127,13 +127,6 @@ function initialsOf(name?: string | null) {
     .join('');
 }
 
-/*======================================================================
-  The control rail
-  ======================================================================
-  A midnight spine carrying the same cobalt-to-teal signal as the public
-  page: the active destination is a soft pill with a gradient edge, not a
-  grey block. Navigation labels stay visible at all desktop widths.
-====================================================================== */
 
 export function Sidebar({
   isOpen,

@@ -3,13 +3,6 @@ import type { ReactNode } from 'react';
 import { Timeline, TimelineItem } from '@/components/ui/Indicators';
 import { SectionHeading } from '@/components/ui/Type';
 
-/*======================================================================
-  Workflow — the case lifecycle, three presentations
-  ======================================================================
-  steps     four columns separated by rules
-  timeline  vertical, with time labels (used by the operational direction)
-  rail      a single segmented strip
-====================================================================== */
 
 export function Workflow({
   variant = 'steps',

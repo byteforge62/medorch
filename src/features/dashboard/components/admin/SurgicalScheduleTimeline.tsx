@@ -221,7 +221,7 @@ export function SurgicalScheduleTimeline({
 
       {!error && view.visible.length > 0 ? (
         <>
-          {/* Desktop: a time-positioned week board. */}
+          {/* Desktop: a time-positioned week board */}
           <div className="hidden overflow-x-auto md:block">
             <div className="min-w-[620px] px-4 pt-4 pb-3 sm:px-5">
               <div className="relative ml-[6.75rem] h-4">
@@ -322,7 +322,7 @@ export function SurgicalScheduleTimeline({
             </div>
           </div>
 
-          {/* Mobile: day-grouped agenda. */}
+          {/* Mobile: day-grouped agenda */}
           <div className="divide-rule-soft divide-y md:hidden">
             {view.groups.map(([key, daySchedules]) => (
               <div key={key}>

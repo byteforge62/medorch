@@ -11,9 +11,6 @@ import {
 } from '@/components/ui/Indicators';
 import { Row, Specimen } from '@/app/design-system/_components/specimen';
 
-/*======================================================================
-  Data-presentation specimens
-====================================================================== */
 
 export function DataSpecimens() {
   return (

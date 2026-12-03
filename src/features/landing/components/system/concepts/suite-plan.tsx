@@ -11,19 +11,6 @@ import {
   type SuiteRegion,
 } from '@/features/landing/components/system/concepts/concept-data';
 
-/*======================================================================
-  Concept C — Interactive hospital suite
-  ----------------------------------------------------------------------
-  A drawing sheet, not a hero. The suite is one plan: four theatres over
-  a clean corridor, sterile services, anaesthesia, team base, recovery and
-  the equipment store below it. Every region is selectable, keyboard
-  reachable, and carries a contextual record beside the drawing. Choosing
-  a theatre draws the route its instrument set takes from the store.
-
-  The plan stays a plan at every width: below 900px it pans inside its
-  own frame rather than shrinking labels into illegibility, and the region
-  index below it offers the same selection without precision tapping.
-====================================================================== */
 
 const INK = '#232a25';
 const PAPER = '#f0f1ec';
@@ -85,8 +72,7 @@ function regionStatusLabel(region: SuiteRegion) {
   return suiteRegionLabel[region.kind];
 }
 
-/* The set route runs from the sterile store, along the corridor, into the
-   selected theatre. It is a drawing, not a live location feed. */
+// Drawn route: sterile store, corridor, selected theatre. Not live data
 function routePath(region: SuiteRegion | undefined) {
   if (!region || region.kind !== 'theatre') return null;
   const sterile = suiteRegions.find((r) => r.kind === 'sterile');
@@ -193,7 +179,7 @@ export function SuitePlanConcept() {
             </p>
           </div>
 
-          {/* layer switch + legend */}
+          {/* Layer switch + legend */}
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-y py-2.5" style={{ borderColor: RULE }}>
             <div role="group" aria-label="Plan annotations" className="flex items-center gap-1">
               {layers.map((item) => (
@@ -264,11 +250,11 @@ export function SuitePlanConcept() {
                     </pattern>
                   </defs>
 
-                  {/* sheet frame */}
+                  {/* Sheet frame */}
                   <rect x="24" y="18" width="972" height="560" fill="none" stroke={RULE} strokeWidth="1" />
                   <rect x="40" y="34" width="940" height="528" fill="none" stroke={INK} strokeWidth="2" />
 
-                  {/* title strip */}
+                  {/* Title strip */}
                   <text x="40" y="60" fontFamily="ui-monospace, monospace" fontSize="10" letterSpacing="2" fill={MUTED}>
                     THEATRE SUITE · 4 THEATRES · 1 STERILE STORE
                   </text>
@@ -277,7 +263,7 @@ export function SuitePlanConcept() {
                   </text>
                   <line x1="40" y1="72" x2="980" y2="72" stroke={RULE} strokeWidth="1" />
 
-                  {/* corridor */}
+                  {/* Corridor */}
                   <rect x="60" y="300" width="900" height="66" fill="url(#suite-dots)" opacity="0.55" />
                   <text x="76" y="336" fontFamily="ui-monospace, monospace" fontSize="9" letterSpacing="2.5" fill={MUTED}>
                     CLEAN CORRIDOR · 2.4 M
@@ -286,14 +272,14 @@ export function SuitePlanConcept() {
                     ← STERILE / TEAM →
                   </text>
 
-                  {/* dimension ticks */}
+                  {/* Dimension ticks */}
                   {[60, 280, 500, 720, 960].map((x) => (
                     <g key={`dim-${x}`} aria-hidden="true">
                       <line x1={x} y1="86" x2={x} y2="96" stroke={RULE} />
                     </g>
                   ))}
 
-                  {/* regions */}
+                  {/* Regions */}
                   {suiteRegions.map((region) => {
                     const active = region.id === selected.id;
                     const secondary = regionSecondary(region, layer);
@@ -367,7 +353,7 @@ export function SuitePlanConcept() {
                           </g>
                         ) : null}
 
-                        {/* labels */}
+                        {/* Labels */}
                         <text
                           x={region.x + 14}
                           y={region.y + 24}
@@ -420,7 +406,7 @@ export function SuitePlanConcept() {
                     );
                   })}
 
-                  {/* route from sterile store to the selected theatre */}
+                  {/* Route from sterile store to the selected theatre */}
                   {path ? (
                     <g aria-hidden="true">
                       <path

@@ -17,15 +17,6 @@ import { SiteFooter } from '@/features/landing/components/system/footer';
 import { ProductPreview } from '@/features/landing/components/system/preview';
 import { featureItems, platformFacts, workflowSteps } from '@/features/landing/components/system/content';
 
-/*======================================================================
-  Direction B — Premium Enterprise
-  ----------------------------------------------------------------------
-  Register: printed stationery for a serious institution. Warm porcelain,
-  near-black ink, bronze accent. A centred declaration instead of a split
-  hero; capability plates that read like specification pages; a CTA set in
-  a dark plate. Composition: centred hero, single-column alternating
-  features, offset interface, dark close.
-====================================================================== */
 
 const navItems = [
   { label: 'Rooms', href: '#rooms' },
@@ -41,12 +32,6 @@ const navItems = [
   },
 ];
 
-/*----------------------------------------------------------------------
-  Room register — an editorial specification page
-  ----------------------------------------------------------------------
-  Numbered rows, hairline rules, occupancy set as a display figure. The
-  section reads like a register rather than a dashboard panel.
----------------------------------------------------------------------- */
 function RoomRegisterB() {
   return (
     <section
@@ -131,9 +116,6 @@ function RoomRegisterB() {
   );
 }
 
-/*----------------------------------------------------------------------
-  Coordination — two plates, offset, one for the people, one for the set
----------------------------------------------------------------------- */
 function CoordinationB() {
   return (
     <section

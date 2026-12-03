@@ -1,7 +1,6 @@
 import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
-import nodemailer from "nodemailer";
 
 import {
   createUserRecord,
@@ -18,11 +17,18 @@ import {
 import type { UserRole, UserStatus } from "@/generated/prisma/enums";
 import { hashPassword } from "@/server/auth/password";
 import { recordAudit } from "@/server/services/audit.service";
+import { buildActionUrl, resolveMailConfig } from "@/server/email/mail-config";
+import {
+  EMAIL_VERIFICATION_EXPIRY_MINUTES,
+  createSmtpTransport,
+  logMailAccepted,
+  logMailFailure,
+  sendVerificationEmail as sendVerificationEmailWith,
+} from "@/server/email/registration-mail";
 import type { PatientRegistrationInput } from "@/server/validation/user.validation";
 import { prisma } from "@/server/db/prisma";
 import { createAuditLog } from "@/server/repositories/audit.repository";
 
-const EMAIL_VERIFICATION_EXPIRY_MINUTES = 30;
 const PASSWORD_RESET_EXPIRY_MINUTES = 15;
 
 function generateEmailVerificationToken(): string {
@@ -51,86 +57,50 @@ function getPasswordResetExpiry(): Date {
   return new Date(Date.now() + PASSWORD_RESET_EXPIRY_MINUTES * 60 * 1000);
 }
 
-/* Built per send, so a missing SMTP setting fails that send instead of
-   throwing while the module loads. */
-function createMailContext() {
-  const smtpUser = process.env.SMTP_USER;
-  const smtpPassword = process.env.SMTP_APP_PASSWORD;
-  const emailFrom = process.env.EMAIL_FROM;
-  const appUrl = process.env.NEXTAUTH_URL;
-
-  if (!smtpUser || !smtpPassword || !emailFrom || !appUrl) {
-    throw new Error("Email configuration is incomplete.");
-  }
-
-  return {
-    transporter: nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-      auth: { user: smtpUser, pass: smtpPassword },
-    }),
-    emailFrom,
-    appUrl,
-  };
-}
-
 async function sendVerificationEmail(
+  flow: string,
   email: string,
   name: string,
   token: string,
 ): Promise<void> {
-  const { transporter, emailFrom, appUrl } = createMailContext();
-  const verificationUrl = new URL("/verify-email", appUrl);
-  verificationUrl.searchParams.set("token", token);
+  const config = resolveMailConfig();
 
-  await transporter.sendMail({
-    from: emailFrom,
-    to: email,
-    subject: "Verify your MedOrch email address",
-    text: [
-      `Hello ${name},`,
-      "",
-      "Thank you for registering with MedOrch.",
-      "",
-      "Verify your email address using the following link:",
-      verificationUrl.toString(),
-      "",
-      `This link expires in ${EMAIL_VERIFICATION_EXPIRY_MINUTES} minutes.`,
-      "",
-      "After verification, your account will remain pending",
-      "until an administrator approves it.",
-      "",
-      "If you did not register for MedOrch, ignore this email.",
-      "",
-      "MedOrch Team",
-    ].join("\n"),
+  await sendVerificationEmailWith({
+    flow,
+    email,
+    name,
+    token,
+    config,
+    sender: createSmtpTransport(config),
   });
 }
 
 async function sendPasswordResetEmail(
+  flow: string,
   email: string,
   name: string,
   token: string,
 ): Promise<void> {
-  const { transporter, emailFrom, appUrl } = createMailContext();
-  const resetUrl = new URL("/reset-password", appUrl);
-  resetUrl.searchParams.set("token", token);
+  const config = resolveMailConfig();
+  const transporter = createSmtpTransport(config);
+  const resetUrl = buildActionUrl(config.appUrl, "/reset-password", token);
 
-  await transporter.sendMail({
-    from: emailFrom,
+  const info = await transporter.sendMail({
+    from: config.from,
     to: email,
     subject: "Reset your MedOrch password",
     text: [
       `Hello ${name},`,
       "",
       "We received a request to reset your MedOrch password.",
-      `Reset your password using this link: ${resetUrl.toString()}`,
+      `Reset your password using this link: ${resetUrl}`,
       "",
       `This link expires in ${PASSWORD_RESET_EXPIRY_MINUTES} minutes.`,
       "If you did not request this reset, you can ignore this email.",
     ].join("\n"),
   });
+
+  logMailAccepted(flow, email, config.appUrl, info);
 }
 
 export async function getUsers() {
@@ -194,15 +164,15 @@ export async function registerPatient(input: PatientRegistrationInput) {
     expiresAt,
   });
 
-  /* A failed SMTP call must not discard a valid registration. The account is
-     already created; the user can request another verification email. */
+  // A failed SMTP call must not discard a valid registration
   let emailSent = true;
+  const flow = "registration verification email";
 
   try {
-    await sendVerificationEmail(user.email, user.name, token);
+    await sendVerificationEmail(flow, user.email, user.name, token);
   } catch (error) {
     emailSent = false;
-    console.error("Registration verification email failed:", error);
+    logMailFailure(flow, user.email, error);
   }
 
   return {
@@ -227,8 +197,7 @@ export async function verifyPatientEmailToken(token: string) {
   return { verified };
 }
 
-/* Approval touches both the account and its audit entry. Wrapping them in one
-   transaction avoids an approved patient with no record of who approved them. */
+// Approval touches both the account and its audit entry
 export async function approvePatient(
   patientUserId: string,
   actorUserId: string,
@@ -256,8 +225,7 @@ export async function approvePatient(
   });
 }
 
-/* Resend always answers "accepted", whether or not the address exists. The
-   response is a delivery receipt, not an account lookup. */
+// Resend always answers "accepted", whether or not the address exists
 export async function resendPatientVerificationEmail(
   email: string,
   ipAddress: string,
@@ -300,18 +268,19 @@ export async function resendPatientVerificationEmail(
   );
 
   if (user) {
+    const flow = "resend verification email";
+
     try {
-      await sendVerificationEmail(user.email, user.name, token);
+      await sendVerificationEmail(flow, user.email, user.name, token);
     } catch (error) {
-      console.error("Resend verification email failed:", error);
+      logMailFailure(flow, user.email, error);
     }
   }
 
   return { accepted: true, rateLimited: false };
 }
 
-/* Same enumeration guard as resend: a stranger cannot use this endpoint to
-   learn which emails are registered. */
+// Same guard as resend: this endpoint cannot probe for accounts
 export async function requestPasswordReset(
   email: string,
   ipAddress: string,
@@ -351,10 +320,12 @@ export async function requestPasswordReset(
   );
 
   if (user) {
+    const flow = "password reset email";
+
     try {
-      await sendPasswordResetEmail(user.email, user.name, token);
+      await sendPasswordResetEmail(flow, user.email, user.name, token);
     } catch (error) {
-      console.error("Failed to send password reset email:", error);
+      logMailFailure(flow, user.email, error);
     }
   }
 

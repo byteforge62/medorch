@@ -449,13 +449,6 @@ export const DEMO_SEED_CONFIG = {
     },
   ],
 
-  /*
-   * Dates are relative to the UTC calendar date when the seed runs.
-   * startTime uses 24-hour HH:mm.
-   * Keep dayOffset and times editable to control the calendar/demo scenarios.
-   *
-   * Each scenario intentionally uses non-overlapping resources.
-   */
   schedules: [
     {
       key: "schedule-general-completed",

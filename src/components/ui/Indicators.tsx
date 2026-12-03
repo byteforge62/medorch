@@ -1,13 +1,6 @@
 import React from 'react';
 import type { StatusTone } from '@/components/ui/StatusPill';
 
-/*======================================================================
-  Data presentation
-  ======================================================================
-  These components report state; none of them is decorative. A value always
-  has a label, a bar always exposes its number, and a status always carries
-  words beside its colour.
-====================================================================== */
 
 /* — Metric indicator -------------------------------------------------- */
 

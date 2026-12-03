@@ -1,13 +1,5 @@
 import React from 'react';
 
-/**
- * SkeletonCard — the structural mirror of `Card`.
- *
- * Same border, radius, padding and header/body rhythm, with shimmer bars
- * standing in for the text. Because the box is identical, swapping in real
- * data causes no layout shift. Marked aria-hidden and paired with a polite
- * status message by the calling surface.
- */
 export function SkeletonCard({
   lines = 3,
   showMedia = false,

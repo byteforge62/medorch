@@ -79,13 +79,17 @@ credentials live in `prisma/demo-data.ts` and are not reproduced here.
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string used by Prisma and the app |
+| `DATABASE_URL` | PostgreSQL connection string used by Prisma and the app; use the pooled endpoint when deployed |
+| `DIRECT_URL` | Optional non-pooled endpoint used only by `prisma migrate` |
+| `DATABASE_POOL_MAX` | Optional pg pool size override (default 10 pooled, 1 direct) |
 | `TEST_DATABASE_URL` | Isolated database for automated tests; loopback host and a name ending in `_test` |
 | `AUTH_SECRET` | Auth.js session/cookie signing secret |
-| `NEXTAUTH_URL` | Public origin of the application, for example `http://localhost:3000`; also used to build verification and reset links |
+| `APP_URL` | Public origin used to build verification and reset links; required in production, where a loopback value is refused |
+| `NEXTAUTH_URL` | Public origin of the application, for example `http://localhost:3000`; Auth.js base and link fallback |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Optional Google OAuth credentials |
 | `SMTP_USER`, `SMTP_APP_PASSWORD` | SMTP credentials used by Nodemailer for verification and password-reset mail |
-| `EMAIL_FROM` | Sender address on outbound mail |
+| `EMAIL_FROM` | Sender address on outbound mail; with Gmail it must be `SMTP_USER` or a verified alias |
+| `SMTP_HOST`, `SMTP_PORT` | Optional SMTP endpoint, defaulting to `smtp.gmail.com:465` |
 
 Only `.env.example` is committed. Real values belong in `.env` or a deployment
 secret store and must never be committed.
@@ -174,9 +178,11 @@ Older topic notes:
 ## Limitations
 
 - Email delivery requires `SMTP_USER`, `SMTP_APP_PASSWORD` and `EMAIL_FROM`;
-  without them, verification and reset messages are not delivered (the
-  account flows themselves still complete; registration reports that the
-  message could not be sent).
+  without them, verification and reset messages are not delivered (the account
+  flows themselves still complete). The server log names the missing variables
+  or the SMTP rejection code; it never logs credentials, tokens or links.
+- `.env.example` still lists the obsolete `RESEND_API_KEY`; add the SMTP
+  variables manually until the template is corrected.
 - Google OAuth is optional and only enabled when its credentials are present.
 - The demo seed is synthetic development data and must not be used for real
   patient information.

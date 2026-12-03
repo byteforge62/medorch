@@ -1,9 +1,6 @@
 import React from 'react';
 import { Specimen } from '@/app/design-system/_components/specimen';
 
-/*======================================================================
-  Token specimens — the three palettes, radius, type ladder
-====================================================================== */
 
 const paletteGroups = [
   {

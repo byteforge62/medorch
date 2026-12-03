@@ -5,9 +5,6 @@ import { StatusPill } from '@/components/ui/StatusPill';
 import { ProductPreview } from '@/features/landing/components/system/preview';
 import { Specimen } from '@/app/design-system/_components/specimen';
 
-/*======================================================================
-  Surface specimens
-====================================================================== */
 
 export function SurfaceSpecimens() {
   return (

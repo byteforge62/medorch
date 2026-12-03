@@ -63,8 +63,7 @@ test('no two schedule states share a rail colour that would merge states', () =>
     const rail = SCHEDULE_STATUS[status].rail;
     const existing = rails.get(rail);
 
-    // SCHEDULED and CANCELLED are intentionally both neutral; every other
-    // state must remain visually distinct.
+    // SCHEDULED and CANCELLED are both neutral; every other state must stay distinct
     if (existing) {
       assert.deepEqual(
         [existing, status].sort(),

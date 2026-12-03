@@ -6,14 +6,6 @@ import { ArrowUpRight, X } from '@phosphor-icons/react';
 
 import { BrandMark } from '@/components/shared/Brand';
 
-/*======================================================================
-  Public navigation
-  ======================================================================
-  A floating pill bar over the porcelain canvas: the cobalt plate on the
-  left, the page's own sections in the centre, and the account pair on the
-  right. It links to what this page actually explains — not into the
-  product, which requires a signed-in, approved account.
-====================================================================== */
 
 const sections = [
   { label: 'Theatre day', href: '#theatre-day' },

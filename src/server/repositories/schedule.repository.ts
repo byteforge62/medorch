@@ -97,11 +97,7 @@ export async function findSchedulesForSurgeon(userId: string) {
   });
 }
 
-/*
- * Deliberately separate from findSchedules(): the /api/schedules response shape
- * stays as it is, while the workspace gets staff and equipment allocations in
- * one query instead of a detail request per case.
- */
+// Separate from findSchedules() to keep the /api/schedules shape unchanged
 export async function findSchedulesForWorkspace(options?: {
   assignedUserId?: string;
   from?: Date;
@@ -468,9 +464,7 @@ export async function updateScheduleStatus(
   actorUserId?: string
 ) {
   return prisma.$transaction(async (tx) => {
-    /* Compare-and-set: if another user changed the status while this request
-       was in flight, count is 0 and we report a conflict instead of silently
-       overwriting their decision. */
+    // Compare-and-set: count 0 means someone else changed it, so report a conflict
     const update = await tx.schedule.updateMany({
       where: {
         id,
@@ -569,12 +563,7 @@ export async function findSurgeonById(id: string) {
   });
 }
 
-/*
- * Half-open interval overlap: [start, end). A case ending at 10:00 and one
- * starting at 10:00 do not collide, which is what lets theatres run back-to-
- * back lists. Cancelled and completed cases are ignored because they no longer
- * hold the room, surgeon or patient.
- */
+// Half-open interval overlap: [start, end)
 export async function findScheduleConflicts(data: {
   patientId: string;
   otRoomId: string;

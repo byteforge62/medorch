@@ -8,17 +8,6 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import { Wordmark } from '@/components/shared/Brand';
 
-/*======================================================================
-  AuthShell — the front desk
-  ======================================================================
-  Split screen: a deep clinical-cobalt identity panel carrying the four
-  access boundaries, and a white working panel carrying exactly one task.
-  The plate states who the product is for; the form states what this
-  screen does.
-
-  On phones the panel compresses to a cobalt masthead so the form starts
-  inside the first viewport.
-====================================================================== */
 
 const ACCESS_ROLES = [
   {
@@ -176,9 +165,6 @@ export function AuthShell({
   );
 }
 
-/*======================================================================
-  AccessBoundary — shared public exit for 401 / 404 / runtime errors.
-====================================================================== */
 
 export function AccessBoundary({
   code,

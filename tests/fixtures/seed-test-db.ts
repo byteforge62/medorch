@@ -1,14 +1,3 @@
-/**
- * Deterministic fixtures for the browser and API suites.
- *
- * The suite is run through tests/setup/test-env.ts, so DATABASE_URL points at
- * the disposable *_test database. This file still refuses to run against
- * anything that does not look disposable, because a fixture reset deletes
- * every row it can see.
- *
- * Ids are fixed so specs can address records directly; dates are relative to
- * the run so "upcoming", "today" and "past" stay true whenever the suite runs.
- */
 import bcrypt from 'bcryptjs';
 
 import { PrismaPg } from '@prisma/adapter-pg';
@@ -71,9 +60,7 @@ function localDay(offsetDays: number, hour: number, minute = 0) {
   return date;
 }
 
-/* Calendar dates are stored at UTC noon of the intended local day. The
-   dashboards compare the ISO date prefix to a local day key, so midnight in a
-   positive-offset zone would otherwise shift the stored day backwards. */
+// Calendar dates are stored at UTC noon of the intended local day
 function dayOnly(offsetDays: number) {
   const local = new Date();
   local.setDate(local.getDate() + offsetDays);

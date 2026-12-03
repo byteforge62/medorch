@@ -9,12 +9,6 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import type { IconProps } from '@phosphor-icons/react';
 
-/*======================================================================
-  Modules
-  ======================================================================
-  The six registers the workspace is actually built from. Each card links
-  to the route that owns the work and states what the screen does.
-====================================================================== */
 
 type Module = {
   name: string;

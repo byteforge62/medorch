@@ -1,17 +1,3 @@
-/*======================================================================
-  Preview fixtures — ISOLATED, SYNTHETIC, NEVER PERSISTED
-  ======================================================================
-  PostgreSQL is unreachable in this environment, so the authenticated
-  screens cannot be reached through the real session. This module lets the
-  *real* page components render by answering their API calls with fixtures.
-
-  Hard rules:
-    - nothing here is written anywhere; the stub exists only in the browser
-    - every value is obviously synthetic (names below are invented)
-    - the preview frame labels the surface as synthetic on screen
-    - this module is imported only by /preview/* routes
-====================================================================== */
-
 function dayOffset(days: number) {
   const date = new Date();
   date.setHours(0, 0, 0, 0);
@@ -171,11 +157,6 @@ const ALERTS = [
   { id: 'alr-3', title: 'Anaesthetist assignment pending', message: 'Theatre Two case has no anaesthetist recorded.', severity: 'WARNING', category: 'STAFF', isRead: true, createdAt: at(-1, 16, 20), resourceId: 'sch-2' },
 ];
 
-/*----------------------------------------------------------------------
-  Resolution. Match on a substring of the path so a component query with
-  filters still resolves; unknown endpoints answer `[]` so a preview
-  degrades to an empty state rather than an error banner.
----------------------------------------------------------------------- */
 
 function resolve(path: string): unknown {
   const p = path.split('?')[0];

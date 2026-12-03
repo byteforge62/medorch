@@ -1,4 +1,3 @@
-
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -80,7 +79,6 @@ test("PATIENT is restricted to own schedule access", () => {
 });
 
 test("schedule mutation permissions are role-restricted", () => {
-  // Schedule creation
   assert.equal(
     hasPermission(UserRole.ADMIN, "schedules:create"),
     true
@@ -90,7 +88,6 @@ test("schedule mutation permissions are role-restricted", () => {
     false
   );
 
-  // Schedule notes
   assert.equal(
     hasPermission(UserRole.DOCTOR, "schedules:notes:manage"),
     true
@@ -100,7 +97,6 @@ test("schedule mutation permissions are role-restricted", () => {
     false
   );
 
-  // Equipment assignment
   assert.equal(
     hasPermission(UserRole.ADMIN, "schedules:equipment:manage"),
     true
@@ -110,7 +106,6 @@ test("schedule mutation permissions are role-restricted", () => {
     false
   );
 
-    // Schedule management
   assert.equal(
     hasPermission(UserRole.ADMIN, "schedules:manage"),
     true,

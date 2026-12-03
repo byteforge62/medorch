@@ -67,9 +67,7 @@ export async function updateOTRoomById(
   return otRoom;
 }
 
-/* Marking a theatre unavailable does not rewrite its existing cases. The
-   schedule service re-checks room state on every create or edit, and the
-   workspace flags already-booked cases as "theatre unavailable". */
+// Marking a theatre unavailable does not rewrite its existing cases
 export async function updateOTRoomStatus(
   id: string,
   status: OTRoomStatus,

@@ -2,17 +2,6 @@ import type { Metadata } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
-/*======================================================================
-  Typography — two faces, one clinical register.
-  ======================================================================
-    Plus Jakarta Sans  display voice: page titles, module headings, the
-                       landing hero. Tight tracking, confident weight.
-    Inter              the working face: body copy, labels, forms, tables,
-                       controls, and every tabular figure.
-
-  Machine codes use the operating system's monospace stack, so a code is
-  still visibly different from a sentence without adding a third family.
-====================================================================== */
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],

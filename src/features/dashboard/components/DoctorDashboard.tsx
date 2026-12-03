@@ -104,15 +104,6 @@ function formatTime(value: string) {
   }).format(date);
 }
 
-/**
- * DoctorDashboard — the clinical day plan.
- *
- * The doctor's question is "what am I doing next, and what follows it?", so
- * the screen is built around one focus panel for the next case and a single
- * time-ordered run sheet beneath it. Facts live in a two-column spec list on
- * the focus panel instead of a row of metric cards. This layout deliberately
- * shares no structure with the administrator control room.
- */
 export function DoctorDashboard({ userName }: { userName: string }) {
   const { data: session } = useSession();
   const [schedules, setSchedules] = useState<DoctorSchedule[]>([]);
@@ -156,8 +147,7 @@ export function DoctorDashboard({ userName }: { userName: string }) {
     };
   }, []);
 
-  /* The clinician's own profile, matched inside the directory they are
-     already permitted to read. No other clinician's details are rendered. */
+  // Own profile only, matched inside the directory the clinician may read
   useEffect(() => {
     if (!userId) return;
 

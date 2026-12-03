@@ -18,16 +18,6 @@ import { AccessBand } from '@/features/landing/components/cobalt/access-band';
 import { RoleGrid } from '@/features/landing/components/cobalt/role-grid';
 import { CobaltFooter } from '@/features/landing/components/cobalt/cobalt-footer';
 
-/*======================================================================
-  MedOrch — the public front desk
-  ======================================================================
-  This page sells the product that is in this repository: a theatre day
-  built from real cases, six modules, the booking rules, and the access
-  model. Illustrative data only; nothing here reads a patient record.
-
-  The visual language (porcelain canvas, cobalt, bio-teal, pill nav) is the
-  house system. The content is MedOrch, not a design-token specimen.
-====================================================================== */
 
 const promises = [
   {

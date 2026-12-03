@@ -30,15 +30,6 @@ import { SiteFooter } from '@/features/landing/components/system/footer';
 import { ProductFrame, ProductPreview } from '@/features/landing/components/system/preview';
 import { featureItems, platformFacts, scheduleStates, workflowSteps } from '@/features/landing/components/system/content';
 
-/*======================================================================
-  Direction C — Operational Intelligence
-  ----------------------------------------------------------------------
-  Register: a live operations desk. Graphite ground, mint signal, state
-  legible at a glance. The interface leads — the hero is a dark field with
-  the schedule already running beside the statement — then the day sheet,
-  the state machine, the lifecycle as a timeline, and the audit trail.
-  Composition: overlay hero, full-bleed plate, timeline, assembled rows.
-====================================================================== */
 
 const navItems = [
   { label: 'Live view', href: '#live' },
@@ -55,13 +46,6 @@ const navItems = [
   },
 ];
 
-/*----------------------------------------------------------------------
-  Room lanes — the day as occupancy across four theatres
-  ----------------------------------------------------------------------
-  A dark operations board. Each lane is an eight-hour track with the cases
-  positioned by time, so idle rooms and collisions are visible without
-  reading a table. Narrow screens get the same records as a time list.
----------------------------------------------------------------------- */
 const laneTone = (label: string, roomState: string) => {
   if (label.includes('Held')) return 'bg-[#f2b455]/90 text-[#2a1c02]';
   if (label.includes('Turnover') || label.includes('service'))
@@ -71,8 +55,7 @@ const laneTone = (label: string, roomState: string) => {
   return 'border border-white/20 bg-white/[0.04] text-white/70';
 };
 
-/* The hero plate: room state, not the full day sheet — the day sheet has its
-   own section, and the first screen should answer "what is open?" */
+// Hero plate shows room state; the day sheet has its own section
 function SuitePanelC() {
   return (
     <ProductFrame
@@ -279,10 +262,6 @@ function RoomLanesC() {
   );
 }
 
-/*----------------------------------------------------------------------
-  Coordination — the desk view: who is on the case, what is assigned, and
-  the event stream that ties the two together.
----------------------------------------------------------------------- */
 function CoordinationC() {
   return (
     <section

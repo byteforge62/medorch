@@ -6,13 +6,6 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import type { IconProps } from '@phosphor-icons/react';
 
-/*======================================================================
-  Who signs in
-  ======================================================================
-  The four roles the workspace actually issues. Each card states what that
-  role can reach once approved — the boundary is applied in the query, not
-  in the interface.
-====================================================================== */
 
 type Role = {
   name: string;

@@ -25,9 +25,6 @@ import { modules, roleScopes, theatreDays } from '@/features/landing/components/
 import { DayBoard } from '@/features/landing/components/clinical/daybook';
 import { LandingPhoto, TheatrePlan } from '@/features/landing/components/clinical/landing-visuals';
 
-/*======================================================================
-  Landing markers and small instruments
-====================================================================== */
 
 export function LandingMarker({
   index,
@@ -119,13 +116,6 @@ function BundleStrip() {
   );
 }
 
-/*======================================================================
-  Hero stage
-  ======================================================================
-  A real schedule surface with a room-state rail and case bundle layered
-  around it. The composition is deliberately wider than a generic hero
-  card: the product is the visual, not a decorative illustration.
-====================================================================== */
 
 export function HeroStage() {
   return (
@@ -175,13 +165,6 @@ export function HeroStage() {
   );
 }
 
-/*======================================================================
-  Conflict comparison
-  ======================================================================
-  The refusal and the nearest valid slot are shown as two readable
-  requests. The accepted card is deliberately offset: coordination is
-  not a symmetric "before/after", it is a correction with a record.
-====================================================================== */
 
 const requestChecks = [
   { label: 'Theatre 01', value: 'Free at 09:30', pass: true },
@@ -304,9 +287,6 @@ export function ConflictTriptych() {
   );
 }
 
-/*======================================================================
-  Theatre plate
-====================================================================== */
 
 export function TheatrePlate() {
   const room = theatreDays[0].rooms[0];
@@ -357,9 +337,6 @@ function clockLabel(minutesFromOpen: number) {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
-/*======================================================================
-  Resource relationship map
-====================================================================== */
 
 const resourceNodes = [
   {
@@ -476,9 +453,6 @@ export function ResourceMap() {
   );
 }
 
-/*======================================================================
-  Equipment surface
-====================================================================== */
 
 const equipment = [
   {
@@ -638,9 +612,6 @@ export function EquipmentSurface() {
   );
 }
 
-/*======================================================================
-  Access map
-====================================================================== */
 
 const accessPath = [
   { label: 'Session', detail: 'Verified identity', icon: UserCircle },
@@ -714,9 +685,6 @@ export function AccessMap() {
   );
 }
 
-/*======================================================================
-  Workflow path
-====================================================================== */
 
 const workflow = [
   {
@@ -793,9 +761,6 @@ export function WorkflowPath() {
   );
 }
 
-/*======================================================================
-  Module directory
-====================================================================== */
 
 const moduleIcons = {
   dashboard: SquaresFour,

@@ -3,11 +3,6 @@ import { Wordmark } from '@/components/shared/Brand';
 import { SiteNav } from '@/components/ui/SiteNav';
 import { Row, Specimen } from '@/app/design-system/_components/specimen';
 
-/*======================================================================
-  Navigation specimens — the same component, four treatments.
-  Resize below 1024px to see every one collapse to the same
-  disclosure + panel mobile navigation.
-====================================================================== */
 
 const items = [
   { label: 'Platform', href: '#platform' },

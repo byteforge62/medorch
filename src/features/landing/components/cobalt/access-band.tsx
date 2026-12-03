@@ -6,13 +6,6 @@ import {
   ClockCounterClockwise,
 } from '@phosphor-icons/react/dist/ssr';
 
-/*======================================================================
-  Access & accountability
-  ======================================================================
-  What a hospital needs to know before it hands over a theatre day. Every
-  line below is a rule the server applies; none of it is a marketing claim
-  about behaviour the product does not implement.
-====================================================================== */
 
 const guarantees = [
   {

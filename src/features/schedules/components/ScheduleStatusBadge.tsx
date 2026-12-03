@@ -19,11 +19,7 @@ interface ScheduleStatusBadgeProps {
   className?: string;
 }
 
-/*
- * One variant per state, matching the shared operational contract:
- * a cancelled case is withdrawn (neutral), a delayed case is a broken
- * commitment (danger), and an in-progress case is expected work (warning).
- */
+// One variant per state from the shared contract; cancelled reads muted
 const STATUS_VARIANT: Record<
   ScheduleStatus,
   "neutral" | "info" | "success" | "warning" | "danger"

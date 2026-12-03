@@ -94,8 +94,7 @@ export async function updateScheduleStatusById(
     actorUserId,
   );
 
-  // The repository updates the status and writes its audit record
-  // within the same transaction.
+  // Status and its audit record are written in one transaction
   return schedule;
 }
 
@@ -180,9 +179,7 @@ export async function createScheduleWithValidation(
     throw new Error("INVALID_TIME_RANGE");
   }
 
-  /* Readable checks run first so the user gets "surgeon double-booked" rather
-     than a raw constraint name. The GiST exclusion constraints still decide
-     the race when two requests pass this check at the same instant. */
+  // Readable checks first, then the constraints decide any race
   const conflicts = await findScheduleConflicts({
     patientId: data.patientId,
     otRoomId: data.otRoomId,
@@ -261,8 +258,7 @@ export async function updateScheduleWithValidation(
     throw new Error("SCHEDULE_NOT_FOUND");
   }
 
-  /* Completed and cancelled cases are the record of what happened. Editing
-     them after the fact would rewrite history that has already been audited. */
+  // Completed and cancelled cases are the record of what happened
   if (
     existingSchedule.status === "COMPLETED" ||
     existingSchedule.status === "CANCELLED"
@@ -270,9 +266,7 @@ export async function updateScheduleWithValidation(
     throw new Error("SCHEDULE_IMMUTABLE");
   }
 
-  /* A PATCH usually carries only the fields the user touched. Fill the rest
-     from the stored case so the conflict check sees the schedule as it will
-     exist after the update, not a half-populated object. */
+  // A PATCH usually carries only the fields the user touched
   const patientId =
     data.patientId ?? existingSchedule.patientId;
 
@@ -437,8 +431,7 @@ export async function assignScheduleStaffById(
     throw new Error("STAFF_ROLE_MISMATCH");
   }
 
-  // The repository creates the assignment and its audit record
-  // within the same transaction.
+  // Assignment and its audit record are written in one transaction
   return createScheduleStaff(
     {
       scheduleId,
@@ -496,7 +489,6 @@ export async function assignScheduleEquipmentById(
     throw new Error("EQUIPMENT_UNAVAILABLE");
   }
 
-  // The repository creates the assignment and audit record atomically.
   return createScheduleEquipment(
     { scheduleId, equipmentId },
     actorUserId,
@@ -508,7 +500,6 @@ export async function releaseScheduleEquipmentById(
   scheduleId: string,
   actorUserId?: string,
 ) {
-  // The repository releases the assignment and writes its audit record atomically.
   return releaseScheduleEquipment(
     equipmentAssignmentId,
     scheduleId,
@@ -539,7 +530,6 @@ export async function createScheduleNoteById(
     throw new Error("SCHEDULE_NOT_FOUND");
   }
 
-  // The repository creates the note and its audit record atomically.
   return createScheduleNote({ scheduleId, authorId, content });
 }
 
@@ -560,7 +550,6 @@ export async function updateScheduleNoteById(
     throw new Error("SCHEDULE_NOTE_FORBIDDEN");
   }
 
-  // The repository updates the note and writes its audit record atomically.
   return updateScheduleNote(noteId, content, authorId);
 }
 
@@ -579,7 +568,6 @@ export async function deleteScheduleNoteById(
     throw new Error("SCHEDULE_NOTE_FORBIDDEN");
   }
 
-  // The repository deletes the note and writes its audit record atomically.
   return deleteScheduleNote(noteId, authorId);
 }
 

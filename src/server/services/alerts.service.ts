@@ -16,8 +16,7 @@ export async function getAlerts(
   filter: FindAlertsFilter,
   requestingUser: { id: string; role: UserRole },
 ) {
-  /* A caller may filter by read state or severity, but never by someone
-     else's user id. Overriding it here keeps the repository query dumb. */
+  // A caller may filter by read state or severity, but never by someone else's user id
   const effectiveFilter = { ...filter };
   if (requestingUser.role !== "ADMIN") {
     effectiveFilter.userId = requestingUser.id;
@@ -57,11 +56,7 @@ export async function createAlert(
   },
   requestingUser: { id: string; role: UserRole },
 ) {
-  /*
-   * Only an administrator may address an alert to another account. The alert
-   * composer already restricts everyone else to themselves, but a client is
-   * not an authorization boundary, so the rule is enforced here too.
-   */
+  // Only an administrator may address an alert to another account
   const targetUserId =
     requestingUser.role === "ADMIN" ? data.userId : requestingUser.id;
 
@@ -109,8 +104,7 @@ export async function updateAlertById(
 
   const updateData = { ...data };
 
-  /* isRead drives the filters; readAt is the timestamp the register shows.
-     Writing them together keeps the two from disagreeing. */
+  // IsRead drives the filters; readAt is the timestamp the register shows
   if (data.isRead !== undefined) {
     Object.assign(updateData, {
       readAt: data.isRead ? new Date() : null,
@@ -148,8 +142,7 @@ export async function markAlertAsReadById(
     throw new Error("FORBIDDEN_ALERT_ACCESS");
   }
 
-  /* Marking an already-read alert read again is harmless; skip the write so
-     repeated clicks do not churn the audit trail. */
+  // Already-read alerts skip the write, so repeat clicks do not churn the audit trail
   if (alert.isRead) {
     return alert;
   }

@@ -441,8 +441,7 @@ test("concurrent overlapping inserts cannot double-book an OT room", async () =>
       (error: unknown) => ({ ok: false as const, error }),
     );
 
-    // Wait until PostgreSQL confirms that the second insert is waiting
-    // on the uncommitted, conflicting booking.
+    // Wait until PostgreSQL blocks the second insert on the uncommitted booking
     let lockObserved = false;
 
     for (let attempt = 0; attempt < 100; attempt++) {

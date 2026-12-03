@@ -1,21 +1,4 @@
-/**
- * Final UI polish verification harness.
- *
- * Drives the locally installed Chrome in headless mode over the DevTools
- * Protocol. No dependency is installed: Node 22 ships a global WebSocket,
- * and the browser is the one already on the machine.
- *
- * What it produces
- * ----------------
- *   test-results/design-verification/product-reconstruction/screenshots/<role>-<route>-<w>.png
- *     Exact viewport captures at 1440x900, 1024x768, 768x1024 and 390x844.
- *   test-results/design-verification/product-reconstruction/evidence/browser-audit.json
- *     Per-page width, overflow, image count, broken images, missing alt
- *     text, console errors and the rendered h1.
- *
- * The harness signs in with the seeded demo accounts through the real
- * NextAuth credentials callback. It changes no application data.
- */
+// Final UI polish verification harness
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';

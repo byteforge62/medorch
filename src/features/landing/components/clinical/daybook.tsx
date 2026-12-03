@@ -9,13 +9,6 @@ import {
   theatreDays,
 } from '@/features/landing/components/clinical/clinical-data';
 
-/*======================================================================
-  Hero day sheet
-  ======================================================================
-  The compact reading of the same synthetic theatre day used by the full
-  scheduling surface below. Rendering from the shared data keeps the hero
-  honest: the selected case is actually in its lane, at its recorded time.
-====================================================================== */
 
 const hourMarks = [0, 120, 240, 360, 480];
 

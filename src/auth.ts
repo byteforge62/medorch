@@ -24,12 +24,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
 
     providers: [
-        /*
-         * Google is an identity check, not an access grant. The sign-in
-         * callback below still resolves the MedOrch account by email and
-         * applies the same status and approval rules as password sign-in.
-         * Credentials come from AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET.
-         */
+        // Google is an identity check, not an access grant
         Google({
             clientId: process.env.AUTH_GOOGLE_ID ?? "",
             clientSecret: process.env.AUTH_GOOGLE_SECRET ?? "",
@@ -70,8 +65,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     .update(clientIp)
                     .digest("hex");
 
-                /* Rate-limit records store hashes, not the email or IP, so the
-                   table is useless to anyone who reads a database dump. */
+                // Rate limits store hashes only, so a dump reveals no emails or IPs
                 if (!(await isLoginAttemptAllowed(emailHash, ipHash))) {
                     return null;
                 }
@@ -84,8 +78,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     ? await verifyPassword(credentials.password, user.passwordHash)
                     : false;
 
-                /* Unknown address and wrong password take the same path on
-                   purpose: the error must not reveal which accounts exist. */
+                // Same path for unknown email and wrong password: no account enumeration
                 if (!user || !passwordValid) {
                     await recordVerificationEmailRequest(
                         emailHash,
@@ -100,8 +93,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     throw new EmailNotVerifiedError();
                 }
 
-                /* Pending accounts get their own code so the login page can
-                   say "awaiting approval" instead of "wrong password". */
+                // Pending accounts get a distinct code so login can say awaiting approval
                 if (user.status !== "ACTIVE") {
                     throw new AccountPendingApprovalError();
                 }
@@ -139,12 +131,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 where: { email },
             });
 
-            /*
-             * A first Google sign-in creates a patient account in the same
-             * pending state as email registration. It cannot sign in until
-             * an administrator approves it, so OAuth never bypasses the
-             * approval boundary. Google has already verified the address.
-             */
+            // A first Google sign-in creates a pending patient, like email registration
             if (!existing) {
                 const displayName =
                     (typeof profile?.name === "string" && profile.name.trim()) ||
@@ -186,8 +173,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 return "/login?error=email_not_verified";
             }
 
-            /* The session is always keyed to the MedOrch record, never to the
-               Google subject, so permissions and audit attribution stay ours. */
+            // Sessions key to the MedOrch user id, never the Google subject
             const sessionUser = user as typeof user & {
                 role: string;
                 status: string;
@@ -218,9 +204,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 }
             }
 
-            /* Checking the version on every token read is what makes a status
-               change or password reset invalidate already-issued JWTs, without
-               keeping a session table. */
+            // Comparing sessionVersion on every read invalidates issued JWTs
             if (typeof token.id === "string") {
                 const currentUser = await prisma.user.findUnique({
                     where: { id: token.id },

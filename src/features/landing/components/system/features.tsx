@@ -3,9 +3,6 @@ import type { ReactNode } from 'react';
 import { Surface } from '@/components/ui/Surface';
 import { SectionHeading } from '@/components/ui/Type';
 
-/*======================================================================
-  Feature presentation — grid, ruled rows, or large alternating plates
-====================================================================== */
 
 export function FeatureSection({
   variant = 'grid',

@@ -8,14 +8,6 @@ import { PathnameContext } from 'next/dist/shared/lib/hooks-client-context.share
 import { Sidebar } from '@/components/layout/Sidebar';
 import { UserRole } from '@/generated/prisma/enums';
 
-/**
- * Role navigation coverage.
- *
- * The sidebar is the only place a role learns which modules exist, so a
- * regression here silently exposes or hides a whole module. These assertions
- * read the rendered anchors, not the nav configuration, so a component-level
- * filtering bug cannot pass.
- */
 function renderSidebar(role: UserRole): string {
   const session = {
     user: { name: 'QA Tester', email: 'qa@example.test', role },
