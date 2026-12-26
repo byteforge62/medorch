@@ -15,7 +15,7 @@ import { apiClient, ApiClientError } from '@/lib/api/client';
 import { useToast } from '@/components/ui/ToastProvider';
 
 import { MetricCard } from '@/features/dashboard/components/cards';
-import { DashboardSkeleton, Panel, PanelError } from '@/features/dashboard/components/admin/DashboardPrimitives';
+import { DashboardSkeleton, Panel, PanelError, PanelHeader } from '@/features/dashboard/components/admin/DashboardPrimitives';
 import { OperationalAttention } from '@/features/dashboard/components/admin/OperationalAttention';
 import { TheatreOperationsBoard } from '@/features/dashboard/components/admin/TheatreOperationsBoard';
 import { AlertDecisionQueue } from '@/features/dashboard/components/admin/AlertDecisionQueue';
@@ -128,6 +128,7 @@ export function AdminDashboard() {
   const [now, setNow] = useState(() => new Date());
   const [busyAlertId, setBusyAlertId] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
+  const [busyNotificationId, setBusyNotificationId] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
@@ -292,6 +293,25 @@ export function AdminDashboard() {
       toast.error(msg);
     } finally {
       setBusyAlertId(null);
+    }
+  }
+
+  async function handleMarkNotificationRead(alert: AlertRecord) {
+    setBusyNotificationId(alert.id);
+
+    try {
+      const updated = await apiClient.patch<AlertRecord>(`/api/alerts/${alert.id}/read`);
+      setData((current) => ({
+        ...current,
+        alerts: current.alerts.map((item) =>
+          item.id === alert.id ? { ...item, ...updated } : item,
+        ),
+      }));
+    } catch (error) {
+      const message = error instanceof ApiClientError ? error.message : messageOf(error);
+      toast.error(`${message} The notification remains unread.`);
+    } finally {
+      setBusyNotificationId(null);
     }
   }
 
@@ -573,6 +593,57 @@ export function AdminDashboard() {
           />
         </div>
       </div>
+
+      <Panel labelledBy="notifications-heading" tone="primary">
+        <PanelHeader
+          id="notifications-heading"
+          title="Notifications"
+          caption="All alerts and messages for your account."
+        />
+        <div className="p-3">
+          {data.alerts.length === 0 ? (
+            <p className="text-ink-muted text-[12px]">No notifications.</p>
+          ) : (
+            <ul className="space-y-2">
+              {data.alerts.slice(0, 8).map((alert) => (
+                <li
+                  key={alert.id}
+                  className={`relative rounded-[8px] px-2.5 py-2.5 ${
+                    alert.isRead ? '' : 'bg-surface-subtle'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p
+                      className={`text-[12px] leading-snug ${
+                        alert.isRead
+                          ? 'text-ink-secondary'
+                          : 'text-foreground font-semibold'
+                      }`}
+                    >
+                      {alert.title}
+                    </p>
+                    {!alert.isRead ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleMarkNotificationRead(alert)}
+                        disabled={busyNotificationId === alert.id}
+                        className="text-ink-secondary hover:text-foreground text-[10.5px] font-semibold disabled:opacity-60"
+                      >
+                        {busyNotificationId === alert.id
+                          ? 'Saving…'
+                          : 'Mark as read'}
+                      </button>
+                    ) : null}
+                  </div>
+                  <p className="text-foreground-muted mt-0.5 text-[11.5px] leading-snug">
+                    {alert.message}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Panel>
 
       <div className="grid items-start gap-4 xl:grid-cols-12">
         <div className="min-w-0 xl:col-span-8">

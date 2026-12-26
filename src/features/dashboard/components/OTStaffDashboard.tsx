@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { apiClient, ApiClientError } from '@/lib/api/client';
+import { useToast } from '@/components/ui/ToastProvider';
+import { ALERT_SEVERITY } from '@/lib/operational-status';
 import { EQUIPMENT_STATUS } from '@/lib/operational-status';
 import type { EquipmentStatusValue } from '@/lib/operational-status';
 import { LoadingState } from '@/components/ui/LoadingState';
@@ -10,7 +12,9 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import {
+  Bell,
   CalendarCheck,
+  CheckCircle,
   DoorOpen,
   Heartbeat,
   Warning,
@@ -26,6 +30,18 @@ import type {
 } from '@/features/schedules/components/ScheduleStatusBadge';
 
 type StaffRole = 'SURGEON' | 'NURSE' | 'ANESTHETIST' | 'TECHNICIAN' | 'OTHER';
+
+type AlertSeverity = 'CRITICAL' | 'WARNING' | 'INFO';
+
+type OtAlert = {
+  id: string;
+  title: string;
+  message: string;
+  severity: AlertSeverity;
+  isRead: boolean;
+  createdAt: string;
+  schedule: { id: string; procedure: string } | null;
+};
 
 interface ScheduleEquipmentDetail {
   id: string;
@@ -186,7 +202,13 @@ function axisFor(assignments: StaffAssignment[]) {
 
 
 export function OTStaffDashboard({ userName }: { userName: string }) {
+  const toast = useToast();
   const [assignments, setAssignments] = useState<StaffAssignment[]>([]);
+  const [alerts, setAlerts] = useState<OtAlert[]>([]);
+  const [alertsLoading, setAlertsLoading] = useState(true);
+  const [alertsError, setAlertsError] = useState('');
+  const [busyAlertId, setBusyAlertId] = useState<string | null>(null);
+  const [alertActionError, setAlertActionError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [equipmentRows, setEquipmentRows] = useState<TheatreEquipmentRow[]>([]);
@@ -369,6 +391,70 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
 
     return [...map.values()].sort((a, b) => a.code.localeCompare(b.code));
   }, [assignments, todayKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadAlerts() {
+      try {
+        const data = await apiClient.get<OtAlert[]>('/api/alerts');
+        if (!cancelled) {
+          setAlerts(Array.isArray(data) ? data : []);
+          setAlertsError('');
+        }
+      } catch (caught: unknown) {
+        if (!cancelled) {
+          setAlertsError(
+            caught instanceof ApiClientError
+              ? caught.message
+              : 'Failed to load your notifications.',
+          );
+        }
+      } finally {
+        if (!cancelled) setAlertsLoading(false);
+      }
+    }
+
+    void loadAlerts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function timeAgo(value: string) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    const minutes = Math.round((Date.now() - date.getTime()) / 60_000);
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return `${minutes} min ago`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return `${hours} h ago`;
+    const days = Math.round(hours / 24);
+    if (days < 7) return `${days} d ago`;
+    return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short' }).format(date);
+  }
+
+  async function markAlertRead(id: string) {
+    setBusyAlertId(id);
+    setAlertActionError('');
+
+    try {
+      await apiClient.patch<unknown>(`/api/alerts/${id}/read`);
+      setAlerts((current) =>
+        current.map((alert) =>
+          alert.id === id ? { ...alert, isRead: true } : alert,
+        ),
+      );
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Could not update the notification.';
+      setAlertActionError(msg);
+      toast.error(msg);
+    } finally {
+      setBusyAlertId(null);
+    }
+  }
 
   if (loading) {
     return <LoadingState message="Loading your staff dashboard…" />;
@@ -814,6 +900,117 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
             })}
           </ul>
         )}
+      </section>
+      {/* Notifications ------------------------------------------------ */}
+      <section className="panel" aria-labelledby="notifications-heading">
+        <div className="border-border flex items-center justify-between gap-3 border-b px-4 py-3">
+          <h2
+            id="notifications-heading"
+            className="text-foreground inline-flex items-center gap-1.5 text-[13px] font-semibold"
+          >
+            <Bell size={15} aria-hidden="true" />
+            Notifications
+          </h2>
+          {alerts.filter((a) => !a.isRead).length > 0 ? (
+            <span className="bg-primary-soft text-primary rounded-full px-2 py-0.5 text-[10.5px] font-semibold tabular-nums">
+              {alerts.filter((a) => !a.isRead).length} unread
+            </span>
+          ) : (
+            <span className="text-ink-subtle text-[10.5px]">Up to date</span>
+          )}
+        </div>
+
+        <div className="p-2">
+          {alertsLoading ? (
+            <div className="space-y-2 p-2">
+              <div className="bg-surface-muted h-10 animate-pulse rounded" />
+              <div className="bg-surface-muted h-10 animate-pulse rounded" />
+            </div>
+          ) : alertsError ? (
+            <div className="p-2">
+              <p className="text-foreground-muted text-[12px]">{alertsError}</p>
+            </div>
+          ) : alerts.length === 0 ? (
+            <div className="px-2 py-4 text-center">
+              <CheckCircle
+                size={22}
+                weight="duotone"
+                className="text-success mx-auto"
+                aria-hidden="true"
+              />
+              <p className="text-foreground mt-2 text-[12.5px] font-semibold">
+                No notifications
+              </p>
+            </div>
+          ) : (
+            <ul className="space-y-1">
+              {alerts.slice(0, 6).map((alert) => {
+                const severity = ALERT_SEVERITY[alert.severity];
+                return (
+                  <li
+                    key={alert.id}
+                    className={`relative rounded-[8px] px-2.5 py-2.5 ${
+                      alert.isRead ? '' : 'bg-surface-subtle'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-2.5 bottom-2.5 left-0 w-[3px] rounded-full ${severity.rail}`}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 pl-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <p
+                          className={`text-[12px] leading-snug ${
+                            alert.isRead
+                              ? 'text-ink-secondary'
+                              : 'text-foreground font-semibold'
+                          }`}
+                        >
+                          {alert.title}
+                        </p>
+                        <span
+                          className={`shrink-0 rounded px-1.5 py-0.5 text-[9.5px] font-semibold ${severity.chip}`}
+                        >
+                          {severity.label}
+                        </span>
+                      </div>
+                      <p className="text-foreground-muted mt-0.5 text-[11.5px] leading-snug">
+                        {alert.message}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-ink-subtle text-[10.5px]">
+                          {timeAgo(alert.createdAt)}
+                        </span>
+                        {alert.schedule ? (
+                          <Link
+                            href={`/schedules/${alert.schedule.id}`}
+                            className="text-primary text-[10.5px] font-semibold hover:underline"
+                          >
+                            {alert.schedule.procedure}
+                          </Link>
+                        ) : null}
+                        {!alert.isRead ? (
+                          <button
+                            type="button"
+                            onClick={() => void markAlertRead(alert.id)}
+                            disabled={busyAlertId === alert.id}
+                            aria-busy={busyAlertId === alert.id}
+                            className="text-ink-secondary hover:text-foreground ml-auto text-[10.5px] font-semibold disabled:opacity-60"
+                          >
+                            {busyAlertId === alert.id ? 'Saving…' : 'Mark as read'}
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {alertActionError ? (
+            <p className="text-danger px-2 pt-1 text-[11px]">{alertActionError}</p>
+          ) : null}
+        </div>
       </section>
     </main>
   );
