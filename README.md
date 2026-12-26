@@ -19,7 +19,9 @@ PostgreSQL.
   alerts, with read/unread tracking.
 - **Audit trail** of security-relevant operations, visible to administrators.
 - **Account lifecycle**: credentials sign-in, patient registration, email
-  verification and password reset.
+  verification and password reset, with branded HTML email templates.
+- **Public documentation portal** at `/docs` with searchable role and workflow
+  guides.
 
 ## Technology
 
@@ -72,8 +74,26 @@ npm run db:seed:demo     # deterministic synthetic demo data
 accounts always exist in development. Seeded records are synthetic and intended
 for local evaluation only.
 
-Open <http://localhost:3000>. The demo seed defines one account per role; the
-credentials live in `prisma/demo-data.ts` and are not reproduced here.
+Open <http://localhost:3000>. The seed creates 12 accounts across all four roles
+(10 active, 2 pending): one administrator, five doctor accounts, four OT-staff
+accounts and two patient accounts. Credentials are in `prisma/demo-data.ts` and
+are not reproduced here. For local convenience, the root file
+`LOCAL_DEMO_ACCOUNTS.txt` (gitignored, never commit it) lists the accounts with
+their passwords, roles and status. Pending accounts cannot sign in until an
+administrator approves them. Seeded patient accounts need verification for local
+sign-in:
+
+```bash
+SEED_VERIFIED_PATIENTS=1 npx prisma db seed
+```
+
+PowerShell:
+
+```powershell
+$env:SEED_VERIFIED_PATIENTS="1"; npx prisma db seed
+```
+
+The app also serves its user documentation at <http://localhost:3000/docs>.
 
 ## Environment variables
 
@@ -92,7 +112,10 @@ credentials live in `prisma/demo-data.ts` and are not reproduced here.
 | `SMTP_HOST`, `SMTP_PORT` | Optional SMTP endpoint, defaulting to `smtp.gmail.com:465` |
 
 Only `.env.example` is committed. Real values belong in `.env` or a deployment
-secret store and must never be committed.
+secret store and must never be committed. Seed and bootstrap variables
+(`SEED_VERIFIED_PATIENTS`, `DEMO_SEED_PASSWORD`, `SEED_CONFIRM_PRODUCTION`,
+`SEED_EXPECTED_HOST`, `SEED_DRY_RUN`, `ADMIN_EMAIL`) are documented in
+[docs chapter 22](docs/22-Environment-Configuration.md).
 
 ## Scripts
 
@@ -104,6 +127,9 @@ secret store and must never be committed.
 | `npm run lint` | ESLint |
 | `npm run format` / `format:check` | Prettier write / check |
 | `npm run prisma:validate` / `prisma:generate` | Validate the schema / regenerate the client |
+| `npm run db:seed:demo` | Reseed deterministic demo data |
+| `npm run db:seed:production` | Explicit production demo seed (confirmation and host checks required) |
+| `npx tsx scripts/bootstrap-admin.ts` | Promote an existing account to ACTIVE ADMIN (env checks required) |
 | `npm run test` | Unit and integration tests |
 | `npm run test:unit` | Unit tests only |
 | `npm run test:integration` | Database-backed tests against the isolated test database |
@@ -137,7 +163,7 @@ Playwright suite against a PostgreSQL service container.
 | Role | Scope |
 | --- | --- |
 | `ADMIN` | Full operational management, users, audit |
-| `DOCTOR` | Own schedules and permitted patient/schedule information |
+| `DOCTOR` | Edit and update the status of any schedule, add clinical notes, read patient records and alerts; cannot create schedules, manage staff/equipment or administer accounts |
 | `OT_STAFF` | Assignment-scoped theatre, schedule and equipment information |
 | `PATIENT` | Own appointments and alerts only |
 
@@ -146,15 +172,16 @@ Authorization is enforced in route handlers and services, not only in the UI.
 ## Project structure
 
 ```text
-src/app/          Pages, layouts and API route handlers
-src/features/     Feature UI and client-side domain logic
+src/app/          Pages, layouts and API route handlers (including /docs portal routes)
+src/features/     Feature UI and client-side domain logic (docs portal content in src/features/docs/)
 src/components/   Shared UI, layout, navigation and visual primitives
 src/server/       Services, repositories, validation, auth, database and API infrastructure
 src/lib/          Browser API client, shared domain constants and environment helpers
-prisma/           Schema, migrations and synthetic seed data
+prisma/           Schema, migrations, seed and demo data
 tests/            Unit, integration and fixture suites
 e2e/              Playwright journeys and authorization checks
-scripts/          Test database, test server and runtime harness scripts
+scripts/          Test, runtime, deploy, capture and admin-bootstrap scripts
+public/docs/      Documentation portal screenshots (placeholders render when absent)
 docs/             Architecture, API, data model and testing documentation
 ```
 
@@ -163,6 +190,9 @@ docs/             Architecture, API, data model and testing documentation
 The complete documentation book starts at [docs/README.md](docs/README.md). It
 covers architecture, authentication, permissions, the scheduling engine, the
 database, every module, testing, security, deployment and known limitations.
+
+The running app also serves a public documentation portal at `/docs` (15
+searchable guides, built from `src/features/docs/`).
 
 Older topic notes:
 
@@ -184,5 +214,7 @@ Older topic notes:
 - `.env.example` still lists the obsolete `RESEND_API_KEY`; add the SMTP
   variables manually until the template is corrected.
 - Google OAuth is optional and only enabled when its credentials are present.
+- Pending seeded accounts cannot sign in until approved, and seeded patient
+  accounts need `SEED_VERIFIED_PATIENTS=1` for local sign-in.
 - The demo seed is synthetic development data and must not be used for real
   patient information.

@@ -78,6 +78,8 @@ Never run `prisma migrate reset` against a database whose data you need.
 
 `prisma/seed.ts` reads `prisma/demo-data.ts` and writes:
 
+- 12 demo accounts: 1 active administrator, 4 active doctors, 1 pending doctor,
+  3 active OT staff, 1 pending OT-staff account and 2 active patient accounts;
 - 4 departments with heads;
 - 5 doctor profiles (one pending);
 - 10 patients (2 linked to patient accounts);
@@ -89,6 +91,14 @@ Never run `prisma migrate reset` against a database whose data you need.
 
 Schedules use date offsets relative to the seed run so the demo always has a
 today and a next week. `npm run dev` seeds before starting.
+
+Demo passwords are defined in `prisma/demo-data.ts`: the administrator uses its
+own password and every other seeded account uses the shared demo password.
+Pending accounts cannot sign in until approved. Seeded patient accounts are not
+email-verified by default; run `SEED_VERIFIED_PATIENTS=1 npx prisma db seed`
+(prefix with `$env:SEED_VERIFIED_PATIENTS="1";` in PowerShell) to verify them for
+local patient sign-in. The gitignored root file `LOCAL_DEMO_ACCOUNTS.txt` may
+list the local accounts for convenience.
 
 The seed is for demonstration only. Do not enter real patient data.
 

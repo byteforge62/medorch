@@ -144,6 +144,10 @@ or a manual keyboard traversal of every screen. See
 inspection. They are internal documentation pages, not product features, and
 they are not linked from the operational navigation.
 
+The public documentation portal at `/docs` uses the same tokens, typography and
+focus styles. Its layout components live under `src/features/docs/components/`,
+and empty screenshot slots render a labelled placeholder.
+
 ## Recent refinements in this pass
 
 - Removed the body dot-grid texture and decorative accent strips from panels and

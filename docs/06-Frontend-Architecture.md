@@ -9,9 +9,15 @@
 - `AppShell` is a client component. It owns the mobile sidebar state, renders
   `Sidebar` and `Header`, and keys the page content by pathname so page
   transitions replay without remounting the shell.
-- Public routes (`/`, `/login`, `/register`, `/forgot-password`,
-  `/reset-password`, `/verify-email`, `/resend-verification`, `/unauthorized`)
-  sit outside the workspace group.
+- Public routes (`/`, `/docs`, `/docs/[slug]`, `/login`, `/register`,
+  `/forgot-password`, `/reset-password`, `/verify-email`,
+  `/resend-verification`, `/unauthorized`) sit outside the workspace group.
+- `/docs` is the public documentation portal. Its thin server routes in
+  `src/app/docs/` select structured guide content from
+  `src/features/docs/docs-content.ts`. `DocsPortal` is the client shell (sidebar,
+  search and mobile drawer); `DocsPage` renders blocks through `DocBlocks`,
+  `DocToc` and `DocScreenshot`. A screenshot with no file under `public/docs/`
+  renders a labelled placeholder.
 - `/design-system/*` and `/preview/[module]` are internal catalogue/demo routes.
   They are not part of the operational product.
 
@@ -67,14 +73,17 @@ Client-side pieces:
 | --- | --- |
 | `ScheduleWeekStrip` | Monday–Sunday selection with per-day counts |
 | `ScheduleDayHeader` | Selected day summary and actions |
-| `ScheduleToolbar` | Search, status/department/theatre filters, view switch |
+| `ScheduleToolbar` | Search, status/priority/department/theatre filters; collapsible filter panel on small screens |
 | `ScheduleTimeline` | Time-axis lanes per theatre, with case blocks |
-| `ScheduleList` / `ScheduleCard` | List view of the same data |
 | `ScheduleInspector` | Selected case summary and actions |
 | `ScheduleConflictPanel` | Derived conflicts, warnings and coverage |
 | `ScheduleForm` | Create/edit dialog with grouped sections |
 | `ScheduleStatusActions` | Transition buttons from the shared status graph |
 | `ScheduleDetails` | Full management screen at `/schedules/[id]` |
+
+`ScheduleList` and `ScheduleCard` are older list components mounted only by the
+`/preview` fixture route; the operational workspace renders the timeline,
+inspector and detail screen.
 
 `src/features/schedules/lib/schedule-conflicts.ts` derives **display** conflicts
 and warnings (double allocation, unavailable theatre, inactive surgeon, no staff,
@@ -139,6 +148,7 @@ underlying schedule workflow.
 | Error | `ErrorState` with optional retry | Registers and detail screens |
 | Partial | Inline notice | Admin dashboard when some feeds fail |
 | Route error | `error.tsx` | Root and `/schedules` |
+| Root failure | `global-error.tsx` | Fatal errors in the root layout |
 
 Dashboards deliberately distinguish "no data" from "the request failed". A
 failed feed renders as unavailable rather than as zero, and the admin dashboard
@@ -160,6 +170,8 @@ lists which sources are missing.
 - Search and filtering are client-side over the loaded set.
 - No optimistic updates; a mutation waits for the server response.
 - The patient portal has no profile editing.
+- `/docs` screenshot slots render labelled placeholders until image files exist
+  under `public/docs/`.
 - `/preview/*` and `/design-system/*` render static fixtures/catalogue content,
   not live data.
 

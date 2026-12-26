@@ -23,7 +23,7 @@ DATABASE_URL="postgresql://medorch:medorch_dev_password@localhost:5432/medorch?s
 
 The Compose service starts PostgreSQL 17 on port `5432`, creates the `medorch` database, and stores its data in the `medorch_postgres_data` named volume. The configured user/password are local development defaults, not deployment credentials.
 
-Generate the client, apply committed migrations, seed the local admin, then start Next.js:
+Generate the client, apply committed migrations, seed the demo dataset, then start Next.js:
 
 ```bash
 npx prisma generate
@@ -32,11 +32,11 @@ npx prisma db seed
 npm run dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000). The current seed script creates or updates `admin@medorch.local` with the password `MedOrch@Dev123!`. It resets the password each time it runs; keep this behavior confined to local development. See [Security and project boundaries](./security-and-limitations.md#local-development-credentials).
+Visit [http://localhost:3000](http://localhost:3000). The seed creates or updates the 12 synthetic demo accounts across all four roles using the credentials in `prisma/demo-data.ts`; local runs reset those demo passwords to the configured values. The gitignored `LOCAL_DEMO_ACCOUNTS.txt` (when present) lists the accounts for local sign-in and must never be committed. See [Security and project boundaries](./security-and-limitations.md#local-development-credentials). The running app also serves user guides at `/docs`.
 
 `NEXTAUTH_URL` must match the origin the dev server actually listens on. Sign-out resolves its callback through it, and `src/server/services/user.service.ts` builds verification and reset links from it, so running the server on any other port (for example `npm run dev -- -p 3210` while `NEXTAUTH_URL` is `http://localhost:3000`) makes sign-out request a dead origin and would send links pointing at the wrong one. If you change the port, change `NEXTAUTH_URL` to match.
 
-Seeded `PATIENT` accounts cannot sign in by default: `src/auth.ts` requires a populated `emailVerifiedAt` for the `PATIENT` role, and `prisma/seed.ts` does not set it. For development-only patient-role testing you have two options:
+Seeded `PATIENT` accounts cannot sign in by default: `src/auth.ts` requires a populated `emailVerifiedAt` for the `PATIENT` role, and the local seed does not set it unless `SEED_VERIFIED_PATIENTS=1`. Pending accounts also cannot sign in until an administrator approves them. For development-only patient-role testing you have two options:
 
 - **Seed flag (no SMTP):** run the seed with `SEED_VERIFIED_PATIENTS=1`, for example `SEED_VERIFIED_PATIENTS=1 npx prisma db seed`. This marks seeded PATIENT accounts as email-verified **at seed time only**. The flag is unset by default, so normal seeding behaves exactly as before, and the authentication policy itself is never weakened. Never enable it for production seeding.
 - **Real verification:** configure `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_FROM`, and a correct `NEXTAUTH_URL`, then use the normal verification-email flow.

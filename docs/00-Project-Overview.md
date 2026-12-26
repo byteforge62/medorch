@@ -95,6 +95,8 @@ The implemented domain covers:
   equipment, and an audit viewer.
 - Role-specific dashboards using real register data.
 - Alert centre with read state, editing, dismissal, and per-role scoping.
+- Public documentation portal at `/docs` with searchable role and workflow
+  guides.
 - Playwright browser journeys and Node test suites for permissions, constraints,
   concurrency, privacy and accessibility contracts.
 
@@ -110,13 +112,17 @@ The implemented domain covers:
 
 ## Synthetic data
 
-`prisma/seed.ts` and `prisma/demo-data.ts` create deterministic demonstration
-data: four departments, five doctor profiles, ten patients, seven theatres, ten
-equipment items, ten schedules spanning completed, cancelled, delayed, in-progress
-and upcoming states, plus alerts and audit entries. Names, phone numbers,
-addresses and medical histories are fictional. Demo account credentials are
-defined in `prisma/demo-data.ts` and are deliberately not reproduced in these
-documents.
+`prisma/seed.ts` runs the transactional seed in `prisma/demo-seed.ts` using
+`prisma/demo-data.ts` to create deterministic demonstration data: twelve demo
+accounts (one administrator, five doctor accounts, four OT-staff accounts and
+two patient accounts; ten active and two pending), four departments, five doctor
+profiles, ten patients, seven theatres, ten equipment items, ten schedules
+spanning completed, cancelled, delayed, in-progress and upcoming states, plus
+four alerts and three audit entries. Names, phone numbers, addresses and medical
+histories are fictional. Demo account credentials are defined in
+`prisma/demo-data.ts` and are deliberately not reproduced in these documents.
+A gitignored local helper, `LOCAL_DEMO_ACCOUNTS.txt`, may list them for local
+sign-in; it must never be committed.
 
 ## Related chapters
 

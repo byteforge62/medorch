@@ -60,11 +60,12 @@ Exit criteria: each chosen feature has requirements, permission rules, validatio
 ## Phase 4 — Portfolio/demo readiness
 
 - [ ] Reliable one-command local setup instructions.
-- [ ] Deterministic synthetic seed/demo dataset.
-- [ ] Clear role-based demo accounts stored safely for local use only.
+- [x] Deterministic synthetic seed/demo dataset.
+- [x] Clear role-based demo accounts stored safely for local use only.
+- [x] In-app public documentation portal at `/docs` with searchable guides.
 - [ ] Responsive UI review and end-to-end demo walkthrough.
 - [ ] Updated screenshots/demo script and architecture explanation.
-- [ ] CI runs lint, typecheck, unit tests, Prisma validation and build.
+- [x] CI runs lint, typecheck, unit tests, Prisma validation and build.
 
 Exit criteria: another developer can follow the setup guide and demonstrate core workflows without manual debugging.
 

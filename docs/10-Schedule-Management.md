@@ -38,12 +38,15 @@ the API would reject the operation anyway.
 
 - **Timeline**: theatre lanes on a time axis, with a case block positioned by
   start/end. Blocks show procedure, time, patient and status.
-- **List**: the same cases as a ruled list, for scanning and selection.
 - **Week strip**: Monday–Sunday with per-day counts; selecting a day updates the
   workspace. Navigation is expressed as `?date=YYYY-MM-DD`, so a day is
   linkable.
 - **Inspector**: summary of the selected case, with links to full detail and
   permitted actions.
+
+The operational workspace has no list-view toggle. `ScheduleList` and
+`ScheduleCard` are older list components used only by the `/preview` route; full
+case records are available at `/schedules/[id]`.
 
 ### Search and filters
 
@@ -53,7 +56,7 @@ the API would reject the operation anyway.
 - status;
 - department;
 - theatre;
-- priority where the toolbar exposes it.
+- priority.
 
 Filtering operates on the actual loaded rows. There is no server-side paginated
 search, and the counts reflect the filtered set. Clearing filters restores the

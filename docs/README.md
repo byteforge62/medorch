@@ -10,6 +10,19 @@ surgical-scheduling platform. It is not a clinical system and must not be used
 for real patient information. All seeded people, procedures and records are
 synthetic.
 
+## In-app documentation portal
+
+The running application also serves a public documentation portal at `/docs`
+(15 guides). Its structured content and components live in
+`src/features/docs/`, with routes in `src/app/docs/`. Screenshots are read from
+`public/docs/`; a missing image renders a labelled placeholder. The portal is
+the user-facing companion to this book and sits outside the authenticated
+workspace.
+
+For local development, the gitignored root file `LOCAL_DEMO_ACCOUNTS.txt` (when
+present) lists the seeded accounts for direct sign-in. It must never be
+committed.
+
 ## Reading order
 
 | # | Chapter | What it answers |

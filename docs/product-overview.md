@@ -31,7 +31,7 @@ A schedule links a patient, department, operating room, surgeon, creator, proced
 
 ### 3. Validate operational fit
 
-The schedule service checks referenced records and room/surgeon eligibility. It rejects an inactive department, an unavailable or mismatched room, an inactive or non-doctor surgeon, and an overlapping schedule for the selected room or surgeon. Updates exclude the schedule being edited from their own conflict check.
+The schedule service checks referenced records and room/surgeon eligibility. It rejects an inactive department, an unavailable or mismatched room, an inactive or non-doctor surgeon, and an overlapping schedule for the selected room, surgeon, or patient. Updates exclude the schedule being edited from their own conflict check.
 
 ### 4. Coordinate the schedule
 
@@ -47,13 +47,15 @@ Schedule status is constrained to supported transitions. Alerts can be listed an
 
 `SCHEDULED → CONFIRMED → IN_PROGRESS → COMPLETED`
 
-Alternative supported paths include `SCHEDULED → CANCELLED`, `CONFIRMED → DELAYED`, and `DELAYED → CONFIRMED`, `IN_PROGRESS`, or `CANCELLED`. `COMPLETED` and `CANCELLED` are terminal in the service transition map.
+Alternative supported paths include `SCHEDULED → CANCELLED`, `CONFIRMED → DELAYED`, `IN_PROGRESS → DELAYED`, and `DELAYED → CONFIRMED`, `IN_PROGRESS`, or `CANCELLED`. `COMPLETED` and `CANCELLED` are terminal in the service transition map.
 
 **Priority** describes urgency: `ELECTIVE`, `URGENT`, or `EMERGENCY`. It does not itself advance a schedule's lifecycle.
 
 ## Interface and operational visibility
 
-The authenticated dashboard presents room availability, schedule and equipment counts, recent schedules, quick actions, and alert summaries. The schedule page supports filters by status, priority, date, department, room, and text matching against procedure, patient, and surgeon names.
+The public site includes a searchable documentation portal at `/docs` alongside the landing and authentication pages. Inside the authenticated workspace, each role has its own dashboard: the administrator dashboard combines register counts, theatre and equipment readiness, today's cases, alerts, and audit activity; doctors see schedule, patient, and alert context; OT staff see assignment-scoped cases; patients see their own appointments and alerts.
+
+The schedule workspace at `/schedules` shows the selected day on a theatre timeline with a week strip, inspector, conflict/readiness panel, and filters for status, priority, department, theatre, and free text (procedure, patient, or surgeon). The selected date is linkable through `?date=YYYY-MM-DD`. Staff and equipment assignment happen on the full case screen at `/schedules/[id]`.
 
 The dashboard requests data when it loads and derives its summary counts in the browser. The room panel offers a manual refresh. This implementation is useful for demonstrating operational aggregation and UI states, but it is not a continuously synchronized or real-time monitoring system.
 
@@ -62,10 +64,11 @@ The dashboard requests data when it loads and derives its summary counts in the 
 For a concise recruiter walkthrough:
 
 1. Start with the dashboard and explain which operational records feed its summary.
-2. Move to the schedule list and demonstrate a filter or search.
-3. Create or update a schedule using synthetic data.
+2. Open the schedule workspace and demonstrate a filter, search, or day selection on the timeline.
+3. Create or update a schedule using synthetic data, then assign staff or equipment on the case screen.
 4. Explain why the room/department relationship and room/surgeon overlap checks belong in the domain service rather than only in the form.
 5. Trace the request through a Route Handler, service, repository, and Prisma model.
 6. Show the status transition map and the related audit event behavior.
+7. Show the in-app documentation portal at `/docs`.
 
-The seed supplies only a local administrator account; it does not populate a realistic demo hospital or prebuilt schedule scenario.
+The demo seed populates a full synthetic hospital scenario, not just one account: twelve user accounts across all four roles (one administrator, five doctor accounts, four OT-staff accounts and two patient accounts; ten active and two pending), four departments, seven theatres, ten equipment items, five doctor profiles, ten patients, ten schedules across the lifecycle states, four alerts and three audit entries. See [chapter 23](./23-Docker-and-Database-Setup.md) for the exact dataset and local sign-in notes.

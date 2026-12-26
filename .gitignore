@@ -35,6 +35,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# local demo accounts file (plaintext local credentials — never commit)
+/LOCAL_DEMO_ACCOUNTS.txt
+
 # vercel
 .vercel
 

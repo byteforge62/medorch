@@ -55,8 +55,34 @@ npm run dev
 and demo accounts exist on every local start. Open
 <http://localhost:3000>.
 
-Demo account credentials are defined in `prisma/demo-data.ts`; they are
-deliberately not reproduced in documentation.
+### Demo accounts
+
+The seed creates 12 synthetic accounts across all four roles: one active
+administrator, four active doctors plus one pending doctor, three active OT
+staff plus one pending OT-staff account, and two active patient accounts.
+Pending accounts cannot sign in until an administrator approves them.
+
+Credentials are defined in `prisma/demo-data.ts` and are not reproduced in this
+book. For local use, the gitignored root file `LOCAL_DEMO_ACCOUNTS.txt` lists
+every seeded account with its email, password, role and status; it is excluded
+by `.gitignore` and must never be committed or shared.
+
+Most active accounts sign in at `/login` immediately. Seeded patient accounts
+are not email-verified by default, so local patient sign-in needs verification
+enabled once:
+
+```bash
+SEED_VERIFIED_PATIENTS=1 npx prisma db seed
+```
+
+PowerShell:
+
+```powershell
+$env:SEED_VERIFIED_PATIENTS="1"; npx prisma db seed
+```
+
+Normal `npm run dev` seeding without the flag leaves patients unverified. The
+running app also serves user guides at `/docs`.
 
 ## Useful commands
 
@@ -117,7 +143,7 @@ npm run test:integration
 | `Prisma Client not found` | Run `npx prisma generate` |
 | `relation "Schedule" does not exist` | Migrations were not applied; run `npx prisma migrate dev` |
 | Integration tests refuse to run | `TEST_DATABASE_URL` is missing, non-loopback, not `_test`, or equal to `DATABASE_URL` |
-| Login fails for a demo user | The seed may not have run; `npm run db:seed:demo`. Check the account status is `ACTIVE` |
+| Login fails for a demo user | The seed may not have run; `npm run db:seed:demo`. Check the account is `ACTIVE`; pending accounts need administrator approval, and seeded patients need `SEED_VERIFIED_PATIENTS=1` |
 | Patient cannot sign in after registering | Email must be verified **and** an administrator must approve the account |
 | Verification email not received | SMTP variables are missing or the app password is invalid; check the server log |
 | Build fails on generated types | Regenerate the Prisma client, then rebuild |

@@ -6,7 +6,7 @@ PostgreSQL 17. Prisma 7 with the `prisma-client` generator and the
 `@prisma/adapter-pg` driver adapter. The datasource has no inline URL; the
 connection string is supplied by `prisma.config.ts` / `DATABASE_URL` at runtime.
 
-The schema has 15 models and 9 enums. Identifiers are `uuid()` strings unless
+The schema has 15 models and 10 enums. Identifiers are `uuid()` strings unless
 noted.
 
 ## Entity-relationship diagram

@@ -21,6 +21,12 @@
 | `AUTH_URL` | Optional/CI | Auth.js | Alternative origin variable used by the CI workflow |
 | `E2E_PORT` | E2E only | Playwright/scripts | Port for the test server (CI uses 5301) |
 | `NEXT_TELEMETRY_DISABLED` | Optional | Next.js | Disables telemetry (CI sets 1) |
+| `SEED_VERIFIED_PATIENTS` | Local seeding | `prisma/demo-seed.ts` | Set to `1` to mark seeded PATIENT accounts email-verified for local sign-in |
+| `DEMO_SEED_PASSWORD` | Production seeding | `prisma/seed.production.ts`, `prisma/demo-seed.ts` | Password for newer demo accounts in production seeding; at least 12 characters |
+| `SEED_CONFIRM_PRODUCTION` | Production seeding/bootstrap | `prisma/seed.production.ts`, `scripts/bootstrap-admin.ts` | Must be `true` (or `1`/`yes` for seeding) to acknowledge the target |
+| `SEED_EXPECTED_HOST` | Optional for seeding; required by bootstrap | `prisma/seed-safety.ts`, `scripts/bootstrap-admin.ts` | Expected database host used to reject a mismatched target; production seeding also refuses loopback hosts |
+| `SEED_DRY_RUN` | Optional | `prisma/seed.ts`, `prisma/seed.production.ts` | Requests a dry run whose transaction is rolled back |
+| `ADMIN_EMAIL` | Bootstrap only | `scripts/bootstrap-admin.ts` | Existing account email to promote to ACTIVE ADMIN |
 
 ## Required for a normal local start
 
@@ -85,6 +91,22 @@ http://localhost:3000/api/auth/callback/google
 
 Empty values do not prevent the application from starting, but the Google flow
 cannot complete.
+
+## Production seeding and admin bootstrap
+
+`npm run db:seed:production` seeds the synthetic dataset into a confirmed
+non-loopback database. It requires `SEED_CONFIRM_PRODUCTION=true` and
+`DEMO_SEED_PASSWORD` (12+ characters), refuses test and loopback databases, and
+uses `SEED_EXPECTED_HOST` when set to reject a different host. It does not
+create an administrator; it requires an existing ACTIVE admin for attribution.
+See [chapter 24](./24-Deployment.md) for the command.
+
+`scripts/bootstrap-admin.ts` promotes an existing account named by `ADMIN_EMAIL`
+to `ADMIN`, `ACTIVE`, with `approvedAt`. Run it with
+`npx tsx scripts/bootstrap-admin.ts`. It requires `DATABASE_URL`, `ADMIN_EMAIL`,
+`SEED_EXPECTED_HOST` and `SEED_CONFIRM_PRODUCTION=true` (exact string); it never
+creates an account, rejects a host mismatch and rejects hosts containing
+`localhost`.
 
 ## Test variables
 

@@ -8,9 +8,9 @@ medorch/
 ├── prisma/                  Schema, migrations, seed and demo data
 ├── tests/                   Node test suites, fixtures and DB setup helpers
 ├── e2e/                     Playwright browser journeys
-├── scripts/                 Test database, test server, runtime and UI-audit tools
+├── scripts/                 Test, runtime, deploy, capture and admin-bootstrap scripts
 ├── docs/                    This documentation book and older topic notes
-├── public/                  Static assets
+├── public/                  Static assets and documentation screenshots (`public/docs/`)
 ├── .github/workflows/ci.yml CI pipeline
 ├── docker-compose.yml       Local PostgreSQL 17
 ├── next.config.ts           Next.js configuration
@@ -52,13 +52,18 @@ src/app/
 ├── api/                     Route Handlers (see chapter 07)
 ├── login/ register/ forgot-password/ reset-password/
 ├── verify-email/ resend-verification/ unauthorized/
+├── docs/                    Public documentation portal
+│   ├── page.tsx             Introduction with all guides in one view
+│   └── [slug]/page.tsx      Guide page (static params; unknown slug 404)
 ├── design-system/           Internal design-system catalogue routes
 ├── preview/[module]/        Static module previews driven by fixtures
 ├── page.tsx                 Public landing page
 ├── layout.tsx               Root layout, fonts, metadata
 ├── globals.css              Tokens, surfaces, utilities
-├── error.tsx loading.tsx not-found.tsx
-└── design-system/           Catalogue pages, not product screens
+└── error.tsx loading.tsx not-found.tsx global-error.tsx
+
+`global-error.tsx` is the root error boundary for fatal layout errors; the
+`docs/` routes are public and do not use the workspace layout.
 ```
 
 `(workspace)` is a route group: it does not appear in URLs. It exists so the
@@ -87,6 +92,7 @@ src/features/
 ├── dashboard/            Role dashboards, admin panels, shared cards
 ├── departments/          Department management
 ├── doctors/              Directory and detail
+├── docs/                 Public documentation content, search and components
 ├── equipment/            Register and management
 ├── landing/              Public landing variants and static preview data
 ├── operating-rooms/      Theatre management
@@ -108,7 +114,7 @@ src/server/
 ├── api/           auth wrapper, response envelope, request id, body parsing, me handlers
 ├── auth/          authorization guards, password, verification, reset, schedule access
 ├── db/            Prisma client singleton with pg adapter
-├── email/         Nodemailer senders
+├── email/         Nodemailer senders and branded HTML email templates
 ├── errors/        Database constraint → user message mapping
 ├── repositories/  Prisma queries for each aggregate
 ├── services/      Business rules per aggregate
@@ -132,10 +138,13 @@ Imports use `@/generated/prisma/client` and `@/generated/prisma/enums`.
 
 ```text
 prisma/
-├── schema.prisma     15 models, 9 enums
-├── migrations/       9 committed migrations
-├── seed.ts           deterministic demo seed
-└── demo-data.ts      seed configuration and credentials
+├── schema.prisma       15 models, 10 enums
+├── migrations/         9 committed migrations
+├── seed.ts             development seed entry (refuses NODE_ENV=production)
+├── seed.production.ts  explicit production seed entry (confirmed host only)
+├── demo-seed.ts        transactional demo dataset writer
+├── seed-safety.ts      target, idempotency and conflict helpers
+└── demo-data.ts        seed configuration and demo credentials
 ```
 
 ## `tests`
@@ -157,7 +166,7 @@ prisma/
 | `foundation-validation.test.ts` | Foundational validation contracts |
 | `schedule-workspace*.test.*` | Workspace serialization and states |
 | `accessibility.test.tsx` | Accessible names and landmarks |
-| `unit/*` | Status semantics, formatting, navigation, badges |
+| `unit/*` | Status semantics, formatting, navigation, badges, pool settings, seed safety and demo seed, mail configuration and registration mail |
 
 Fixtures and setup live in `tests/fixtures`, `tests/helpers` and `tests/setup`.
 
@@ -174,6 +183,9 @@ run against a production server pointed at an isolated test database.
 - `run-runtime-tests.mjs` — disposable database plus runtime authorization probes.
 - `capture-page.mjs` and the `*-verify.mjs` scripts — optional visual/UI audit
   harnesses used during design work; they are developer tooling, not product code.
+- `bootstrap-admin.ts` — promotes an existing account named by `ADMIN_EMAIL` to
+  `ACTIVE` `ADMIN` after confirming `DATABASE_URL`, `SEED_EXPECTED_HOST` and
+  `SEED_CONFIRM_PRODUCTION=true`; it never creates a user.
 
 ## What is intentionally not here
 

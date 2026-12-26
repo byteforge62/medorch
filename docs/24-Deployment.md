@@ -109,9 +109,10 @@ race-safe database guarantee.
 
 `prisma/seed.production.ts` populates a deployed database with the fictional
 dataset from `prisma/demo-data.ts` (4 departments, 7 theatres, 10 equipment
-records, 5 doctor profiles, 10 patients, 11 demo accounts, 10 scheduled
-operations across every status, 4 alerts, 3 audit entries). The development
-entry `prisma/seed.ts` is unchanged and still refuses `NODE_ENV=production`.
+records, 5 doctor profiles, 10 patients, 12 demo accounts (10 active and 2
+pending; pending accounts cannot sign in), 10 scheduled operations across every
+status, 4 alerts, 3 audit entries). The development entry `prisma/seed.ts` is
+unchanged and still refuses `NODE_ENV=production`.
 
 It never deletes or truncates, and it is safe to re-run:
 
@@ -121,6 +122,8 @@ It never deletes or truncates, and it is safe to re-run:
 - no administrator is created — schedule attribution uses the existing ACTIVE
   admin, and demo logins take `DEMO_SEED_PASSWORD` instead of a committed
   credential;
+- seeded patient accounts are created email-verified in production, while
+  seeded non-admin accounts use `DEMO_SEED_PASSWORD`;
 - the schedule batch runs in one transaction that rolls back entirely if a demo
   booking would collide with real data for the same theatre, surgeon or patient.
 
@@ -132,7 +135,30 @@ SEED_CONFIRM_PRODUCTION=1 DEMO_SEED_PASSWORD='<12+ characters>' \
 ```
 
 Run it with the production `DATABASE_URL` (for example `vercel env pull` first).
-It refuses a test database and refuses an unset confirmation flag.
+It refuses a test database, refuses a loopback host and refuses an unset
+confirmation flag. Add `SEED_EXPECTED_HOST=<database host>` to make it reject
+any other target host.
+
+## Admin bootstrap
+
+`scripts/bootstrap-admin.ts` promotes an existing account to `ADMIN` with
+`ACTIVE` status and an `approvedAt` timestamp. Run it with:
+
+```bash
+npx tsx scripts/bootstrap-admin.ts
+```
+
+Requirements:
+
+| Variable | Requirement |
+| --- | --- |
+| `DATABASE_URL` | Target database connection string |
+| `ADMIN_EMAIL` | Email of an existing account (it never creates a user) |
+| `SEED_EXPECTED_HOST` | Must equal the `DATABASE_URL` host; a host containing `localhost` is rejected |
+| `SEED_CONFIRM_PRODUCTION` | Exact value `true` |
+
+If no account matches `ADMIN_EMAIL`, the script fails and asks for registration
+first.
 
 ## Health and readiness
 
