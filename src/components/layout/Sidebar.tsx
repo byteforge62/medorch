@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
   Bell,
+  BookOpen,
   Buildings,
   CalendarBlank,
   CalendarCheck,
@@ -30,7 +31,7 @@ interface NavItem {
   href: string;
   roles: UserRole[];
   icon: React.ComponentType<IconProps>;
-  group: 'work' | 'control';
+  group: 'work' | 'control' | 'support';
 }
 
 const navItems: NavItem[] = [
@@ -111,11 +112,19 @@ const navItems: NavItem[] = [
     icon: ClipboardText,
     group: 'control',
   },
+  {
+    name: 'Documentation',
+    href: '/docs',
+    roles: ['ADMIN', 'DOCTOR', 'OT_STAFF', 'PATIENT'],
+    icon: BookOpen,
+    group: 'support',
+  },
 ];
 
 const groupLabels: Record<NavItem['group'], string> = {
   work: 'Theatre operations',
   control: 'Administration',
+  support: 'Support',
 };
 
 function initialsOf(name?: string | null) {
@@ -143,7 +152,7 @@ export function Sidebar({
   const role = roleOverride ?? ((session?.user?.role || 'PATIENT') as UserRole);
 
   const allowed = navItems.filter((item) => item.roles.includes(role));
-  const groups: NavItem['group'][] = ['work', 'control'];
+  const groups: NavItem['group'][] = ['work', 'control', 'support'];
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);

@@ -57,6 +57,13 @@ export function CobaltHeader() {
                 {section.label}
               </a>
             ))}
+            <Link
+              href="/docs"
+              prefetch={false}
+              className="inline-flex h-9 items-center rounded-full px-3 text-[12.5px] font-semibold text-ink-secondary transition-colors hover:bg-cobalt-soft/60 hover:text-cobalt"
+            >
+              Documentation
+            </Link>
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -119,6 +126,14 @@ export function CobaltHeader() {
                   {section.label}
                 </a>
               ))}
+              <Link
+                href="/docs"
+                prefetch={false}
+                onClick={() => setMobileOpen(false)}
+                className="rounded-[var(--radius-sm)] px-1 py-2.5 text-[13px] font-medium text-ink-secondary transition-colors hover:text-cobalt"
+              >
+                Documentation
+              </Link>
             </nav>
 
             <div className="mt-3 border-t border-ice-border pt-3">

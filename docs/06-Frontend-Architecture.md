@@ -108,10 +108,14 @@ underlying schedule workflow.
 
 ## Navigation and shell
 
-- `Sidebar` lists role-filtered destinations in two groups, "Theatre operations"
-  and "Administration". The active route is marked with `aria-current="page"`.
+- `Sidebar` lists role-filtered destinations in three groups, "Theatre
+  operations", "Administration" and "Support". Support holds the Documentation
+  link to `/docs` and is visible to every role. The active route is marked with
+  `aria-current="page"`.
 - `Header` provides the mobile navigation toggle, the current time, the signed-in
   identity and the alert centre.
+- `CobaltHeader` on the public landing page links to `/docs` alongside the
+  in-page section anchors, on both desktop and mobile.
 - `PRIMARY_NAVIGATION_ID` is shared between the toggle and the sidebar so
   `aria-controls` resolves; tests assert this.
 

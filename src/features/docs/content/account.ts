@@ -275,6 +275,7 @@ export const accountPages: DocPage[] = [
           ['My appointments', '—', '—', '—', 'Yes'],
           ['Accounts', 'Yes', '—', '—', '—'],
           ['Audit trail', 'Yes', '—', '—', '—'],
+          ['Documentation', 'Yes', 'Yes', 'Yes', 'Yes'],
         ],
       },
       {

@@ -21,11 +21,12 @@ export const interfaceTourPages: DocPage[] = [
       {
         type: 'screenshot',
         src: '/docs/sidebar-navigation.png',
-        alt: 'MedOrch sidebar showing the Theatre operations and Administration groups, active item highlight and signed-in user footer.',
+        alt: 'MedOrch sidebar showing the Theatre operations, Administration and Support groups, active item highlight and signed-in user footer.',
         caption: 'The sidebar groups destinations by purpose and shows your identity at the bottom.',
         annotations: [
           { x: 16, y: 26, label: 'Theatre operations group' },
-          { x: 16, y: 76, label: 'Administration group (ADMIN only)' },
+          { x: 16, y: 68, label: 'Administration group (ADMIN only)' },
+          { x: 16, y: 82, label: 'Support group (Documentation for all roles)' },
           { x: 16, y: 93, label: 'Signed-in name and role' },
         ],
       },
@@ -103,6 +104,12 @@ export const interfaceTourPages: DocPage[] = [
             '`/audit`',
             'ADMIN',
             'Filter and read the chronological ledger of who changed what and when.',
+          ],
+          [
+            '**Documentation**',
+            '`/docs`',
+            'All roles',
+            'Open the public documentation portal with searchable user guides; it opens outside the workspace.',
           ],
         ],
       },
