@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/ToastProvider';
 import {
   ScheduleStatusBadge,
   SchedulePriorityBadge,
@@ -157,6 +158,7 @@ function formatDateTime(value: string) {
 
 export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
   const { data: session } = useSession();
+  const toast = useToast();
   const isAdmin = session?.user?.role === 'ADMIN';
   const canManageSchedules = isAdmin || session?.user?.role === 'DOCTOR';
   const canManageNotes = isAdmin || session?.user?.role === 'DOCTOR';
@@ -203,13 +205,13 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
     try {
       await loadSchedule();
     } catch (refreshError) {
-      setError(
-        `The change was saved, but the schedule could not be refreshed: ${
-          refreshError instanceof ApiClientError
-            ? refreshError.message
-            : 'Please reload this page.'
-        }`,
-      );
+      const msg = `The change was saved, but the schedule could not be refreshed: ${
+        refreshError instanceof ApiClientError
+          ? refreshError.message
+          : 'Please reload this page.'
+      }`;
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -237,11 +239,12 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
         setEquipmentOptions((results[2] as EquipmentOption[]) ?? []);
       } catch (loadError) {
         if (!cancelled) {
-          setError(
+          const msg =
             loadError instanceof ApiClientError
               ? loadError.message
-              : 'Failed to load schedule details.',
-          );
+              : 'Failed to load schedule details.';
+          setError(msg);
+          toast.error(msg);
         }
       } finally {
         if (!cancelled) {

@@ -19,6 +19,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { Field, Select, TextInput, Textarea } from '@/components/ui/Input';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { useToast } from '@/components/ui/ToastProvider';
 
 type AlertType = 'SCHEDULE' | 'RESOURCE' | 'SYSTEM' | 'MAINTENANCE';
 type AlertSeverity = 'INFO' | 'WARNING' | 'CRITICAL';
@@ -123,6 +124,7 @@ function recipientOf(alert: AlertRecord) {
 
 export function AlertsWorkspace() {
   const { data: session } = useSession();
+  const toast = useToast();
   const role = session?.user?.role;
   const isAdmin = role === 'ADMIN';
   const canCreate =
@@ -179,11 +181,12 @@ export function AlertsWorkspace() {
       setRecipients(userData ?? []);
       setOptionsLoaded(true);
     } catch (optionsError) {
-      setFormError(
+      const msg =
         optionsError instanceof ApiClientError
           ? optionsError.message
-          : 'Could not load alert recipients and schedules.',
-      );
+          : 'Could not load alert recipients and schedules.';
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setOptionsLoading(false);
     }
@@ -363,17 +366,21 @@ export function AlertsWorkspace() {
         setFilter('ALL');
       }
 
+      toast.success(
+        composerMode === 'edit' ? 'Alert updated.' : 'Alert dispatched.',
+      );
       setComposerMode(null);
       setEditingAlert(null);
       setForm(EMPTY_ALERT_FORM);
     } catch (submitError) {
-      setFormError(
+      const msg =
         submitError instanceof ApiClientError
           ? submitError.message
           : composerMode === 'edit'
             ? 'Could not update this alert.'
-            : 'Could not create this alert.',
-      );
+            : 'Could not create this alert.';
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -393,12 +400,14 @@ export function AlertsWorkspace() {
           item.id === alert.id ? { ...item, ...updated } : item,
         ),
       );
+      toast.success('Alert marked as read.');
     } catch (updateError) {
-      setActionError(
+      const msg1 =
         updateError instanceof ApiClientError
           ? updateError.message
-          : `Could not mark “${alert.title}” as read. Please retry.`,
-      );
+          : `Could not mark “${alert.title}” as read. Please retry.`;
+      setActionError(msg1);
+      toast.error(msg1);
     } finally {
       setBusyId(null);
     }
@@ -411,12 +420,14 @@ export function AlertsWorkspace() {
     try {
       await apiClient.delete<{ success: boolean }>(`/api/alerts/${alert.id}`);
       setAlerts((current) => current.filter((item) => item.id !== alert.id));
+      toast.success('Alert dismissed.');
     } catch (deleteError) {
-      setActionError(
+      const msg2 =
         deleteError instanceof ApiClientError
           ? deleteError.message
-          : `Could not dismiss “${alert.title}”. Please retry.`,
-      );
+          : `Could not dismiss “${alert.title}”. Please retry.`;
+      setActionError(msg2);
+      toast.error(msg2);
     } finally {
       setBusyId(null);
     }
@@ -437,12 +448,14 @@ export function AlertsWorkspace() {
           readAt: alert.readAt ?? readAt,
         })),
       );
+      toast.success('All alerts marked as read.');
     } catch (markError) {
-      setActionError(
+      const msg3 =
         markError instanceof ApiClientError
           ? markError.message
-          : 'Could not mark all alerts as read. Please retry.',
-      );
+          : 'Could not mark all alerts as read. Please retry.';
+      setActionError(msg3);
+      toast.error(msg3);
     } finally {
       setMarkingAll(false);
     }

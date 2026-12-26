@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 import Link from 'next/link';
 import { AuthShell } from '@/features/auth/components/AuthShell';
 import {
@@ -29,6 +30,7 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const toast = useToast();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,11 +39,13 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
 
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
+      toast.error('Passwords do not match.');
       return;
     }
 
     if (password.length < 12) {
       setError('Password must contain at least 12 characters.');
+      toast.error('Password must contain at least 12 characters.');
       return;
     }
 
@@ -68,18 +72,20 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
           ?.map((item) => item.message)
           .join(' ');
 
-        setError(
+        const msg =
           validationMessage ||
-            data.message ||
-            'Registration could not be completed.',
-        );
+          data.message ||
+          'Registration could not be completed.';
+        setError(msg);
+        toast.error(msg);
         return;
       }
 
-      setSuccess(
+      const s =
         data.message ??
-          'If registration can be completed, a verification email will be sent to the provided address.',
-      );
+        'If registration can be completed, a verification email will be sent to the provided address.';
+      setSuccess(s);
+      toast.success(s);
 
       setName('');
       setEmail('');
@@ -88,6 +94,7 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
       setConfirmPassword('');
     } catch {
       setError('Unable to contact the server. Please try again.');
+      toast.error('Unable to contact the server. Please try again.');
     } finally {
       setLoading(false);
     }

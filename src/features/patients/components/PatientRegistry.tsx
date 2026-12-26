@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/ToastProvider';
 
 
 interface Patient {
@@ -128,6 +129,7 @@ export function PatientRegistry() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [form, setForm] = useState<PatientFormData>(EMPTY_PATIENT_FORM);
+  const toast = useToast();
 
   useEffect(() => {
     let cancelled = false;
@@ -214,12 +216,14 @@ export function PatientRegistry() {
       setForm(EMPTY_PATIENT_FORM);
       setSearch('');
       setCreateOpen(false);
+      toast.success('Patient registered.');
     } catch (submitError) {
-      setFormError(
+      const msg =
         submitError instanceof ApiClientError
           ? submitError.message
-          : 'Failed to create patient.',
-      );
+          : 'Failed to create patient.';
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -276,12 +280,14 @@ export function PatientRegistry() {
 
       setEditingPatient(null);
       setForm(EMPTY_PATIENT_FORM);
+      toast.success('Patient record updated.');
     } catch (submitError) {
-      setFormError(
+      const msg =
         submitError instanceof ApiClientError
           ? submitError.message
-          : 'Failed to update patient.',
-      );
+          : 'Failed to update patient.';
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }

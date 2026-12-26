@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { Drawer } from '@/components/ui/Drawer';
+import { useToast } from '@/components/ui/ToastProvider';
 
 type OTRoomStatus = 'AVAILABLE' | 'OCCUPIED' | 'MAINTENANCE' | 'DISABLED';
 
@@ -72,6 +73,7 @@ function statusLabel(status: OTRoomStatus) {
 
 export function OTRoomManagement() {
   const { data: session } = useSession();
+  const toast = useToast();
   const isAdmin = session?.user?.role === 'ADMIN';
   const [rooms, setRooms] = useState<OTRoom[]>([]);
   const [loading, setLoading] = useState(true);
@@ -160,11 +162,12 @@ export function OTRoomManagement() {
       })
       .catch((error: unknown) => {
         if (!cancelled) {
-          setDepartmentError(
+          const msg =
             error instanceof ApiClientError
               ? error.message
-              : 'Failed to load departments.',
-          );
+              : 'Failed to load departments.';
+          setDepartmentError(msg);
+          toast.error(msg);
         }
       });
 
@@ -228,12 +231,14 @@ export function OTRoomManagement() {
       setShowForm(false);
       setEditingRoom(null);
       setForm({ ...EMPTY_FORM });
+      toast.success(editingRoom ? 'Operating theatre updated.' : 'Operating theatre created.');
     } catch (submitError) {
-      setFormError(
+      const msg =
         submitError instanceof ApiClientError
           ? submitError.message
-          : `Failed to ${editingRoom ? 'update' : 'create'} operating theatre.`,
-      );
+          : `Failed to ${editingRoom ? 'update' : 'create'} operating theatre.`;
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -255,11 +260,12 @@ export function OTRoomManagement() {
         ),
       );
     } catch (error) {
-      setError(
+      const msg =
         error instanceof ApiClientError
           ? error.message
-          : 'Failed to update operating theatre status.',
-      );
+          : 'Failed to update operating theatre status.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setUpdatingRoomId(null);
     }
@@ -285,11 +291,12 @@ export function OTRoomManagement() {
         ),
       );
     } catch (error) {
-      setError(
+      const msg =
         error instanceof ApiClientError
           ? error.message
-          : `Failed to ${action} operating theatre.`,
-      );
+          : `Failed to ${action} operating theatre.`;
+      setError(msg);
+      toast.error(msg);
     } finally {
       setUpdatingRoomId(null);
     }

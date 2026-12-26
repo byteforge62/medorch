@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/ToastProvider';
 import { ScheduleStatus } from '@/features/schedules/components/ScheduleStatusBadge';
 
 export type ScheduleStatusUpdateResult = {
@@ -247,18 +248,17 @@ export function ScheduleStatusActions({
   scheduleLabel,
   bare = false,
 }: ScheduleStatusActionsProps) {
+  const toast = useToast();
   const [pendingAction, setPendingAction] = React.useState<StatusAction | null>(
     null,
   );
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const actions = STATUS_ACTIONS[currentStatus] ?? [];
 
   if (actions.length === 0) return null;
 
   const submitAction = async (action: StatusAction) => {
-    setError(null);
     setIsSubmitting(true);
 
     try {
@@ -290,7 +290,7 @@ export function ScheduleStatusActions({
 
       onStatusUpdated(scheduleId, action.targetStatus);
     } catch (caught: unknown) {
-      setError(
+      toast.error(
         caught instanceof Error
           ? caught.message
           : 'An unexpected error occurred.',
@@ -301,7 +301,6 @@ export function ScheduleStatusActions({
   };
 
   const activateAction = (action: StatusAction, trigger: HTMLButtonElement) => {
-    setError(null);
     triggerRef.current = trigger;
 
     if (action.requiresConfirmation) {
@@ -344,14 +343,6 @@ export function ScheduleStatusActions({
       }
     >
       <legend className="sr-only">Change procedure status</legend>
-      {error ? (
-        <div
-          role="alert"
-          className="border-danger-border bg-danger-soft text-danger mb-2 rounded-[var(--radius-control)] border p-2 text-[10.5px] font-medium"
-        >
-          {error}
-        </div>
-      ) : null}
       <div className="flex flex-wrap gap-2">
         {actions.map((action) => (
           <Button

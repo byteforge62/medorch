@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/ToastProvider';
 
 interface DoctorOption {
   id: string;
@@ -97,8 +98,8 @@ export function DepartmentManagement() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
+  const toast = useToast();
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Department | null>(null);
   const [form, setForm] = useState<DepartmentForm>({ ...EMPTY_FORM });
@@ -199,7 +200,6 @@ export function DepartmentManagement() {
     setEditing(null);
     setForm({ ...EMPTY_FORM });
     setFormError(null);
-    setNotice(null);
     setShowForm(true);
   }
 
@@ -211,7 +211,6 @@ export function DepartmentManagement() {
       headDoctorId: department.headDoctorId ?? '',
     });
     setFormError(null);
-    setNotice(null);
     setShowForm(true);
   }
 
@@ -240,7 +239,6 @@ export function DepartmentManagement() {
 
     setSaving(true);
     setFormError(null);
-    setNotice(null);
 
     try {
       if (editing) {
@@ -253,7 +251,7 @@ export function DepartmentManagement() {
           },
         );
         setSelectedId(saved.id);
-        setNotice('Department updated.');
+        toast.success('Department updated.');
       } else {
         const created = await apiClient.post<Department>('/api/departments', {
           name,
@@ -261,21 +259,21 @@ export function DepartmentManagement() {
           ...(form.headDoctorId ? { headDoctorId: form.headDoctorId } : {}),
         });
         setSelectedId(created.id);
-        setNotice('Department created.');
+        toast.success('Department created.');
       }
 
       setShowForm(false);
       setEditing(null);
       await refresh();
     } catch (err) {
-      setFormError(
-        errorMessage(
-          err,
-          editing
-            ? 'Failed to update department.'
-            : 'Failed to create department.',
-        ),
+      const msg = errorMessage(
+        err,
+        editing
+          ? 'Failed to update department.'
+          : 'Failed to create department.',
       );
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -293,7 +291,6 @@ export function DepartmentManagement() {
     }
 
     setPendingActionId(department.id);
-    setNotice(null);
     setError(null);
 
     try {
@@ -305,14 +302,16 @@ export function DepartmentManagement() {
         });
       }
 
-      setNotice(
+      toast.success(
         department.isActive
           ? 'Department paused. Its record is retained.'
           : 'Department reactivated.',
       );
       await refresh();
     } catch (err) {
-      setError(errorMessage(err, `Failed to ${action} department.`));
+      const msg = errorMessage(err, `Failed to ${action} department.`);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setPendingActionId(null);
     }
@@ -379,15 +378,6 @@ export function DepartmentManagement() {
         <p className="border-rule bg-surface-subtle text-ink-secondary rounded-[var(--radius-control)] border px-4 py-3 text-[12.5px]">
           Read-only organisational view. Creating, editing and pausing a
           department require administrator access.
-        </p>
-      ) : null}
-
-      {notice ? (
-        <p
-          role="status"
-          className="border-success/25 bg-success-soft text-success rounded-[var(--radius-control)] border px-4 py-2.5 text-[12.5px]"
-        >
-          {notice}
         </p>
       ) : null}
 

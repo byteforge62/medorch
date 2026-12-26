@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle } from '@phosphor-icons/react';
+import { useToast } from '@/components/ui/ToastProvider';
 
 import type {
   ScheduleWorkspaceData,
@@ -199,6 +200,7 @@ export function SchedulesWorkspace({
   initialDateWasExplicit: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [now, setNow] = useState<Date | null>(null);
   const [weekState, setWeekState] = useState({
     source: data.schedules,
@@ -274,11 +276,12 @@ export function SchedulesWorkspace({
 
   const announce = useCallback((message: string) => {
     setNotice(message);
+    toast.success(message);
     if (noticeTimer.current) {
       clearTimeout(noticeTimer.current);
     }
     noticeTimer.current = setTimeout(() => setNotice(null), 6_000);
-  }, []);
+  }, [toast]);
 
   const refresh = useCallback(() => {
     startRefresh(() => router.refresh());

@@ -30,6 +30,8 @@ export const metadata: Metadata = {
   },
 };
 
+import { ToastProvider } from '@/components/ui/ToastProvider';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -42,7 +44,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className="bg-paper text-ink font-sans antialiased">
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

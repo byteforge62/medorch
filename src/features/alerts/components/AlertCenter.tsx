@@ -5,6 +5,7 @@ import { Bell, X } from '@phosphor-icons/react';
 import { apiClient } from '@/lib/api/client';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/ToastProvider';
 
 export type AlertItem = {
   id: string;
@@ -26,6 +27,7 @@ export function AlertCenter() {
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [actionError, setActionError] = useState<string | null>(null);
 
   const fetchAlerts = useCallback(async () => {
@@ -35,7 +37,9 @@ export function AlertCenter() {
       setAlerts(data || []);
     } catch (err) {
       console.error('Failed to fetch alerts:', err);
-      setError('Failed to load alerts');
+      const msg = 'Failed to load alerts';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
@@ -91,7 +95,9 @@ export function AlertCenter() {
       );
     } catch (err) {
       console.error('Failed to mark alert read:', err);
-      setActionError(`Could not mark “${alert.title}” as read. Please retry.`);
+      const msg = `Could not mark “${alert.title}” as read. Please retry.`;
+      setActionError(msg);
+      toast.error(msg);
     }
   };
 
@@ -108,7 +114,9 @@ export function AlertCenter() {
       );
     } catch (err) {
       console.error('Failed to mark all alerts read:', err);
-      setActionError('Could not mark all alerts as read. Please retry.');
+      const msg = 'Could not mark all alerts as read. Please retry.';
+      setActionError(msg);
+      toast.error(msg);
     }
   };
 
@@ -119,7 +127,9 @@ export function AlertCenter() {
       setAlerts((prev) => prev.filter((a) => a.id !== alert.id));
     } catch (err) {
       console.error('Failed to delete alert:', err);
-      setActionError(`Could not dismiss “${alert.title}”. Please retry.`);
+      const msg = `Could not dismiss “${alert.title}”. Please retry.`;
+      setActionError(msg);
+      toast.error(msg);
     }
   };
 

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X } from '@phosphor-icons/react';
 import { apiClient, ApiClientError } from '@/lib/api/client';
 import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/ToastProvider';
 import { SchedulePriority } from '@/features/schedules/components/ScheduleStatusBadge';
 import { formatClock, localDateKey } from '@/features/schedules/components/schedule-workspace-format';
 
@@ -129,6 +130,7 @@ export function ScheduleForm({
   onSuccess,
 }: ScheduleFormProps) {
   const isEditing = Boolean(initialSchedule?.id);
+  const toast = useToast();
   const panelRef = useRef<HTMLDivElement>(null);
 
   const [patientId, setPatientId] = useState(() => initialSchedule?.patientId ?? '');
@@ -305,13 +307,14 @@ export function ScheduleForm({
       onClose();
     } catch (err) {
       console.error('Failed to save schedule:', err);
+      let msg = 'An unexpected error occurred while saving the schedule.';
       if (err instanceof ApiClientError) {
-        setError(err.message);
+        msg = err.message;
       } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('An unexpected error occurred while saving the schedule.');
+        msg = err.message;
       }
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }

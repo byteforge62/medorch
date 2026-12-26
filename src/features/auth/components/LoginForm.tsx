@@ -4,6 +4,7 @@ import { FormEvent, useState } from 'react';
 import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/components/ui/ToastProvider';
 import {
   authButtonClass,
   authFieldClass,
@@ -22,6 +23,7 @@ export function LoginForm({
   googleEnabled: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(initialError);
@@ -43,15 +45,18 @@ export function LoginForm({
         const authCode = result?.code ?? '';
 
         if (authCode === 'email_not_verified') {
-          setError(
-            'Verify your email before signing in. Use the resend verification link below if needed.',
-          );
+          const m =
+            'Verify your email before signing in. Use the resend verification link below if needed.';
+          setError(m);
+          toast.error(m);
         } else if (authCode === 'account_pending_approval') {
-          setError(
-            'Your email is verified, but your account is awaiting administrator approval.',
-          );
+          const m =
+            'Your email is verified, but your account is awaiting administrator approval.';
+          setError(m);
+          toast.error(m);
         } else {
           setError('Invalid email or password.');
+          toast.error('Invalid email or password.');
         }
 
         return;
@@ -61,6 +66,7 @@ export function LoginForm({
       router.refresh();
     } catch {
       setError('Something went wrong. Please try again.');
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setIsLoading(false);
     }

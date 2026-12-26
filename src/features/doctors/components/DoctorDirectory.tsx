@@ -6,6 +6,7 @@ import { apiClient, ApiClientError } from '@/lib/api/client';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/ToastProvider';
 
 type DoctorStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'REJECTED';
 
@@ -76,9 +77,9 @@ function formatDate(value: string) {
 
 export function DoctorDirectory() {
   const { data: session } = useSession();
+  const toast = useToast();
 
   const [updatingDoctorId, setUpdatingDoctorId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState('');
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<DoctorStatus | 'ALL'>('ALL');
@@ -89,7 +90,6 @@ export function DoctorDirectory() {
 
   const [createOpen, setCreateOpen] = useState(false);
   const [savingDoctor, setSavingDoctor] = useState(false);
-  const [createError, setCreateError] = useState('');
 
   const [doctorCandidates, setDoctorCandidates] = useState<DoctorCandidate[]>(
     [],
@@ -109,7 +109,6 @@ export function DoctorDirectory() {
   });
 
   const [savingEdit, setSavingEdit] = useState(false);
-  const [editError, setEditError] = useState('');
 
   useEffect(() => {
     if (!selectedDoctorId) return;
@@ -175,7 +174,7 @@ export function DoctorDirectory() {
         }
       } catch (optionsError) {
         if (!cancelled) {
-          setCreateError(
+          toast.error(
             optionsError instanceof ApiClientError
               ? optionsError.message
               : 'Failed to load users and departments.',
@@ -189,11 +188,10 @@ export function DoctorDirectory() {
     return () => {
       cancelled = true;
     };
-  }, [session?.user?.role]);
+  }, [session?.user?.role, toast]);
 
   function startEditingDoctor(doctor: Doctor) {
     setEditingDoctor(doctor);
-    setEditError('');
 
     setEditForm({
       departmentId: doctor.departmentId ?? '',
@@ -257,7 +255,6 @@ export function DoctorDirectory() {
     nextStatus: DoctorStatus,
   ) {
     setUpdatingDoctorId(doctorId);
-    setActionError('');
 
     try {
       const updatedUser = await apiClient.patch<{
@@ -279,8 +276,9 @@ export function DoctorDirectory() {
             : doctor,
         ),
       );
+      toast.success('Doctor status updated.');
     } catch (updateError) {
-      setActionError(
+      toast.error(
         updateError instanceof ApiClientError
           ? updateError.message
           : 'Failed to update doctor status.',
@@ -302,14 +300,13 @@ export function DoctorDirectory() {
     );
 
     if (!selectedUser) {
-      setCreateError(
+      toast.error(
         'Select a valid doctor user who does not already have a profile.',
       );
       return;
     }
 
     setSavingDoctor(true);
-    setCreateError('');
 
     try {
       const payload: {
@@ -355,8 +352,9 @@ export function DoctorDirectory() {
       setCreateOpen(false);
       setSearch('');
       setStatus('ALL');
+      toast.success('Doctor profile created.');
     } catch (submissionError) {
-      setCreateError(
+      toast.error(
         submissionError instanceof ApiClientError
           ? submissionError.message
           : 'Failed to create the doctor profile.',
@@ -374,7 +372,6 @@ export function DoctorDirectory() {
     }
 
     setSavingEdit(true);
-    setEditError('');
 
     const departmentId = editForm.departmentId || null;
     const specialization = editForm.specialization.trim() || null;
@@ -406,9 +403,9 @@ export function DoctorDirectory() {
       );
 
       setEditingDoctor(null);
-      setEditError('');
+      toast.success('Doctor profile updated.');
     } catch (updateError) {
-      setEditError(
+      toast.error(
         updateError instanceof ApiClientError
           ? updateError.message
           : 'Failed to update the doctor profile.',
@@ -675,11 +672,6 @@ export function DoctorDirectory() {
               </a>
             </div>
 
-            {actionError ? (
-              <p role="alert" className="text-danger mt-2 text-[11.5px]">
-                {actionError}
-              </p>
-            ) : null}
           </div>
         ) : (
           <p className="text-ink-subtle mt-auto px-5 py-4 text-[11.5px]">
@@ -803,7 +795,6 @@ export function DoctorDirectory() {
           <button
             type="button"
             onClick={() => {
-              setCreateError('');
               setCreateOpen((current) => !current);
             }}
             className="border-ice-border bg-sheet text-ink-secondary shadow-xs hover:border-cobalt/35 hover:text-cobalt cursor-pointer rounded-full border px-4 py-2 text-[12px] font-semibold transition-colors"
@@ -823,14 +814,6 @@ export function DoctorDirectory() {
               </p>
             </div>
 
-            {createError && (
-              <div
-                role="alert"
-                className="border-danger-soft bg-danger-soft text-danger rounded-[var(--radius-control)] border px-4 py-2.5 text-[13px]"
-              >
-                {createError}
-              </div>
-            )}
 
             <div className="grid gap-4 md:grid-cols-2">
               <label className="block">
@@ -943,14 +926,6 @@ export function DoctorDirectory() {
               </p>
             </div>
 
-            {editError && (
-              <div
-                role="alert"
-                className="border-danger-soft bg-danger-soft text-danger rounded-[var(--radius-control)] border px-4 py-2.5 text-[13px]"
-              >
-                {editError}
-              </div>
-            )}
 
             <div className="grid gap-4 md:grid-cols-3">
               <label className="block">
@@ -1009,7 +984,6 @@ export function DoctorDirectory() {
                 type="button"
                 onClick={() => {
                   setEditingDoctor(null);
-                  setEditError('');
                 }}
                 className="control text-ink-secondary hover:bg-surface-subtle cursor-pointer px-3.5 py-2 text-[13px] font-semibold"
               >

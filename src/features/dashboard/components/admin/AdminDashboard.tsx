@@ -12,6 +12,7 @@ import {
 } from '@phosphor-icons/react';
 
 import { apiClient, ApiClientError } from '@/lib/api/client';
+import { useToast } from '@/components/ui/ToastProvider';
 
 import { MetricCard } from '@/features/dashboard/components/cards';
 import { DashboardSkeleton, Panel, PanelError } from '@/features/dashboard/components/admin/DashboardPrimitives';
@@ -117,6 +118,7 @@ function greetingName(name?: string | null) {
 
 export function AdminDashboard() {
   const { data: session } = useSession();
+  const toast = useToast();
   const firstName = greetingName(session?.user?.name);
   const [data, setData] = useState<DashboardData>(EMPTY_DATA);
   const [errors, setErrors] = useState<DashboardErrors>({});
@@ -285,7 +287,9 @@ export function AdminDashboard() {
       }));
     } catch (error) {
       const message = error instanceof ApiClientError ? error.message : messageOf(error);
-      setActionError(`${message} The alert remains unread; retry when the service is available.`);
+      const msg = `${message} The alert remains unread; retry when the service is available.`;
+      setActionError(msg);
+      toast.error(msg);
     } finally {
       setBusyAlertId(null);
     }

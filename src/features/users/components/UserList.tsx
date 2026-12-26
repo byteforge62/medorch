@@ -8,6 +8,7 @@ import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/ToastProvider';
 import { UserStatusBadge } from '@/features/users/components/UserStatusBadge';
 
 type UserRole = 'ADMIN' | 'DOCTOR' | 'OT_STAFF' | 'PATIENT';
@@ -127,9 +128,8 @@ export function UserList() {
   const [status, setStatus] = useState<UserStatus | 'ALL'>('ALL');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  const toast = useToast();
   const [approvingUserId, setApprovingUserId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -261,7 +261,6 @@ export function UserList() {
 
     setCreating(true);
     setCreateError(null);
-    setActionSuccess(null);
 
     try {
       const created = await apiClient.post<User>('/api/users', {
@@ -273,15 +272,15 @@ export function UserList() {
         ...(createForm.status ? { status: createForm.status } : {}),
       });
 
-      setActionSuccess(`${name} was created.`);
+      toast.success(`${name} was created.`);
       setSelectedId(created.id);
       setCreateForm(EMPTY_CREATE_FORM);
       setCreateOpen(false);
       await fetchUsers();
     } catch (err) {
-      setCreateError(
-        err instanceof ApiClientError ? err.message : 'Failed to create user.',
-      );
+      const msg = err instanceof ApiClientError ? err.message : 'Failed to create user.';
+      setCreateError(msg);
+      toast.error(msg);
     } finally {
       setCreating(false);
     }
@@ -297,19 +296,17 @@ export function UserList() {
     }
 
     setApprovingUserId(user.id);
-    setActionError(null);
-    setActionSuccess(null);
 
     try {
       await apiClient.post(`/api/users/${user.id}/approve`, {});
-      setActionSuccess(`${user.name} was approved.`);
+      toast.success(`${user.name} was approved.`);
       await fetchUsers();
     } catch (err) {
-      setActionError(
+      const msg =
         err instanceof ApiClientError
           ? err.message
-          : 'Failed to approve patient.',
-      );
+          : 'Failed to approve patient.';
+      toast.error(msg);
     } finally {
       setApprovingUserId(null);
     }
@@ -408,24 +405,6 @@ export function UserList() {
           </div>
         </div>
       </header>
-
-      {actionSuccess ? (
-        <p
-          role="status"
-          className="border-success/25 bg-success-soft text-success rounded-[var(--radius-control)] border px-4 py-2.5 text-[12.5px]"
-        >
-          {actionSuccess}
-        </p>
-      ) : null}
-
-      {actionError ? (
-        <p
-          role="alert"
-          className="border-danger-border bg-danger-soft text-danger rounded-[var(--radius-control)] border px-4 py-2.5 text-[12.5px]"
-        >
-          {actionError}
-        </p>
-      ) : null}
 
       {createOpen ? (
         <section

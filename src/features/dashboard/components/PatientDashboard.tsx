@@ -18,6 +18,7 @@ import { ScheduleStatusBadge } from '@/features/schedules/components/ScheduleSta
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { apiClient } from '@/lib/api/client';
+import { useToast } from '@/components/ui/ToastProvider';
 import { ALERT_SEVERITY } from '@/lib/operational-status';
 
 
@@ -191,6 +192,7 @@ function AppointmentRow({ appointment }: { appointment: Appointment }) {
 }
 
 export function PatientDashboard({ userName }: { userName?: string }) {
+  const toast = useToast();
   const { data: session } = useSession();
   const [patient, setPatient] = useState<PatientPortal | null>(null);
   const [alerts, setAlerts] = useState<PatientAlert[]>([]);
@@ -294,11 +296,12 @@ export function PatientDashboard({ userName }: { userName?: string }) {
         ),
       );
     } catch (err) {
-      setAlertActionError(
+      const msg =
         err instanceof Error
           ? err.message
-          : 'Could not update the notification.',
-      );
+          : 'Could not update the notification.';
+      setAlertActionError(msg);
+      toast.error(msg);
     } finally {
       setBusyAlertId(null);
     }

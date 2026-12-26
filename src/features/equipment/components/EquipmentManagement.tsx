@@ -10,6 +10,7 @@ import { Field, Select, TextInput } from '@/components/ui/Input';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/ToastProvider';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EQUIPMENT_STATUS } from '@/lib/operational-status';
 
@@ -109,6 +110,7 @@ function readinessFor(value?: string | null) {
 
 export function EquipmentManagement() {
   const { data: session } = useSession();
+  const toast = useToast();
   const isAdmin = session?.user?.role === 'ADMIN';
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [search, setSearch] = useState('');
@@ -138,11 +140,12 @@ export function EquipmentManagement() {
       })
       .catch((fetchError: unknown) => {
         if (!cancelled) {
-          setFormError(
+          const msg =
             fetchError instanceof ApiClientError
               ? fetchError.message
-              : 'Failed to load departments.',
-          );
+              : 'Failed to load departments.';
+          setFormError(msg);
+          toast.error(msg);
         }
       });
 
@@ -217,12 +220,16 @@ export function EquipmentManagement() {
       setShowForm(false);
       setEditingEquipment(null);
       setForm({ ...EMPTY_FORM });
+      toast.success(
+        editingEquipment ? 'Equipment updated.' : 'Equipment created.',
+      );
     } catch (submitError) {
-      setFormError(
+      const msg =
         submitError instanceof ApiClientError
           ? submitError.message
-          : `Failed to ${editingEquipment ? 'update' : 'create'} equipment.`,
-      );
+          : `Failed to ${editingEquipment ? 'update' : 'create'} equipment.`;
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
@@ -242,12 +249,14 @@ export function EquipmentManagement() {
           item.id === id ? { ...item, ...updated } : item,
         ),
       );
+      toast.success('Equipment status updated.');
     } catch (updateError) {
-      setError(
+      const msg =
         updateError instanceof ApiClientError
           ? updateError.message
-          : 'Failed to update equipment status.',
-      );
+          : 'Failed to update equipment status.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setUpdatingEquipmentId(null);
     }
