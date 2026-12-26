@@ -67,12 +67,21 @@ export function AuthShell({
         <div className="relative flex h-full flex-col px-5 py-5 sm:px-8 sm:py-7 lg:px-12 lg:py-10">
           <div className="flex items-center justify-between gap-3">
             <Wordmark href="/" tone="chalk" size="md" />
-            <Link
-              href="/"
-              className="text-[10.5px] font-semibold text-white/70 transition-colors hover:text-white"
-            >
-              Back to site
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/docs"
+                prefetch={false}
+                className="text-[10.5px] font-semibold text-white/70 transition-colors hover:text-white"
+              >
+                Documentation
+              </Link>
+              <Link
+                href="/"
+                className="text-[10.5px] font-semibold text-white/70 transition-colors hover:text-white"
+              >
+                Back to site
+              </Link>
+            </div>
           </div>
 
           <p className="mt-5 flex items-center gap-2 font-mono text-[9px] tracking-[0.14em] text-white/55 sm:mt-10">
@@ -203,7 +212,15 @@ export function AccessBoundary({
 
         <p className="mt-9 border-t border-rule pt-4 text-[10px] text-ink-subtle">
           If this keeps happening, contact the MedOrch administrator for your
-          hospital.
+          hospital. You can also read the{' '}
+          <Link
+            href="/docs"
+            prefetch={false}
+            className="text-cobalt hover:text-cobalt-hover font-semibold"
+          >
+            documentation
+          </Link>
+          .
         </p>
       </section>
     </main>

@@ -24,6 +24,7 @@ const columns = [
   {
     title: 'Account',
     links: [
+      { label: 'Documentation', href: '/docs' },
       { label: 'Sign in', href: '/login' },
       { label: 'Request access', href: '/register' },
       { label: 'Reset password', href: '/forgot-password' },

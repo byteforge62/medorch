@@ -115,7 +115,11 @@ underlying schedule workflow.
 - `Header` provides the mobile navigation toggle, the current time, the signed-in
   identity and the alert centre.
 - `CobaltHeader` on the public landing page links to `/docs` alongside the
-  in-page section anchors, on both desktop and mobile.
+  in-page section anchors, on both desktop and mobile. `CobaltFooter` also
+  links to `/docs` in the Account column.
+- The public `AuthShell` (sign in, registration, password recovery and email
+  verification) and `AccessBoundary` (error, 404 and 403 screens) each link to
+  `/docs`.
 - `PRIMARY_NAVIGATION_ID` is shared between the toggle and the sidebar so
   `aria-controls` resolves; tests assert this.
 
