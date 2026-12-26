@@ -131,7 +131,7 @@ chapter 13.
 | `schedule-workspace.service.ts` | Server read boundary for the workspace; role scoping and redaction |
 | `alerts.service.ts` | Scoping, ownership, recipient restriction, read-state |
 | `user.service.ts` | Account creation, registration, verification, approval, reset |
-| `doctor.service.ts` | Profile creation, update, status, schedule history |
+  * Imports `passwordResetEmail` from `src/server/email/email-templates.ts` for password reset emails| `doctor.service.ts` | Profile creation, update, status, schedule history |
 | `patient.service.ts` | Registry, clinical detail, patient portal projection |
 | `department.service.ts` | Create, update, deactivate |
 | `ot-room.service.ts` | Create, update, status, active flag |

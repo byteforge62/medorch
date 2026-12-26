@@ -6,6 +6,7 @@ import {
   senderDiffersFromMailbox,
   type MailConfig,
 } from "@/server/email/mail-config";
+import { verificationEmail } from "@/server/email/email-templates";
 
 export const EMAIL_VERIFICATION_EXPIRY_MINUTES = 30;
 
@@ -118,28 +119,18 @@ export async function sendVerificationEmail({
   sender: MailSender;
 }): Promise<void> {
   const verificationUrl = buildActionUrl(config.appUrl, "/verify-email", token);
+  const message = verificationEmail({
+    name,
+    url: verificationUrl,
+    expiryMinutes: EMAIL_VERIFICATION_EXPIRY_MINUTES,
+  });
 
   const info = await sender.sendMail({
     from: config.from,
     to: email,
-    subject: "Verify your MedOrch email address",
-    text: [
-      `Hello ${name},`,
-      "",
-      "Thank you for registering with MedOrch.",
-      "",
-      "Verify your email address using the following link:",
-      verificationUrl,
-      "",
-      `This link expires in ${EMAIL_VERIFICATION_EXPIRY_MINUTES} minutes.`,
-      "",
-      "After verification, your account will remain pending",
-      "until an administrator approves it.",
-      "",
-      "If you did not register for MedOrch, ignore this email.",
-      "",
-      "MedOrch Team",
-    ].join("\n"),
+    subject: message.subject,
+    text: message.text,
+    html: message.html,
   });
 
   logMailAccepted(flow, email, config.appUrl, info);

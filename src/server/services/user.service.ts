@@ -18,6 +18,7 @@ import type { UserRole, UserStatus } from "@/generated/prisma/enums";
 import { hashPassword } from "@/server/auth/password";
 import { recordAudit } from "@/server/services/audit.service";
 import { buildActionUrl, resolveMailConfig } from "@/server/email/mail-config";
+import { passwordResetEmail } from "@/server/email/email-templates";
 import {
   EMAIL_VERIFICATION_EXPIRY_MINUTES,
   createSmtpTransport,
@@ -85,19 +86,18 @@ async function sendPasswordResetEmail(
   const transporter = createSmtpTransport(config);
   const resetUrl = buildActionUrl(config.appUrl, "/reset-password", token);
 
+  const message = passwordResetEmail({
+    name,
+    url: resetUrl,
+    expiryMinutes: PASSWORD_RESET_EXPIRY_MINUTES,
+  });
+
   const info = await transporter.sendMail({
     from: config.from,
     to: email,
-    subject: "Reset your MedOrch password",
-    text: [
-      `Hello ${name},`,
-      "",
-      "We received a request to reset your MedOrch password.",
-      `Reset your password using this link: ${resetUrl}`,
-      "",
-      `This link expires in ${PASSWORD_RESET_EXPIRY_MINUTES} minutes.`,
-      "If you did not request this reset, you can ignore this email.",
-    ].join("\n"),
+    subject: message.subject,
+    text: message.text,
+    html: message.html,
   });
 
   logMailAccepted(flow, email, config.appUrl, info);

@@ -85,6 +85,9 @@ flowchart LR
 - Verification tokens are random 32-byte values; only the SHA-256 hash is stored.
   They expire after 30 minutes and are single-use. Verification marks the email
   verified but **does not activate the account**.
+- Verification emails use branded templates from `src/server/email/email-templates.ts`.
+  The `verificationEmail` function is imported by `registration-mail.ts` to send
+  the verification mail with consistent branding.
 - Approval requires `role = PATIENT`, `status = PENDING` and a verified email.
   It uses a conditional `updateMany` so concurrent approvals cannot both succeed.
 - Password reset tokens are hashed, expire after 15 minutes, and are consumed
