@@ -348,20 +348,29 @@ export function PatientDashboard({ userName }: { userName?: string }) {
 
   return (
     <main className="space-y-6">
-      <PageHeader
-        eyebrow="Patient portal"
-        title={`Good day, ${displayName}`}
-        description="Your scheduled procedures, theatre details and messages from your care team."
-        actions={
+      <header className="dashboard-command bg-rail relative mb-6 overflow-hidden rounded-[var(--radius-panel)] px-5 pt-5 pb-6 text-white sm:px-7 sm:pt-7 sm:pb-8">
+        <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-[11px] font-medium tracking-[0.04em] text-white/50">
+              Patient portal
+            </p>
+            <h1 className="font-display mt-2 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight font-semibold tracking-[-0.02em] text-white">
+              Good day, {displayName}
+            </h1>
+            <p className="mt-2 max-w-[58ch] text-[13px] leading-[1.6] text-white/65">
+              Your scheduled procedures, theatre details and messages from your
+              care team.
+            </p>
+          </div>
           <Link
             href="/patients/appointments"
-            className="border-ice-border bg-sheet text-ink-secondary hover:border-cobalt/35 hover:text-cobalt inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12px] font-semibold shadow-xs transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-[12px] font-semibold text-white/75 transition-colors hover:bg-white/10 hover:text-white"
           >
             <CalendarBlank size={15} aria-hidden="true" />
             All my appointments
           </Link>
-        }
-      />
+        </div>
+      </header>
 
       {/* Next appointment ------------------------------------------------ */}
       <section className="mt-6" aria-label="Next appointment">

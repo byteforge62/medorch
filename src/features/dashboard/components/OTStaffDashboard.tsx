@@ -484,12 +484,21 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
 
   return (
     <main className="space-y-6">
-      <PageHeader
-        eyebrow="Theatre operations"
-        title="Theatre command"
-        meta={userName}
-        description="Room state first, then the day as one timeline. Every figure below is derived from your assignments."
-      />
+      <header className="dashboard-command bg-rail relative mb-6 overflow-hidden rounded-[var(--radius-panel)] px-5 pt-5 pb-6 text-white sm:px-7 sm:pt-7 sm:pb-8">
+        <div className="relative z-10">
+          <p className="text-[11px] font-medium tracking-[0.04em] text-white/50">
+            Theatre operations
+          </p>
+          <h1 className="font-display mt-2 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight font-semibold tracking-[-0.02em] text-white">
+            Theatre command
+          </h1>
+          <p className="mt-2 max-w-[58ch] text-[13px] leading-[1.6] text-white/65">
+            Room state first, then the day as one timeline. Every figure below is
+            derived from your assignments.
+          </p>
+          <p className="mt-3 text-[11px] text-white/45">{userName}</p>
+        </div>
+      </header>
 
       <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard

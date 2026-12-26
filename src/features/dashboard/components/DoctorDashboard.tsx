@@ -304,12 +304,21 @@ export function DoctorDashboard({ userName }: { userName: string }) {
 
   return (
     <main className="space-y-7">
-      <PageHeader
-        eyebrow="Clinical workspace"
-        title="Day plan"
-        meta={userName}
-        description="Your assigned procedures in time order — next case first, finished cases pushed to the foot of the list."
-      />
+      <header className="dashboard-command bg-rail relative mb-6 overflow-hidden rounded-[var(--radius-panel)] px-5 pt-5 pb-6 text-white sm:px-7 sm:pt-7 sm:pb-8">
+        <div className="relative z-10">
+          <p className="text-[11px] font-medium tracking-[0.04em] text-white/50">
+            Clinical workspace
+          </p>
+          <h1 className="font-display mt-2 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight font-semibold tracking-[-0.02em] text-white">
+            Day plan
+          </h1>
+          <p className="mt-2 max-w-[58ch] text-[13px] leading-[1.6] text-white/65">
+            Your assigned procedures in time order — next case first, finished
+            cases pushed to the foot of the list.
+          </p>
+          <p className="mt-3 text-[11px] text-white/45">{userName}</p>
+        </div>
+      </header>
 
       <section
         aria-label="My clinical profile"
