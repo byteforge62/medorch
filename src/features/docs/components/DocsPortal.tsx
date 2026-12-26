@@ -73,7 +73,7 @@ export function DocsPortal({
               className="border-rule bg-sheet text-ink-secondary hover:text-ink flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold shadow-xs transition-colors lg:hidden"
             >
               <List size={16} weight="bold" aria-hidden="true" />
-              Menu
+              <span className="hidden min-[360px]:inline">Menu</span>
             </button>
 
             <span className="hidden sm:block">
@@ -98,16 +98,17 @@ export function DocsPortal({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/"
-              className={buttonClasses({
-                variant: 'ghost',
-                size: 'sm',
-                className: 'hidden sm:inline-flex',
-              })}
-            >
-              Open MedOrch
-            </Link>
+            <span className="hidden sm:block">
+              <Link
+                href="/"
+                className={buttonClasses({
+                  variant: 'ghost',
+                  size: 'sm',
+                })}
+              >
+                Open MedOrch
+              </Link>
+            </span>
             <Link href="/login" className={buttonClasses({ size: 'sm' })}>
               Sign in
             </Link>

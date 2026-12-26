@@ -183,10 +183,10 @@ export function DashboardSkeleton() {
       <div className="border-rule flex flex-col gap-5 border-b pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-2">
           <div className="bg-surface-muted h-2.5 w-28 animate-pulse rounded-full" />
-          <div className="bg-surface-muted h-8 w-64 animate-pulse rounded-[6px]" />
+          <div className="bg-surface-muted h-8 w-64 max-w-full animate-pulse rounded-[6px]" />
           <div className="bg-surface-muted h-3 w-80 max-w-full animate-pulse rounded-full" />
         </div>
-        <div className="bg-surface-muted h-9 w-72 animate-pulse rounded-[var(--radius-control)]" />
+        <div className="bg-surface-muted h-9 w-72 max-w-full animate-pulse rounded-[var(--radius-control)]" />
       </div>
 
       {[0, 1, 2, 3].map((index) => (

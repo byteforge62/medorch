@@ -78,7 +78,7 @@ export function CobaltHeader() {
             <Link
               href="/register"
               prefetch={false}
-              className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-cobalt px-3.5 text-[12px] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(29,78,216,0.8)] transition-colors hover:bg-cobalt-hover sm:h-10 sm:px-4"
+              className="group hidden h-9 items-center gap-1.5 rounded-full bg-cobalt px-3.5 text-[12px] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(29,78,216,0.8)] transition-colors hover:bg-cobalt-hover sm:inline-flex sm:h-10 sm:px-4"
             >
               Request access
               <ArrowUpRight
@@ -136,7 +136,16 @@ export function CobaltHeader() {
               </Link>
             </nav>
 
-            <div className="mt-3 border-t border-ice-border pt-3">
+            <div className="mt-3 grid gap-2 border-t border-ice-border pt-3">
+              <Link
+                href="/register"
+                prefetch={false}
+                onClick={() => setMobileOpen(false)}
+                className="flex w-full items-center justify-center gap-1.5 rounded-full bg-cobalt px-3 py-2.5 text-[12px] font-semibold text-white"
+              >
+                Request access
+                <ArrowUpRight size={12} weight="bold" aria-hidden="true" />
+              </Link>
               <Link
                 href="/login"
                 prefetch={false}

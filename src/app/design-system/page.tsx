@@ -38,9 +38,11 @@ export default function DesignSystemPage() {
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
               <Wordmark subtitle="Design system" size="sm" />
-              <StatusPill tone="attention" size="sm" className="hidden sm:inline-flex">
-                Playground · not production
-              </StatusPill>
+              <span className="hidden sm:inline-flex">
+                <StatusPill tone="attention" size="sm">
+                  Playground · not production
+                </StatusPill>
+              </span>
             </div>
 
             <Link href="/" className={buttonClasses({ variant: 'outline', size: 'sm', className: 'shrink-0' })}>Current landing page</Link>
