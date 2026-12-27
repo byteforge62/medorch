@@ -26,6 +26,7 @@ import {
 import {
   ConfirmationStatusPill,
   ScheduleConfirmationActions,
+  type ConfirmationStatus,
   type ConfirmationView,
 } from '@/features/schedules/components/ScheduleConfirmationActions';
 import type {
@@ -156,6 +157,22 @@ export function DoctorDashboard({ userName }: { userName: string }) {
   const [reloadKey, setReloadKey] = useState(0);
 
   useAutoRefresh(() => setReloadKey((key) => key + 1));
+
+  function applyConfirmationStatus(
+    scheduleId: string,
+    status: ConfirmationStatus,
+  ) {
+    setSchedules((current) =>
+      current.map((item) =>
+        item.id === scheduleId
+          ? {
+              ...item,
+              confirmation: { ...item.confirmation, status },
+            }
+          : item,
+      ),
+    );
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -466,19 +483,10 @@ export function DoctorDashboard({ userName }: { userName: string }) {
                     scheduleLabel={nextSchedule.procedure}
                     status={nextSchedule.confirmation?.status ?? 'PENDING'}
                     onUpdated={(status) =>
-                      setSchedules((current) =>
-                        current.map((item) =>
-                          item.id === nextSchedule.id
-                            ? {
-                                ...item,
-                                confirmation: {
-                                  ...item.confirmation,
-                                  status,
-                                },
-                              }
-                            : item,
-                        ),
-                      )
+                      applyConfirmationStatus(nextSchedule.id, status)
+                    }
+                    onOptimisticChange={(status) =>
+                      applyConfirmationStatus(nextSchedule.id, status)
                     }
                   />
                 </div>
@@ -638,19 +646,10 @@ export function DoctorDashboard({ userName }: { userName: string }) {
                               schedule.confirmation?.status ?? 'PENDING'
                             }
                             onUpdated={(status) =>
-                              setSchedules((current) =>
-                                current.map((item) =>
-                                  item.id === schedule.id
-                                    ? {
-                                        ...item,
-                                        confirmation: {
-                                          ...item.confirmation,
-                                          status,
-                                        },
-                                      }
-                                    : item,
-                                ),
-                              )
+                              applyConfirmationStatus(schedule.id, status)
+                            }
+                            onOptimisticChange={(status) =>
+                              applyConfirmationStatus(schedule.id, status)
                             }
                           />
                         </>

@@ -47,12 +47,14 @@ export function ScheduleConfirmationActions({
   scheduleLabel,
   status = 'PENDING',
   onUpdated,
+  onOptimisticChange,
   compact = false,
 }: {
   scheduleId: string;
   scheduleLabel?: string;
   status?: ConfirmationStatus;
   onUpdated?: (status: ConfirmationStatus) => void;
+  onOptimisticChange?: (status: ConfirmationStatus) => void;
   compact?: boolean;
 }) {
   const toast = useToast();
@@ -67,6 +69,10 @@ export function ScheduleConfirmationActions({
       if (!confirmed) return;
     }
 
+    const previousStatus = status;
+
+    // Show the new answer at once; roll it back if the server rejects it
+    onOptimisticChange?.(next);
     setIsSubmitting(true);
     setError('');
 
@@ -83,6 +89,7 @@ export function ScheduleConfirmationActions({
       window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
       onUpdated?.(next);
     } catch (caught: unknown) {
+      onOptimisticChange?.(previousStatus);
       const message =
         caught instanceof ApiClientError
           ? caught.message

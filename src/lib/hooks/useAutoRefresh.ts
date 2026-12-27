@@ -1,13 +1,25 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { apiClient } from '@/lib/api/client';
 
-export const DASHBOARD_REFRESH_INTERVAL_MS = 30_000;
+/** How often each view checks one small version endpoint. */
+export const LIVE_CHECK_INTERVAL_MS = 2_500;
+
+/** Safety net when a change is missed by the version check. */
+export const FALLBACK_REFRESH_INTERVAL_MS = 60_000;
+
 export const DATA_CHANGED_EVENT = 'medorch:data-changed';
 
+type LiveVersionResponse = {
+  version: string;
+};
+
 /**
- * Keeps a view aligned with the server: refreshes on an interval while the
- * tab is visible, when the tab regains focus, and after a local data change.
+ * Keeps a view aligned with the server. It checks a lightweight data version
+ * every few seconds and reloads only when something changed. It also reloads
+ * when the tab regains focus, after a local write, and once a minute as a
+ * safety net.
  */
 export function useAutoRefresh(
   refresh: () => void,
@@ -15,7 +27,10 @@ export function useAutoRefresh(
 ) {
   const refreshRef = useRef(refresh);
   const enabled = options?.enabled ?? true;
-  const intervalMs = options?.intervalMs ?? DASHBOARD_REFRESH_INTERVAL_MS;
+  const checkIntervalMs = options?.intervalMs ?? LIVE_CHECK_INTERVAL_MS;
+  const lastVersionRef = useRef<string | null>(null);
+  const checkingRef = useRef(false);
+  const lastForcedRefreshAtRef = useRef(0);
 
   useEffect(() => {
     refreshRef.current = refresh;
@@ -24,33 +39,94 @@ export function useAutoRefresh(
   useEffect(() => {
     if (!enabled) return;
 
-    const runIfVisible = () => {
-      if (document.visibilityState === 'hidden') return;
+    let cancelled = false;
+
+    const forceRefresh = () => {
+      lastForcedRefreshAtRef.current = Date.now();
       refreshRef.current();
     };
 
-    const timer = window.setInterval(runIfVisible, intervalMs);
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        refreshRef.current();
+    const checkVersion = async () => {
+      if (
+        cancelled ||
+        document.visibilityState === 'hidden' ||
+        checkingRef.current
+      ) {
+        return;
+      }
+
+      checkingRef.current = true;
+
+      try {
+        const result = await apiClient.get<LiveVersionResponse>(
+          '/api/live/version',
+        );
+
+        if (cancelled) return;
+
+        const version = result?.version ?? '';
+
+        if (lastVersionRef.current === null) {
+          lastVersionRef.current = version;
+          return;
+        }
+
+        if (version !== lastVersionRef.current) {
+          lastVersionRef.current = version;
+
+          // A recent forced refresh already read the new data
+          if (Date.now() - lastForcedRefreshAtRef.current > 2_000) {
+            refreshRef.current();
+          }
+        }
+      } catch {
+        // A failed version check must never disturb the page
+      } finally {
+        checkingRef.current = false;
       }
     };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        forceRefresh();
+        void checkVersion();
+      }
+    };
+
     const handleFocus = () => {
-      runIfVisible();
+      if (document.visibilityState !== 'hidden') {
+        forceRefresh();
+        void checkVersion();
+      }
     };
+
     const handleDataChanged = () => {
-      runIfVisible();
+      forceRefresh();
     };
+
+    void checkVersion();
+
+    const checkTimer = window.setInterval(() => {
+      void checkVersion();
+    }, checkIntervalMs);
+
+    const fallbackTimer = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') {
+        forceRefresh();
+      }
+    }, FALLBACK_REFRESH_INTERVAL_MS);
 
     document.addEventListener('visibilitychange', handleVisibility);
     window.addEventListener('focus', handleFocus);
     window.addEventListener(DATA_CHANGED_EVENT, handleDataChanged);
 
     return () => {
-      window.clearInterval(timer);
+      cancelled = true;
+      window.clearInterval(checkTimer);
+      window.clearInterval(fallbackTimer);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('focus', handleFocus);
       window.removeEventListener(DATA_CHANGED_EVENT, handleDataChanged);
     };
-  }, [enabled, intervalMs]);
+  }, [checkIntervalMs, enabled]);
 }

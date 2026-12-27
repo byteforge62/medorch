@@ -27,6 +27,7 @@ import {
 import {
   ConfirmationStatusPill,
   ScheduleConfirmationActions,
+  type ConfirmationStatus,
   type ConfirmationView,
 } from '@/features/schedules/components/ScheduleConfirmationActions';
 import type {
@@ -224,6 +225,19 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
   const [clockMs, setClockMs] = useState(0);
 
   useAutoRefresh(() => setReloadKey((key) => key + 1));
+
+  function applyConfirmationStatus(
+    assignmentId: string,
+    status: ConfirmationStatus,
+  ) {
+    setAssignments((current) =>
+      current.map((item) =>
+        item.id === assignmentId
+          ? { ...item, confirmation: { ...item.confirmation, status } }
+          : item,
+      ),
+    );
+  }
 
   useEffect(() => {
     const update = () => setClockMs(Date.now());
@@ -939,19 +953,10 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
                               assignment.confirmation?.status ?? 'PENDING'
                             }
                             onUpdated={(status) =>
-                              setAssignments((current) =>
-                                current.map((item) =>
-                                  item.id === assignment.id
-                                    ? {
-                                        ...item,
-                                        confirmation: {
-                                          ...item.confirmation,
-                                          status,
-                                        },
-                                      }
-                                    : item,
-                                ),
-                              )
+                              applyConfirmationStatus(assignment.id, status)
+                            }
+                            onOptimisticChange={(status) =>
+                              applyConfirmationStatus(assignment.id, status)
                             }
                           />
                         </>
