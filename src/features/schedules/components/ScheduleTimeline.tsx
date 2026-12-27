@@ -23,6 +23,17 @@ import {
   formatTimeRange,
   scheduleDayBounds,
 } from '@/features/schedules/components/schedule-workspace-format';
+import {
+  confirmationSummaryLabel,
+  summarizeScheduleConfirmations,
+  type ScheduleConfirmationSummary,
+} from '@/features/schedules/lib/confirmations';
+
+function confirmationTone(summary: ScheduleConfirmationSummary) {
+  if (summary.rejected > 0) return 'text-danger';
+  if (summary.pending > 0) return 'text-warning';
+  return 'text-success';
+}
 
 const LEGEND: WorkspaceScheduleStatus[] = [
   'SCHEDULED',
@@ -384,7 +395,7 @@ export function ScheduleTimeline({
               </div>
 
               <div
-                className={`relative min-h-[5.25rem] ${
+                className={`relative min-h-[6.4rem] ${
                   state.unavailable
                     ? 'bg-[repeating-linear-gradient(135deg,var(--surface-subtle)_0,var(--surface-subtle)_7px,var(--sheet)_7px,var(--sheet)_14px)]'
                     : 'bg-surface'
@@ -434,6 +445,11 @@ export function ScheduleTimeline({
                     schedule.startTime,
                     schedule.endTime,
                   );
+                  const confirmationSummary = summarizeScheduleConfirmations(schedule);
+                  const confirmationLabel = confirmationSummaryLabel(confirmationSummary);
+                  const showConfirmations =
+                    schedule.status !== 'COMPLETED' &&
+                    schedule.status !== 'CANCELLED';
 
                   return (
                     <button
@@ -446,7 +462,7 @@ export function ScheduleTimeline({
                         schedule.endTime,
                       )}, ${room.code}, ${
                         SCHEDULE_STATUS_LABEL[schedule.status]
-                      }, ${PRIORITY_LABEL[schedule.priority]} priority${
+                      }, ${PRIORITY_LABEL[schedule.priority]} priority, ${confirmationLabel}${
                         conflict ? ', resource conflict' : ''
                       }`}
                       title={`${schedule.procedure} · ${formatTimeRange(
@@ -454,12 +470,12 @@ export function ScheduleTimeline({
                         schedule.endTime,
                       )} · ${formatDuration(duration)} · ${
                         SCHEDULE_STATUS_LABEL[schedule.status]
-                      }${
+                      } · ${confirmationLabel}${
                         schedule.patient
                           ? ` · ${schedule.patient.name}`
                           : ''
                       }`}
-                      className={`${SCHEDULE_BLOCK_TONE[schedule.status]} absolute top-2 z-20 flex h-[4.3rem] overflow-hidden rounded-[10px] border text-left shadow-xs transition-[box-shadow,border-color] focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
+                      className={`${SCHEDULE_BLOCK_TONE[schedule.status]} absolute top-2 z-20 flex h-[5.35rem] overflow-hidden rounded-[10px] border text-left shadow-xs transition-[box-shadow,border-color] focus-visible:z-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt ${
                         selected
                           ? 'ring-primary ring-2 ring-offset-1 ring-offset-white'
                           : ''
@@ -496,6 +512,15 @@ export function ScheduleTimeline({
                             ? ` · ${PRIORITY_LABEL[schedule.priority]}`
                             : ''}
                         </span>
+                        {showConfirmations ? (
+                          <span
+                            className={`mt-0.5 block truncate text-[10px] leading-tight font-semibold ${confirmationTone(
+                              confirmationSummary,
+                            )}`}
+                          >
+                            {confirmationLabel}
+                          </span>
+                        ) : null}
                       </span>
                       {schedule.priority === 'EMERGENCY' ? (
                         <span
@@ -615,6 +640,10 @@ export function ScheduleTimeline({
               {schedules.map((schedule) => {
                 const selected = selectedId === schedule.id;
                 const conflict = conflictScheduleIds.has(schedule.id);
+                const confirmationSummary = summarizeScheduleConfirmations(schedule);
+                const showConfirmations =
+                  schedule.status !== 'COMPLETED' &&
+                  schedule.status !== 'CANCELLED';
 
                 return (
                   <li key={schedule.id}>
@@ -651,6 +680,15 @@ export function ScheduleTimeline({
                           {schedule.otRoom?.code ?? 'Unassigned'} ·{' '}
                           {SCHEDULE_STATUS_LABEL[schedule.status]}
                         </span>
+                        {showConfirmations ? (
+                          <span
+                            className={`mt-1 block text-[11px] font-semibold ${confirmationTone(
+                              confirmationSummary,
+                            )}`}
+                          >
+                            {confirmationSummaryLabel(confirmationSummary)}
+                          </span>
+                        ) : null}
                       </span>
                     </button>
                   </li>

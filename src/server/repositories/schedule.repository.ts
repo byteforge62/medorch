@@ -209,6 +209,8 @@ export async function findSchedulesForWorkspace(options?: {
         select: {
           userId: true,
           status: true,
+          note: true,
+          respondedAt: true,
         },
       },
 

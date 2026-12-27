@@ -22,6 +22,10 @@ import {
   ConfirmationStatusPill,
   type ConfirmationStatus,
 } from '@/features/schedules/components/ScheduleConfirmationActions';
+import {
+  confirmationRecordFor,
+  summarizeScheduleConfirmations,
+} from '@/features/schedules/lib/confirmations';
 import type { ScheduleConflict } from '@/features/schedules/lib/schedule-conflicts';
 import type {
   ScheduleWorkspaceCapabilities,
@@ -170,9 +174,10 @@ export function ScheduleInspector({
       left.user.name.localeCompare(right.user.name),
   );
   const confirmationFor = (userId: string): ConfirmationStatus =>
-    schedule.confirmations?.find(
-      (confirmation) => confirmation.userId === userId,
-    )?.status ?? 'PENDING';
+    confirmationRecordFor(schedule, userId)?.status ?? 'PENDING';
+  const confirmationNoteFor = (userId: string) =>
+    confirmationRecordFor(schedule, userId)?.note ?? null;
+  const confirmationSummary = summarizeScheduleConfirmations(schedule);
   const teamSize = staff.length + (schedule.surgeon ? 1 : 0);
   const equipment = [...schedule.equipment].sort((left, right) => {
     if (Boolean(left.releasedAt) !== Boolean(right.releasedAt)) {
@@ -312,6 +317,24 @@ export function ScheduleInspector({
             Theatre team
           </SectionLabel>
 
+          {teamSize > 0 ? (
+            <p className="text-ink-muted mt-1.5 text-[10.5px]">
+              <span className={confirmationSummary.confirmed > 0 ? 'text-success font-semibold' : ''}>
+                {confirmationSummary.confirmed} of {confirmationSummary.total} confirmed
+              </span>
+              {confirmationSummary.pending > 0 ? (
+                <span className="text-warning font-semibold">
+                  {' '}· {confirmationSummary.pending} pending
+                </span>
+              ) : null}
+              {confirmationSummary.rejected > 0 ? (
+                <span className="text-danger font-semibold">
+                  {' '}· {confirmationSummary.rejected} unavailable
+                </span>
+              ) : null}
+            </p>
+          ) : null}
+
           {teamSize === 0 ? (
             <p className="text-ink-muted mt-2.5 text-[12px] leading-relaxed">
               No additional staff assigned.
@@ -330,8 +353,16 @@ export function ScheduleInspector({
                     >
                       {schedule.surgeon.name.slice(0, 1).toUpperCase()}
                     </span>
-                    <span className="text-ink min-w-0 truncate text-[12px] font-medium">
-                      {schedule.surgeon.name}
+                    <span className="min-w-0">
+                      <span className="text-ink block truncate text-[12px] font-medium">
+                        {schedule.surgeon.name}
+                      </span>
+                      {confirmationFor(schedule.surgeon.id) === 'REJECTED' &&
+                      confirmationNoteFor(schedule.surgeon.id) ? (
+                        <span className="text-danger block truncate text-[10px]">
+                          Reason: {confirmationNoteFor(schedule.surgeon.id)}
+                        </span>
+                      ) : null}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1.5">
@@ -356,8 +387,16 @@ export function ScheduleInspector({
                     >
                       {assignment.user.name.slice(0, 1).toUpperCase()}
                     </span>
-                    <span className="text-ink min-w-0 truncate text-[12px] font-medium">
-                      {assignment.user.name}
+                    <span className="min-w-0">
+                      <span className="text-ink block truncate text-[12px] font-medium">
+                        {assignment.user.name}
+                      </span>
+                      {confirmationFor(assignment.userId) === 'REJECTED' &&
+                      confirmationNoteFor(assignment.userId) ? (
+                        <span className="text-danger block truncate text-[10px]">
+                          Reason: {confirmationNoteFor(assignment.userId)}
+                        </span>
+                      ) : null}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1.5">

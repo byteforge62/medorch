@@ -84,6 +84,10 @@ function serializeSchedule(
     confirmations: schedule.confirmations.map((confirmation) => ({
       userId: confirmation.userId,
       status: confirmation.status,
+      note: confirmation.note,
+      respondedAt: confirmation.respondedAt
+        ? iso(confirmation.respondedAt)
+        : null,
     })),
     equipment: schedule.equipment.map((assignment) => ({
       id: assignment.id,

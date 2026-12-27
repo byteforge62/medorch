@@ -22,6 +22,8 @@ export interface DayBrief {
   freeTheatres: number;
   inUseTheatres: number;
   pending: number;
+  staffPending: number;
+  staffRejected: number;
   conflicts: number;
 }
 
@@ -180,7 +182,7 @@ export function ScheduleDayHeader({
 
         </div>
 
-        <dl className="grid grid-cols-3 sm:grid-cols-5">
+        <dl className="grid grid-cols-3 sm:grid-cols-6">
           <BriefMetric
             label="Procedures"
             value={`${brief.procedures}`}
@@ -202,6 +204,22 @@ export function ScheduleDayHeader({
             value={`${brief.pending}`}
             note="unconfirmed"
             tone={brief.pending > 0 ? 'text-warning' : 'text-midnight'}
+          />
+          <BriefMetric
+            label="Team pending"
+            value={`${brief.staffPending}`}
+            note={
+              brief.staffRejected > 0
+                ? `${brief.staffRejected} unavailable`
+                : 'to confirm'
+            }
+            tone={
+              brief.staffRejected > 0
+                ? 'text-danger'
+                : brief.staffPending > 0
+                  ? 'text-warning'
+                  : 'text-success'
+            }
           />
           <BriefMetric
             label="Flags"

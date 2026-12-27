@@ -20,6 +20,7 @@ import {
   conflictsForSchedule,
   detectScheduleConflicts,
 } from '@/features/schedules/lib/schedule-conflicts';
+import { summarizeScheduleConfirmations } from '@/features/schedules/lib/confirmations';
 import { ScheduleDayHeader, type DayBrief } from '@/features/schedules/components/ScheduleDayHeader';
 import { ScheduleWeekStrip } from '@/features/schedules/components/ScheduleWeekStrip';
 import {
@@ -76,6 +77,22 @@ function briefFor(
       ).size
     : 0;
 
+  let staffPending = 0;
+  let staffRejected = 0;
+
+  for (const schedule of active) {
+    if (
+      schedule.status === 'COMPLETED' ||
+      schedule.status === 'CANCELLED'
+    ) {
+      continue;
+    }
+
+    const summary = summarizeScheduleConfirmations(schedule);
+    staffPending += summary.pending;
+    staffRejected += summary.rejected;
+  }
+
   const brief: DayBrief = {
     procedures: active.length,
     cancelled: daySchedules.length - active.length,
@@ -84,6 +101,8 @@ function briefFor(
     inUseTheatres,
     pending: active.filter((schedule) => schedule.status === 'SCHEDULED')
       .length,
+    staffPending,
+    staffRejected,
     conflicts: detectScheduleConflicts(active).length,
   };
 

@@ -64,6 +64,8 @@ export interface WorkspaceStaffAssignment {
 export interface WorkspaceConfirmation {
   userId: string;
   status: 'PENDING' | 'CONFIRMED' | 'REJECTED';
+  note?: string | null;
+  respondedAt?: string | null;
 }
 
 export interface WorkspaceEquipmentAssignment {
