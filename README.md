@@ -114,7 +114,7 @@ The app also serves its user documentation at <http://localhost:3000/docs>.
 Only `.env.example` is committed. Real values belong in `.env` or a deployment
 secret store and must never be committed. Seed and bootstrap variables
 (`SEED_VERIFIED_PATIENTS`, `DEMO_SEED_PASSWORD`, `SEED_CONFIRM_PRODUCTION`,
-`SEED_EXPECTED_HOST`, `SEED_DRY_RUN`, `ADMIN_EMAIL`) are documented in
+`SEED_EXPECTED_HOST`, `SEED_DRY_RUN`, `SEED_REFRESH_DYNAMIC`, `ADMIN_EMAIL`) are documented in
 [docs chapter 22](docs/22-Environment-Configuration.md).
 
 ## Scripts
@@ -129,6 +129,7 @@ secret store and must never be committed. Seed and bootstrap variables
 | `npm run prisma:validate` / `prisma:generate` | Validate the schema / regenerate the client |
 | `npm run db:seed:demo` | Reseed deterministic demo data |
 | `npm run db:seed:production` | Explicit production demo seed (confirmation and host checks required) |
+| `npm run db:seed:refresh` | Move demo schedules, alerts, audits and maintenance dates to the current day; accounts and IDs stay unchanged |
 | `npx tsx scripts/bootstrap-admin.ts` | Promote an existing account to ACTIVE ADMIN (env checks required) |
 | `npm run test` | Unit and integration tests |
 | `npm run test:unit` | Unit tests only |

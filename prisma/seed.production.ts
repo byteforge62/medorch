@@ -7,6 +7,12 @@ import {
   isProductionSeedConfirmed,
 } from "./seed-safety";
 
+// --refresh keeps accounts and IDs intact while moving demo schedules,
+// alerts, audits and maintenance dates to the current day.
+const refresh =
+  process.argv.includes("--refresh") ||
+  isProductionSeedConfirmed(process.env.SEED_REFRESH_DYNAMIC);
+
 async function main() {
   // Two explicit signals: one acknowledges production, one names the expected host
   if (!isProductionSeedConfirmed(process.env.SEED_CONFIRM_PRODUCTION)) {
@@ -25,6 +31,7 @@ async function main() {
 
   const summary = await runDemoSeed({
     mode: "production",
+    refresh,
     dryRun:
       isDryRunRequested(process.env.SEED_DRY_RUN) ||
       process.argv.includes("--dry-run"),
@@ -33,7 +40,9 @@ async function main() {
 
   printSeedSummary(summary);
   console.log(
-    "[seed] No existing row was deleted; existing rows were reused as they are.",
+    refresh
+      ? "[seed] Demo schedules, alerts, audits and maintenance dates now start from today; accounts and non-demo rows were left unchanged."
+      : "[seed] No existing row was deleted; existing rows were reused as they are.",
   );
 }
 

@@ -14,6 +14,8 @@
 #   DEPLOY_PATH            absolute directory served by the process manager
 #   DEPLOY_SERVICE         systemd unit to restart (default: medorch)
 #   DEPLOY_SSH_KEY         ssh private key for DEPLOY_USER, if any
+#   DEMO_SEED_PASSWORD     when set, refreshes the synthetic demo dates on deploy
+#   SEED_EXPECTED_HOST     optional host guard for the demo refresh
 #
 # While DEPLOY_HOST / DEPLOY_USER / DEPLOY_PATH are unset the script reports
 # that nothing was deployed and exits successfully, keeping a green CI run from
@@ -52,6 +54,14 @@ fi
 # Migrations run once, from here, before any instance serves the new build.
 log "Applying pending migrations"
 npx prisma migrate deploy
+
+# This script only runs after CI passed, so the demo refresh lands on green pushes.
+if [ -n "${DEMO_SEED_PASSWORD:-}" ]; then
+  log "Refreshing synthetic demo data for the current date"
+  SEED_CONFIRM_PRODUCTION=true npx tsx prisma/seed.production.ts --refresh
+else
+  notice "DEMO_SEED_PASSWORD is not set; skipping demo data refresh."
+fi
 
 log "Building the application"
 npm run build

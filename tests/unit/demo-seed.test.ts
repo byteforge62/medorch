@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { DEMO_SEED_CONFIG } from "../../prisma/demo-data";
-import { runDemoSeed, type SeedTransactionHost } from "../../prisma/demo-seed";
+import {
+  runDemoSeed,
+  stableId,
+  type SeedTransactionHost,
+} from "../../prisma/demo-seed";
 import {
   createFakeDatabase,
   type FakeDatabase,
@@ -252,6 +256,95 @@ test("production skips a demo case whose slot is already taken", async () => {
   );
 
   assert.equal(activeInRoom.length, 1, "the theatre keeps one active case");
+});
+
+test("refresh moves demo dates to the new day and keeps accounts and IDs stable", async () => {
+  const { db, prisma } = createFakeDatabase({ user: [existingAdmin()] });
+
+  await runDemoSeed({
+    client: host(prisma),
+    mode: "production",
+    userPassword: PRODUCTION_PASSWORD,
+    anchor: ANCHOR,
+  });
+
+  const usersBefore = rowsOf(db, "user").map((row) => ({
+    id: row.id,
+    email: row.email,
+    passwordHash: row.passwordHash,
+    role: row.role,
+    status: row.status,
+  }));
+  const scheduleIdsBefore = rowsOf(db, "schedule")
+    .map((row) => row.id)
+    .sort();
+  const countsBefore = rowCounts(db);
+
+  const later = new Date("2026-03-15T00:00:00.000Z");
+  const summary = await runDemoSeed({
+    client: host(prisma),
+    mode: "production",
+    refresh: true,
+    userPassword: PRODUCTION_PASSWORD,
+    anchor: later,
+  });
+
+  assert.equal(summary.refresh, true);
+  assert.deepEqual(summary.created, {});
+  assert.deepEqual(summary.skipped, []);
+  assert.deepEqual(
+    rowsOf(db, "user").map((row) => ({
+      id: row.id,
+      email: row.email,
+      passwordHash: row.passwordHash,
+      role: row.role,
+      status: row.status,
+    })),
+    usersBefore,
+  );
+  assert.deepEqual(
+    rowsOf(db, "schedule")
+      .map((row) => row.id)
+      .sort(),
+    scheduleIdsBefore,
+  );
+  assert.deepEqual(rowCounts(db), countsBefore);
+
+  const today = rowsOf(db, "schedule").find(
+    (row) => row.id === stableId("schedule:schedule-general-confirmed"),
+  );
+  assert.ok(today);
+  assert.equal(
+    new Date(today.startTime as Date).toISOString(),
+    "2026-03-15T09:00:00.000Z",
+  );
+
+  const past = rowsOf(db, "schedule").find(
+    (row) => row.id === stableId("schedule:schedule-general-completed"),
+  );
+  assert.ok(past);
+  assert.equal(
+    new Date(past.startTime as Date).toISOString(),
+    "2026-03-05T09:00:00.000Z",
+  );
+
+  const equipment = rowsOf(db, "equipment").find(
+    (row) => row.id === stableId("equipment:equipment-anaesthesia"),
+  );
+  assert.ok(equipment);
+  assert.equal(
+    new Date(equipment.maintenanceDueAt as Date).toISOString(),
+    "2026-04-14T00:00:00.000Z",
+  );
+
+  const alert = rowsOf(db, "alert").find(
+    (row) => row.id === stableId("alert:alert-admin-schedule"),
+  );
+  assert.ok(alert);
+  assert.equal(
+    new Date(alert.createdAt as Date).toISOString(),
+    "2026-03-15T00:00:00.000Z",
+  );
 });
 
 test("a dry run reports the plan and keeps nothing", async () => {

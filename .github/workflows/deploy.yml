@@ -81,3 +81,5 @@ jobs:
           DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
           DEPLOY_SERVICE: ${{ vars.DEPLOY_SERVICE }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEMO_SEED_PASSWORD: ${{ secrets.DEMO_SEED_PASSWORD }}
+          SEED_EXPECTED_HOST: ${{ vars.SEED_EXPECTED_HOST }}

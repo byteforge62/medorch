@@ -139,6 +139,35 @@ It refuses a test database, refuses a loopback host and refuses an unset
 confirmation flag. Add `SEED_EXPECTED_HOST=<database host>` to make it reject
 any other target host.
 
+### Refresh demo dates on deploy
+
+Demo schedules are anchored to the day they were seeded, so an old seed leaves
+only past cases. The refresh mode keeps every existing account and ID untouched
+and rewrites only demo-owned dynamic rows for the current day: schedule dates
+and statuses, equipment maintenance dates, room and equipment status, alert
+timestamps and audit timestamps. Non-demo rows are never overwritten, and a demo
+booking that conflicts with a live booking is skipped.
+
+Run it by hand with:
+
+```bash
+SEED_CONFIRM_PRODUCTION=true DEMO_SEED_PASSWORD='<12+ characters>' \
+  npm run db:seed:refresh
+```
+
+It runs automatically in two places:
+
+- **Vercel production builds** — `npm run build` triggers the `postbuild` script
+  `scripts/refresh-demo-data.ts` when `VERCEL_ENV=production`. Preview builds,
+  local builds and CI skip it. Set `DATABASE_URL`, `DEMO_SEED_PASSWORD` and
+  optionally `SEED_EXPECTED_HOST` in the Vercel production environment.
+- **CI-gated deploys** — `scripts/deploy.sh` runs the refresh after
+  `prisma migrate deploy` and only runs after the CI workflow succeeds. It needs
+  the `DEMO_SEED_PASSWORD` secret in the `production` environment; without it
+  the refresh is skipped.
+
+Set `SEED_REFRESH_DYNAMIC=1` to force the refresh during any `npm run build`.
+
 ## Admin bootstrap
 
 `scripts/bootstrap-admin.ts` promotes an existing account to `ADMIN` with

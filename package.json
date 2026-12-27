@@ -7,6 +7,7 @@
     "predev": "prisma db seed",
     "db:seed:demo": "prisma db seed",
     "build": "next build",
+    "postbuild": "tsx scripts/refresh-demo-data.ts",
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
@@ -29,7 +30,8 @@
     "test:me-read-handlers": "node --import tsx --test tests/me-read-handlers.test.ts",
     "test:runtime": "node scripts/run-runtime-tests.mjs",
     "test:accessibility": "node --import tsx --test tests/accessibility.test.tsx",
-    "db:seed:production": "tsx prisma/seed.production.ts"
+    "db:seed:production": "tsx prisma/seed.production.ts",
+    "db:seed:refresh": "tsx prisma/seed.production.ts --refresh"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

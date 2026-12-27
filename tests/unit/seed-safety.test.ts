@@ -8,6 +8,7 @@ import {
   isProductionSeedConfirmed,
   planSeedWrite,
   schedulesOverlap,
+  shouldRefreshDemoData,
   type ScheduleSlot,
 } from "../../prisma/seed-safety";
 
@@ -151,6 +152,21 @@ test("the production confirmation accepts only explicit truthy values", () => {
 
   assert.equal(isDryRunRequested("1"), true);
   assert.equal(isDryRunRequested(undefined), false);
+});
+
+test("demo refresh runs only on production deploys or explicit requests", () => {
+  assert.equal(shouldRefreshDemoData({}), false);
+  assert.equal(shouldRefreshDemoData({ VERCEL: "1" }), false);
+  assert.equal(
+    shouldRefreshDemoData({ VERCEL: "1", VERCEL_ENV: "preview" }),
+    false,
+  );
+  assert.equal(
+    shouldRefreshDemoData({ VERCEL: "1", VERCEL_ENV: "production" }),
+    true,
+  );
+  assert.equal(shouldRefreshDemoData({ SEED_REFRESH_DYNAMIC: "1" }), true);
+  assert.equal(shouldRefreshDemoData({ SEED_REFRESH_DYNAMIC: "0" }), false);
 });
 
 test("the production target guard rejects loopback, test and unexpected hosts", () => {

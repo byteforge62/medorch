@@ -76,6 +76,15 @@ export function isDryRunRequested(value: string | undefined) {
   return isProductionSeedConfirmed(value);
 }
 
+// Demo refresh runs on Vercel production builds, or when explicitly requested.
+export function shouldRefreshDemoData(
+  env: Record<string, string | undefined> = process.env,
+) {
+  if (isProductionSeedConfirmed(env.SEED_REFRESH_DYNAMIC)) return true;
+
+  return env.VERCEL === "1" && env.VERCEL_ENV === "production";
+}
+
 export type DatabaseTarget = { host: string; database: string };
 
 /**

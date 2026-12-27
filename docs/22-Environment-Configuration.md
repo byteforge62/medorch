@@ -25,7 +25,8 @@
 | `DEMO_SEED_PASSWORD` | Production seeding | `prisma/seed.production.ts`, `prisma/demo-seed.ts` | Password for newer demo accounts in production seeding; at least 12 characters |
 | `SEED_CONFIRM_PRODUCTION` | Production seeding/bootstrap | `prisma/seed.production.ts`, `scripts/bootstrap-admin.ts` | Must be `true` (or `1`/`yes` for seeding) to acknowledge the target |
 | `SEED_EXPECTED_HOST` | Optional for seeding; required by bootstrap | `prisma/seed-safety.ts`, `scripts/bootstrap-admin.ts` | Expected database host used to reject a mismatched target; production seeding also refuses loopback hosts |
-| `SEED_DRY_RUN` | Optional | `prisma/seed.ts`, `prisma/seed.production.ts` | Requests a dry run whose transaction is rolled back |
+| `SEED_DRY_RUN` | Optional | `prisma/seed.ts`, `prisma/seed.production.ts`, `scripts/refresh-demo-data.ts` | Requests a dry run whose transaction is rolled back |
+| `SEED_REFRESH_DYNAMIC` | Optional | `prisma/seed.production.ts`, `prisma/seed-safety.ts`, `scripts/refresh-demo-data.ts` | Set to `1`/`true` to refresh demo dynamic data. Production Vercel builds run the refresh automatically (`VERCEL_ENV=production`); other builds skip it |
 | `ADMIN_EMAIL` | Bootstrap only | `scripts/bootstrap-admin.ts` | Existing account email to promote to ACTIVE ADMIN |
 
 ## Required for a normal local start
@@ -100,6 +101,15 @@ non-loopback database. It requires `SEED_CONFIRM_PRODUCTION=true` and
 uses `SEED_EXPECTED_HOST` when set to reject a different host. It does not
 create an administrator; it requires an existing ACTIVE admin for attribution.
 See [chapter 24](./24-Deployment.md) for the command.
+
+`npm run db:seed:refresh` (or `db:seed:production -- --refresh`) keeps every
+existing account, identity and ID unchanged and moves only the demo dynamic
+rows to the current day: schedule dates and statuses, equipment maintenance
+dates, room and equipment status, alert timestamps and audit timestamps.
+`npm run build` runs the refresh automatically when `VERCEL_ENV=production`
+(a Vercel production deploy), and `scripts/deploy.sh` runs it after CI passes
+when `DEMO_SEED_PASSWORD` is set. It needs `DATABASE_URL` and
+`DEMO_SEED_PASSWORD` (12+ characters) and honours `SEED_EXPECTED_HOST`.
 
 `scripts/bootstrap-admin.ts` promotes an existing account named by `ADMIN_EMAIL`
 to `ADMIN`, `ACTIVE`, with `approvedAt`. Run it with

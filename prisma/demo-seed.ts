@@ -23,6 +23,7 @@ export type SeedTransactionHost = {
 
 export type SeedSummary = {
   mode: SeedMode;
+  refresh: boolean;
   dryRun: boolean;
   anchor: string;
   adminSource: "demo" | "existing production admin";
@@ -36,6 +37,7 @@ export type SeedSummary = {
 export type DemoSeedOptions = {
   mode?: SeedMode;
   dryRun?: boolean;
+  refresh?: boolean;
   userPassword?: string;
   anchor?: Date;
   client?: SeedTransactionHost;
@@ -139,11 +141,13 @@ function requiredId(
 
 function createSummary(
   mode: SeedMode,
+  refresh: boolean,
   dryRun: boolean,
   anchor: Date,
 ): SeedSummary {
   return {
     mode,
+    refresh,
     dryRun,
     anchor: anchor.toISOString(),
     adminSource: mode === "production" ? "existing production admin" : "demo",
@@ -174,6 +178,7 @@ function skip(
 
 type SeedContext = {
   mode: SeedMode;
+  refresh: boolean;
   anchor: Date;
   summary: SeedSummary;
   adminPasswordHash: string;
@@ -192,6 +197,7 @@ export async function runDemoSeed(
 ): Promise<SeedSummary> {
   const mode = options.mode ?? "development";
   const dryRun = options.dryRun === true;
+  const refresh = options.refresh === true;
 
   if (process.env.NODE_ENV === "production" && mode !== "production") {
     throw new Error(
@@ -206,7 +212,7 @@ export async function runDemoSeed(
   }
 
   const anchor = startOfUtcDay(options.anchor ?? new Date());
-  const summary = createSummary(mode, dryRun, anchor);
+  const summary = createSummary(mode, refresh, dryRun, anchor);
 
   // Hashed before the transaction opens so the write lock is not held during bcrypt
   const demoPasswordHash = await hashPassword(
@@ -225,6 +231,7 @@ export async function runDemoSeed(
       async (tx) => {
         await seedDemoData(tx, {
           mode,
+          refresh,
           anchor,
           summary,
           adminPasswordHash,
@@ -248,8 +255,15 @@ function isUsableProductionPassword(value: string | undefined) {
 }
 
 async function seedDemoData(db: SeedClient, context: SeedContext) {
-  const { mode, anchor, summary } = context;
+  const { mode, refresh, anchor, summary } = context;
   const isProduction = mode === "production";
+
+  // Refresh rewrites only demo-owned dynamic rows (schedules, alerts, audits,
+  // maintenance dates) and leaves accounts, identities and their IDs untouched.
+  const dynamicWriteMode: SeedMode =
+    isProduction && !refresh ? "production" : "development";
+  const demoOwned = (ids: Map<string, string>, kind: string, key: string) =>
+    ids.get(key) === stableId(`${kind}:${key}`);
 
   const userIds = new Map<string, string>();
   const departmentIds = new Map<string, string>();
@@ -628,7 +642,8 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
     });
 
     const decision = planSeedWrite({
-      mode,
+      mode:
+        refresh && existing?.id === expectedId ? "development" : mode,
       existingId: existing?.id,
       expectedId,
     });
@@ -699,7 +714,7 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
   );
 
   // Cancelling first lets a re-run move demo cases without tripping the overlap constraints
-  if (!isProduction) {
+  if (!isProduction || refresh) {
     await db.schedule.updateMany({
       where: { id: { in: demoScheduleIds } },
       data: { status: "CANCELLED" },
@@ -759,8 +774,8 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
       select: { id: true, startTime: true, endTime: true, status: true },
     });
 
-    // Production keeps a demo case where production already placed it
-    if (existingById && isProduction) {
+    // Production keeps a demo case where production already placed it, unless refreshing dates
+    if (existingById && isProduction && !refresh) {
       tally(summary, "reused", "schedules");
       scheduleIds.set(schedule.key, existingById.id);
       recordIds.set(schedule.key, existingById.id);
@@ -916,7 +931,7 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
       });
 
       const decision = planSeedWrite({
-        mode,
+        mode: dynamicWriteMode,
         existingId: existing?.id,
         expectedId,
         allowForeignId: true,
@@ -971,7 +986,7 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
       });
 
       const decision = planSeedWrite({
-        mode,
+        mode: dynamicWriteMode,
         existingId: existing?.id,
         expectedId,
         allowForeignId: true,
@@ -1018,7 +1033,7 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
       });
 
       const decision = planSeedWrite({
-        mode,
+        mode: dynamicWriteMode,
         existingId: existing?.id,
         expectedId: id,
         allowForeignId: true,
@@ -1048,9 +1063,15 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
     }
   }
 
-  // Resource status is only synced for rows this seed created in production
+  // Resource status is synced for demo-owned rows; production refresh may also update them
   for (const room of DEMO_SEED_CONFIG.rooms) {
-    if (isProduction && !createdRooms.has(room.key)) continue;
+    if (
+      isProduction &&
+      !createdRooms.has(room.key) &&
+      !(refresh && demoOwned(roomIds, "room", room.key))
+    ) {
+      continue;
+    }
 
     const id = requiredId(roomIds, room.key, "room");
 
@@ -1063,7 +1084,13 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
   }
 
   for (const equipment of DEMO_SEED_CONFIG.equipment) {
-    if (isProduction && !createdEquipment.has(equipment.key)) continue;
+    if (
+      isProduction &&
+      !createdEquipment.has(equipment.key) &&
+      !(refresh && demoOwned(equipmentIds, "equipment", equipment.key))
+    ) {
+      continue;
+    }
 
     const id = requiredId(equipmentIds, equipment.key, "equipment");
 
@@ -1096,7 +1123,7 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
     });
 
     const decision = planSeedWrite({
-      mode,
+      mode: dynamicWriteMode,
       existingId: existing?.id,
       expectedId: id,
       allowForeignId: true,
@@ -1157,7 +1184,7 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
     });
 
     const decision = planSeedWrite({
-      mode,
+      mode: dynamicWriteMode,
       existingId: existing?.id,
       expectedId: id,
       allowForeignId: true,
@@ -1204,6 +1231,7 @@ export function printSeedSummary(summary: SeedSummary) {
 
   console.log({
     mode: summary.mode,
+    refresh: summary.refresh,
     anchor: summary.anchor,
     admin: summary.adminSource,
     created: summary.created,
