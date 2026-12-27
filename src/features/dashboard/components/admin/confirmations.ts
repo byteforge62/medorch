@@ -7,6 +7,7 @@ export type TeamConfirmationSummary = {
   rejected: number;
   pendingNames: string[];
   rejectedNames: string[];
+  rejectedDetails: string[];
 };
 
 export function confirmationStatusFor(
@@ -29,6 +30,7 @@ export function summarizeTeamConfirmations(
     rejected: 0,
     pendingNames: [],
     rejectedNames: [],
+    rejectedDetails: [],
   };
 
   if (!detail) return summary;
@@ -49,6 +51,10 @@ export function summarizeTeamConfirmations(
     } else if (status === 'REJECTED') {
       summary.rejected += 1;
       summary.rejectedNames.push(name);
+      const note = detail.confirmations?.find(
+        (confirmation) => confirmation.userId === userId,
+      )?.note;
+      summary.rejectedDetails.push(note ? `${name}: ${note}` : name);
     } else {
       summary.pending += 1;
       summary.pendingNames.push(name);

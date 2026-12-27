@@ -629,7 +629,7 @@ export function SurgicalScheduleTimeline({
 
                 {selectedSummary && selectedSummary.rejected > 0 ? (
                   <p className="bg-danger-soft text-danger border-danger/20 border-t px-4 py-2.5 text-[11px] font-medium">
-                    Unavailable: {selectedSummary.rejectedNames.join(', ')}.
+                    Unavailable: {selectedSummary.rejectedDetails.join('; ')}.
                   </p>
                 ) : null}
               </article>

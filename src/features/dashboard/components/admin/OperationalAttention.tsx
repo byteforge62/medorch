@@ -145,7 +145,7 @@ export function OperationalAttention({
           id: `confirmation-rejected-${schedule.id}`,
           source: 'Staff unavailable',
           title: `${schedule.procedure}: ${summary.rejected} of ${summary.total} unavailable`,
-          detail: `${summary.rejectedNames.join(', ')} · ${slot}`,
+          detail: `${summary.rejectedDetails.join('; ')} · ${slot}`,
           href: `/schedules/${schedule.id}`,
           tone: 'critical',
         });

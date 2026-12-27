@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { apiClient, ApiClientError } from '@/lib/api/client';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -58,17 +58,14 @@ export function ScheduleConfirmationActions({
   compact?: boolean;
 }) {
   const toast = useToast();
+  const reasonId = useId();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [isDeclining, setIsDeclining] = useState(false);
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState('');
 
-  const submit = async (next: 'CONFIRMED' | 'REJECTED') => {
-    if (next === 'REJECTED') {
-      const confirmed = window.confirm(
-        'Mark yourself unavailable for this case? The admin team will be notified.',
-      );
-      if (!confirmed) return;
-    }
-
+  const submit = async (next: 'CONFIRMED' | 'REJECTED', note?: string) => {
     const previousStatus = status;
 
     // Show the new answer at once; roll it back if the server rejects it
@@ -79,6 +76,7 @@ export function ScheduleConfirmationActions({
     try {
       await apiClient.post(`/api/schedules/${scheduleId}/confirmations`, {
         status: next,
+        ...(note ? { note } : {}),
       });
 
       toast.success(
@@ -86,6 +84,11 @@ export function ScheduleConfirmationActions({
           ? 'Availability confirmed.'
           : 'Marked unavailable. The admin team was notified.',
       );
+      if (next === 'REJECTED') {
+        setIsDeclining(false);
+        setReason('');
+        setReasonError('');
+      }
       window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
       onUpdated?.(next);
     } catch (caught: unknown) {
@@ -101,6 +104,19 @@ export function ScheduleConfirmationActions({
     }
   };
 
+  const handleDecline = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = reason.trim();
+
+    if (!trimmed) {
+      setReasonError('Please give a short reason for the admin team.');
+      return;
+    }
+
+    setReasonError('');
+    void submit('REJECTED', trimmed);
+  };
+
   return (
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -108,8 +124,8 @@ export function ScheduleConfirmationActions({
           type="button"
           size="sm"
           variant={status === 'CONFIRMED' ? 'secondary' : 'primary'}
-          isLoading={isSubmitting}
-          disabled={status === 'CONFIRMED'}
+          isLoading={isSubmitting && !isDeclining}
+          disabled={status === 'CONFIRMED' || isSubmitting}
           aria-label={
             scheduleLabel
               ? `Confirm availability for ${scheduleLabel}`
@@ -118,6 +134,8 @@ export function ScheduleConfirmationActions({
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
+            setIsDeclining(false);
+            setReasonError('');
             void submit('CONFIRMED');
           }}
         >
@@ -128,6 +146,7 @@ export function ScheduleConfirmationActions({
           size="sm"
           variant="outline"
           disabled={isSubmitting || status === 'REJECTED'}
+          aria-expanded={isDeclining}
           aria-label={
             scheduleLabel
               ? `Mark unavailable for ${scheduleLabel}`
@@ -136,12 +155,80 @@ export function ScheduleConfirmationActions({
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
-            void submit('REJECTED');
+            setError('');
+            setReasonError('');
+            setIsDeclining(true);
           }}
         >
           {compact ? 'Unavailable' : 'Not available'}
         </Button>
       </div>
+
+      {isDeclining && status !== 'REJECTED' ? (
+        <form
+          onSubmit={handleDecline}
+          className="border-rule bg-surface-subtle/50 mt-2 max-w-sm space-y-1.5 rounded-[10px] border p-2.5"
+        >
+          <label
+            htmlFor={reasonId}
+            className="text-ink-secondary block text-[11px] font-semibold"
+          >
+            Why can you not attend?
+          </label>
+          <textarea
+            id={reasonId}
+            name="confirmation-reason"
+            value={reason}
+            onChange={(event) => {
+              setReason(event.target.value);
+              if (reasonError) setReasonError('');
+            }}
+            rows={2}
+            maxLength={500}
+            autoFocus
+            required
+            placeholder={
+              scheduleLabel
+                ? `Reason for ${scheduleLabel}`
+                : 'For example: illness, emergency leave'
+            }
+            className="border-rule bg-sheet text-ink placeholder:text-ink-subtle focus:border-primary focus-visible:outline-primary w-full resize-y rounded-[8px] border px-2.5 py-1.5 text-[12px] leading-snug focus-visible:outline-2 focus-visible:outline-offset-1"
+          />
+          <p className="text-ink-muted text-[10.5px]">
+            The admin team sees this reason in the notification and on the
+            schedule.
+          </p>
+          {reasonError ? (
+            <p role="alert" className="text-danger text-[11px]">
+              {reasonError}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              type="submit"
+              size="sm"
+              variant="outline"
+              isLoading={isSubmitting}
+            >
+              Send not available
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={isSubmitting}
+              onClick={() => {
+                setIsDeclining(false);
+                setReason('');
+                setReasonError('');
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      ) : null}
+
       {error ? (
         <p role="alert" className="text-danger mt-1.5 text-[11px]">
           {error}
