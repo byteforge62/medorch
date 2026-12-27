@@ -20,6 +20,7 @@ import { Field, Select, TextInput, Textarea } from '@/components/ui/Input';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 
 type AlertType = 'SCHEDULE' | 'RESOURCE' | 'SYSTEM' | 'MAINTENANCE';
 type AlertSeverity = 'INFO' | 'WARNING' | 'CRITICAL';
@@ -269,34 +270,39 @@ export function AlertsWorkspace() {
   }, [requestAlerts]);
 
   const loadAlerts = useCallback(
-    async (initial = false) => {
+    async (initial = false, silent = false) => {
       if (initial) {
         setLoading(true);
-      } else {
+      } else if (!silent) {
         setRefreshing(true);
       }
-
-      setError('');
 
       try {
         const data = await requestAlerts();
         setAlerts(data ?? []);
+        setError('');
       } catch (loadError) {
-        setError(
-          loadError instanceof ApiClientError
-            ? loadError.message
-            : 'Failed to load alerts.',
-        );
+        if (!silent) {
+          setError(
+            loadError instanceof ApiClientError
+              ? loadError.message
+              : 'Failed to load alerts.',
+          );
+        }
       } finally {
         if (initial) {
           setLoading(false);
-        } else {
+        } else if (!silent) {
           setRefreshing(false);
         }
       }
     },
     [requestAlerts],
   );
+
+  useAutoRefresh(() => {
+    void loadAlerts(false, true);
+  });
 
   const orderedAlerts = useMemo(
     () =>

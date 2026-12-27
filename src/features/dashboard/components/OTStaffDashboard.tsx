@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { apiClient, ApiClientError } from '@/lib/api/client';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import { ALERT_SEVERITY } from '@/lib/operational-status';
 import { EQUIPMENT_STATUS } from '@/lib/operational-status';
 import type { EquipmentStatusValue } from '@/lib/operational-status';
@@ -219,6 +220,17 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
   const [equipmentRows, setEquipmentRows] = useState<TheatreEquipmentRow[]>([]);
   const [equipmentLoading, setEquipmentLoading] = useState(true);
   const [equipmentError, setEquipmentError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [clockMs, setClockMs] = useState(0);
+
+  useAutoRefresh(() => setReloadKey((key) => key + 1));
+
+  useEffect(() => {
+    const update = () => setClockMs(Date.now());
+    update();
+    const timer = window.setInterval(update, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -253,7 +265,7 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const todayKey = localTodayKey();
 
@@ -340,7 +352,7 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
     return () => {
       cancelled = true;
     };
-  }, [today]);
+  }, [today, reloadKey]);
 
   const theatres = useMemo(() => {
     const map = new Map<
@@ -425,12 +437,12 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   function timeAgo(value: string) {
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-    const minutes = Math.round((Date.now() - date.getTime()) / 60_000);
+    if (Number.isNaN(date.getTime()) || !clockMs) return '';
+    const minutes = Math.round((clockMs - date.getTime()) / 60_000);
     if (minutes < 1) return 'Just now';
     if (minutes < 60) return `${minutes} min ago`;
     const hours = Math.round(minutes / 60);

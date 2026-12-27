@@ -10,6 +10,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import {
   ScheduleStatusBadge,
   SchedulePriorityBadge,
@@ -236,6 +237,14 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
       toast.error(msg);
     }
   };
+
+  // Other staff can confirm or reject while this page is open
+  useAutoRefresh(() => {
+    if (actionLoading) return;
+    void loadSchedule().catch(() => {
+      // A failed background refresh keeps the last good view on screen
+    });
+  });
 
   useEffect(() => {
     let cancelled = false;

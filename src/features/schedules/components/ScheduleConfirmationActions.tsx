@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { apiClient, ApiClientError } from '@/lib/api/client';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
+import { DATA_CHANGED_EVENT } from '@/lib/hooks/useAutoRefresh';
 
 export type ConfirmationStatus = 'PENDING' | 'CONFIRMED' | 'REJECTED';
 
@@ -79,6 +80,7 @@ export function ScheduleConfirmationActions({
           ? 'Availability confirmed.'
           : 'Marked unavailable. The admin team was notified.',
       );
+      window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
       onUpdated?.(next);
     } catch (caught: unknown) {
       const message =

@@ -16,8 +16,8 @@ import {
 
 import { ScheduleStatusBadge } from '@/features/schedules/components/ScheduleStatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { apiClient } from '@/lib/api/client';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import { useToast } from '@/components/ui/ToastProvider';
 import { ALERT_SEVERITY } from '@/lib/operational-status';
 
@@ -203,6 +203,9 @@ export function PatientDashboard({ userName }: { userName?: string }) {
   const [busyAlertId, setBusyAlertId] = useState<string | null>(null);
   const [alertActionError, setAlertActionError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useAutoRefresh(() => setReloadKey((key) => key + 1));
 
   const loadAppointments = useCallback(async () => {
     setLoading(true);
@@ -243,7 +246,10 @@ export function PatientDashboard({ userName }: { userName?: string }) {
     async function load() {
       try {
         const data = await apiClient.get<PatientPortal>('/api/me/appointments');
-        if (!cancelled) setPatient(data);
+        if (!cancelled) {
+          setPatient(data);
+          setError(null);
+        }
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -258,7 +264,10 @@ export function PatientDashboard({ userName }: { userName?: string }) {
 
       try {
         const data = await apiClient.get<PatientAlert[]>('/api/alerts');
-        if (!cancelled) setAlerts(Array.isArray(data) ? data : []);
+        if (!cancelled) {
+          setAlerts(Array.isArray(data) ? data : []);
+          setAlertsError(null);
+        }
       } catch (err) {
         if (!cancelled) {
           setAlertsError(
@@ -277,7 +286,7 @@ export function PatientDashboard({ userName }: { userName?: string }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);

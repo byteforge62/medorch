@@ -63,35 +63,51 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 // Concurrent GETs for the same key share one in-flight request
 const inflightGets = new Map<string, Promise<unknown>>();
 
+// Writes invalidate shared reads so no view reuses a pre-change response
+function clearInflightGets() {
+  inflightGets.clear();
+}
+
 function getShared<T>(url: string, options?: RequestInit): Promise<T> {
   const key = `${url}|${JSON.stringify(options?.headers ?? {})}`;
   const existing = inflightGets.get(key);
   if (existing) return existing as Promise<T>;
 
-  const pending = request<T>(url, { ...options, method: 'GET' }).finally(() => {
+  const pending = request<T>(url, {
+    ...options,
+    method: 'GET',
+    cache: 'no-store',
+  }).finally(() => {
     inflightGets.delete(key);
   });
   inflightGets.set(key, pending);
   return pending;
 }
 
+function write<T>(
+  url: string,
+  method: 'POST' | 'PATCH' | 'DELETE',
+  body?: unknown,
+  options?: RequestInit,
+): Promise<T> {
+  clearInflightGets();
+
+  return request<T>(url, {
+    ...options,
+    method,
+    body: body ? JSON.stringify(body) : undefined,
+  }).finally(clearInflightGets);
+}
+
 export const apiClient = {
   get: <T>(url: string, options?: RequestInit) => getShared<T>(url, options),
 
   post: <T>(url: string, body?: unknown, options?: RequestInit) =>
-    request<T>(url, {
-      ...options,
-      method: 'POST',
-      body: body ? JSON.stringify(body) : undefined,
-    }),
+    write<T>(url, 'POST', body, options),
 
   patch: <T>(url: string, body?: unknown, options?: RequestInit) =>
-    request<T>(url, {
-      ...options,
-      method: 'PATCH',
-      body: body ? JSON.stringify(body) : undefined,
-    }),
+    write<T>(url, 'PATCH', body, options),
 
   delete: <T>(url: string, options?: RequestInit) =>
-    request<T>(url, { ...options, method: 'DELETE' }),
+    write<T>(url, 'DELETE', undefined, options),
 };

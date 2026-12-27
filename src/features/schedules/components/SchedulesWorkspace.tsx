@@ -11,6 +11,7 @@ import React, {
 import { useRouter } from 'next/navigation';
 import { CheckCircle } from '@phosphor-icons/react';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 
 import type {
   ScheduleWorkspaceData,
@@ -305,6 +306,13 @@ export function SchedulesWorkspace({
   const refresh = useCallback(() => {
     startRefresh(() => router.refresh());
   }, [router, startRefresh]);
+
+  // Quietly re-read server data so confirmations and edits from other users appear
+  useAutoRefresh(() => {
+    if (!isFormOpen) {
+      router.refresh();
+    }
+  });
 
   const daySchedules = useMemo(
     () =>

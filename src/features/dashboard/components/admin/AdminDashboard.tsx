@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
@@ -13,6 +13,7 @@ import {
 
 import { apiClient, ApiClientError } from '@/lib/api/client';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 
 import { MetricCard } from '@/features/dashboard/components/cards';
 import { DashboardSkeleton, Panel, PanelError, PanelHeader } from '@/features/dashboard/components/admin/DashboardPrimitives';
@@ -129,6 +130,7 @@ export function AdminDashboard() {
   const [busyAlertId, setBusyAlertId] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
   const [busyNotificationId, setBusyNotificationId] = useState<string | null>(null);
+  const silentRefreshRef = useRef(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
@@ -141,7 +143,7 @@ export function AdminDashboard() {
     async function load() {
       if (reloadKey === 0) {
         setLoading(true);
-      } else {
+      } else if (!silentRefreshRef.current) {
         setRefreshing(true);
       }
 
@@ -203,6 +205,7 @@ export function AdminDashboard() {
         auditTotal: auditData?.pagination.total ?? 0,
       });
       setErrors(nextErrors);
+      silentRefreshRef.current = false;
       setLoading(false);
       setRefreshing(false);
     }
@@ -214,7 +217,16 @@ export function AdminDashboard() {
     };
   }, [reloadKey]);
 
-  const refresh = useCallback(() => setReloadKey((key) => key + 1), []);
+  const refresh = useCallback(() => {
+    silentRefreshRef.current = false;
+    setReloadKey((key) => key + 1);
+  }, []);
+
+  // Polls and focus changes refresh quietly without blanking the picture
+  useAutoRefresh(() => {
+    silentRefreshRef.current = true;
+    setReloadKey((key) => key + 1);
+  });
 
   const stats = useMemo(() => {
     const todayKey = dateKey(now);

@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import {
   Bell,
   CalendarCheck,
@@ -152,6 +153,9 @@ export function DoctorDashboard({ userName }: { userName: string }) {
   const [alertActionError, setAlertActionError] = useState('');
   const toast = useToast();
   const userId = session?.user?.id;
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useAutoRefresh(() => setReloadKey((key) => key + 1));
 
   useEffect(() => {
     let cancelled = false;
@@ -184,7 +188,7 @@ export function DoctorDashboard({ userName }: { userName: string }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   // Own profile only, matched inside the directory the clinician may read
   useEffect(() => {
@@ -214,7 +218,7 @@ export function DoctorDashboard({ userName }: { userName: string }) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, reloadKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -244,7 +248,7 @@ export function DoctorDashboard({ userName }: { userName: string }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   async function markAlertRead(id: string) {
     setBusyAlertId(id);
