@@ -24,6 +24,7 @@ import {
 } from '@/features/dashboard/components/admin/format';
 import { summarizeTeamConfirmations } from '@/features/dashboard/components/admin/confirmations';
 import { AlertCard } from '@/features/dashboard/components/cards';
+import { EquipmentVisual } from '@/features/equipment/components/EquipmentVisual';
 import type {
   AlertRecord,
   DashboardErrors,
@@ -41,6 +42,7 @@ type AttentionItem = {
   detail: string;
   href: string;
   tone: 'critical' | 'warning' | 'info';
+  equipment?: { name: string; category: string };
 };
 
 const toneStyles = {
@@ -184,6 +186,7 @@ export function OperationalAttention({
           }`,
           href: '/equipment',
           tone: isOverdue ? 'critical' : 'warning',
+          equipment: { name: item.name, category: item.category },
         });
       } else if (due !== null && due <= dueSoon) {
         result.push({
@@ -195,6 +198,7 @@ export function OperationalAttention({
           )}`,
           href: '/equipment',
           tone: 'warning',
+          equipment: { name: item.name, category: item.category },
         });
       }
     }
@@ -306,7 +310,14 @@ export function OperationalAttention({
                 key={item.id}
                 compact
                 icon={
-                  item.source === 'Critical alert' ||
+                  item.equipment ? (
+                    <EquipmentVisual
+                      name={item.equipment.name}
+                      category={item.equipment.category}
+                      variant="mini"
+                      className="h-7 w-7 rounded-[9px]"
+                    />
+                  ) : item.source === 'Critical alert' ||
                   item.source === 'Staff unavailable' ? (
                     <Warning size={14} weight="fill" aria-hidden="true" />
                   ) : item.source === 'Delayed case' ? (

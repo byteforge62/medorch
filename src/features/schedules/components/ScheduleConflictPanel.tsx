@@ -8,6 +8,7 @@ import {
 } from '@phosphor-icons/react';
 
 import type { ScheduleConflict } from '@/features/schedules/lib/schedule-conflicts';
+import { EquipmentVisual } from '@/features/equipment/components/EquipmentVisual';
 import type { WorkspaceSchedule } from '@/types/schedule-workspace.types';
 
 function conflictGroup(
@@ -30,6 +31,15 @@ function ConflictRow({
     (schedule) => schedule.id === conflict.scheduleIds[0],
   );
   const confirmed = conflict.severity === 'CONFIRMED';
+  const equipment =
+    conflict.kind === 'EQUIPMENT' && conflict.resourceLabel
+      ? (schedules
+          .flatMap((schedule) => schedule.equipment)
+          .find(
+            (assignment) =>
+              assignment.equipment.name === conflict.resourceLabel,
+          )?.equipment ?? null)
+      : null;
 
   return (
     <li>
@@ -42,18 +52,27 @@ function ConflictRow({
             : 'border-warning/15 hover:bg-warning-soft/35'
         }`}
       >
-        <span
-          className={`mt-0.5 shrink-0 ${
-            confirmed ? 'text-danger' : 'text-warning'
-          }`}
-          aria-hidden="true"
-        >
-          {confirmed ? (
-            <WarningCircle size={16} weight="bold" />
-          ) : (
-            <Warning size={16} weight="bold" />
-          )}
-        </span>
+        {equipment ? (
+          <EquipmentVisual
+            name={equipment.name}
+            category={equipment.category}
+            variant="mini"
+            className="border-rule mt-0.5 h-9 w-11 shrink-0 rounded-[8px] border"
+          />
+        ) : (
+          <span
+            className={`mt-0.5 shrink-0 ${
+              confirmed ? 'text-danger' : 'text-warning'
+            }`}
+            aria-hidden="true"
+          >
+            {confirmed ? (
+              <WarningCircle size={16} weight="bold" />
+            ) : (
+              <Warning size={16} weight="bold" />
+            )}
+          </span>
+        )}
 
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">

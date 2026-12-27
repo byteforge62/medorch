@@ -628,6 +628,8 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
   );
   const myConfirmationStatus: ConfirmationStatus =
     currentTeamMember?.confirmation?.status ?? 'PENDING';
+  const selectedEquipment =
+    availableEquipment.find((item) => item.id === selectedEquipmentId) ?? null;
   const isTerminalCase =
     schedule.status === 'COMPLETED' || schedule.status === 'CANCELLED';
   const confirmationSummary = {
@@ -1321,33 +1323,53 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
             )}
 
             {isAdmin ? (
-              <div className="border-rule-soft flex gap-2 border-t px-4 py-3">
-                <label className="min-w-0 flex-1">
-                  <span className="sr-only">Available equipment</span>
-                  <select
-                    value={selectedEquipmentId}
-                    onChange={(event) =>
-                      setSelectedEquipmentId(event.target.value)
-                    }
-                    className="control text-ink h-9 w-full px-2.5 text-[11.5px] outline-none"
+              <>
+                {selectedEquipment ? (
+                  <div className="border-rule-soft flex items-center gap-2.5 border-t px-4 py-2.5">
+                    <EquipmentVisual
+                      name={selectedEquipment.name}
+                      category={selectedEquipment.category}
+                      variant="thumb"
+                      className="border-rule h-10 w-14 shrink-0 rounded-[8px] border"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-ink truncate text-[12px] font-medium">
+                        {selectedEquipment.name}
+                      </p>
+                      <p className="text-ink-subtle truncate text-[11px]">
+                        {selectedEquipment.category}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
+                <div className="border-rule-soft flex gap-2 border-t px-4 py-3">
+                  <label className="min-w-0 flex-1">
+                    <span className="sr-only">Available equipment</span>
+                    <select
+                      value={selectedEquipmentId}
+                      onChange={(event) =>
+                        setSelectedEquipmentId(event.target.value)
+                      }
+                      className="control text-ink h-9 w-full px-2.5 text-[11.5px] outline-none"
+                    >
+                      <option value="">Select equipment</option>
+                      {availableEquipment.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name} · {item.category}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!selectedEquipmentId || actionLoading}
+                    onClick={() => void handleAssignEquipment()}
                   >
-                    <option value="">Select equipment</option>
-                    {availableEquipment.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name} · {item.category}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={!selectedEquipmentId || actionLoading}
-                  onClick={() => void handleAssignEquipment()}
-                >
-                  Assign
-                </Button>
-              </div>
+                    Assign
+                  </Button>
+                </div>
+              </>
             ) : null}
           </section>
         </aside>

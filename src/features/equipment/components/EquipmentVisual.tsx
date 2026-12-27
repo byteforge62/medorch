@@ -1,18 +1,10 @@
 'use client';
 
 import React, { useId } from 'react';
-
-export type EquipmentKind =
-  | 'anaesthesia'
-  | 'light'
-  | 'suction'
-  | 'drill'
-  | 'monitor'
-  | 'defibrillator'
-  | 'microscope'
-  | 'ultrasound'
-  | 'sterilizer'
-  | 'generic';
+import {
+  equipmentKindFor,
+  type EquipmentKind,
+} from '@/features/equipment/lib/equipment-kind';
 
 type Palette = {
   from: string;
@@ -83,22 +75,6 @@ const PALETTES: Record<EquipmentKind, Palette> = {
     ring: '#CBD5E1',
   },
 };
-
-export function equipmentKindFor(name: string, category: string): EquipmentKind {
-  const text = `${name} ${category}`.toLowerCase();
-
-  if (/anaesth|anesth/.test(text)) return 'anaesthesia';
-  if (/light|lamp|luminaire/.test(text)) return 'light';
-  if (/suction|aspirat/.test(text)) return 'suction';
-  if (/drill|orthop/.test(text)) return 'drill';
-  if (/defib|shock/.test(text)) return 'defibrillator';
-  if (/microscope|neuro/.test(text)) return 'microscope';
-  if (/ultrasound|sono|echo|imaging/.test(text)) return 'ultrasound';
-  if (/steril|autoclave/.test(text)) return 'sterilizer';
-  if (/monitor|cardiac|vital|ecg/.test(text)) return 'monitor';
-
-  return 'generic';
-}
 
 function IllustrationArt({ kind }: { kind: EquipmentKind }) {
   switch (kind) {
@@ -339,6 +315,7 @@ export function EquipmentVisual({
       preserveAspectRatio="xMidYMid slice"
       role="img"
       aria-label={`${name} appearance`}
+      data-equipment-kind={kind}
       className={`block ${className}`}
     >
       <defs>

@@ -385,6 +385,24 @@ export function EquipmentManagement() {
               </p>
             ) : null}
 
+            <div className="border-rule bg-surface-subtle flex items-center gap-3 overflow-hidden rounded-[12px] border p-3">
+              <EquipmentVisual
+                name={form.name || 'New equipment'}
+                category={form.category}
+                variant="thumb"
+                className="border-rule h-16 w-24 shrink-0 rounded-[9px] border"
+              />
+              <div className="min-w-0">
+                <p className="text-ink truncate text-[12.5px] font-semibold">
+                  {form.name || 'New equipment'}
+                </p>
+                <p className="text-ink-muted mt-0.5 text-[11px]">
+                  Illustration preview. The name or category changes the
+                  drawing everywhere this item appears.
+                </p>
+              </div>
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Name" htmlFor="equipment-name" required>
                 <TextInput
