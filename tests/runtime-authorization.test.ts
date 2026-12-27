@@ -242,6 +242,7 @@ describe('runtime authorization', () => {
       { method: 'GET' as const, path: '/api/departments' },
       { method: 'GET' as const, path: '/api/me/appointments' },
       { method: 'GET' as const, path: '/api/me/staff-schedules' },
+      { method: 'GET' as const, path: '/api/live/version' },
       {
         method: 'GET' as const,
         path: '/api/schedules/7f3c9b52-8a41-4d6e-9c07-2b5f1e8d3a64',
@@ -749,5 +750,60 @@ describe('runtime authorization', () => {
     expect(String(invalidBody.message).toLowerCase()).toContain(
       'invalid schedule status transition',
     );
+  });
+
+  test('live version endpoint returns a version that changes after a confirmation write', async () => {
+    const doctorToken = tokens.doctor.sessionToken;
+
+    const schedulesRes = await authenticatedFetch(
+      doctorToken,
+      '/api/me/schedules',
+      { method: 'GET' },
+    );
+    expect(schedulesRes.status).toBe(200);
+
+    const schedules = (await schedulesRes.json()) as Array<{
+      id: string;
+      status: string;
+      confirmation?: { status?: string } | null;
+    }>;
+    const target = schedules.find(
+      (schedule) =>
+        schedule.status !== 'COMPLETED' &&
+        schedule.status !== 'CANCELLED' &&
+        schedule.confirmation?.status !== 'CONFIRMED',
+    );
+    expect(target).toBeDefined();
+    if (!target) return;
+
+    const beforeRes = await authenticatedFetch(
+      doctorToken,
+      '/api/live/version',
+      { method: 'GET' },
+    );
+    expect(beforeRes.status).toBe(200);
+    const before = (await beforeRes.json()) as { version?: unknown };
+    expect(typeof before.version).toBe('string');
+    expect(String(before.version).length).toBeGreaterThan(0);
+
+    const confirmRes = await authenticatedFetch(
+      doctorToken,
+      `/api/schedules/${target.id}/confirmations`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ status: 'CONFIRMED' }),
+      },
+    );
+    expect(confirmRes.status).toBe(200);
+
+    const afterRes = await authenticatedFetch(
+      doctorToken,
+      '/api/live/version',
+      { method: 'GET' },
+    );
+    expect(afterRes.status).toBe(200);
+    const after = (await afterRes.json()) as { version?: unknown };
+    expect(typeof after.version).toBe('string');
+    expect(after.version).not.toBe(before.version);
   });
 });
