@@ -349,6 +349,10 @@ export type $VerificationEmailRequestPayload<ExtArgs extends runtime.Types.Exten
     emailHash: string
     ipHash: string
     createdAt: Date
+    /**
+     * EMAIL_VERIFICATION, PASSWORD_RESET or LOGIN_ATTEMPT. Limits are counted
+     * per purpose, so one flow cannot exhaust another's allowance.
+     */
     purpose: string
   }, ExtArgs["result"]["verificationEmailRequest"]>
   composites: {}

@@ -621,6 +621,9 @@ export type $ScheduleEquipmentPayload<ExtArgs extends runtime.Types.Extensions.I
     scheduleId: string
     equipmentId: string
     assignedAt: Date
+    /**
+     * Null while the equipment is still claimed by this case.
+     */
     releasedAt: Date | null
   }, ExtArgs["result"]["scheduleEquipment"]>
   composites: {}

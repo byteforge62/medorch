@@ -268,6 +268,7 @@ export type ScheduleWhereInput = {
   surgeon?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   staff?: Prisma.ScheduleStaffListRelationFilter
+  confirmations?: Prisma.ScheduleConfirmationListRelationFilter
   equipment?: Prisma.ScheduleEquipmentListRelationFilter
   notes?: Prisma.ScheduleNoteListRelationFilter
   alerts?: Prisma.AlertListRelationFilter
@@ -295,6 +296,7 @@ export type ScheduleOrderByWithRelationInput = {
   surgeon?: Prisma.UserOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
   staff?: Prisma.ScheduleStaffOrderByRelationAggregateInput
+  confirmations?: Prisma.ScheduleConfirmationOrderByRelationAggregateInput
   equipment?: Prisma.ScheduleEquipmentOrderByRelationAggregateInput
   notes?: Prisma.ScheduleNoteOrderByRelationAggregateInput
   alerts?: Prisma.AlertOrderByRelationAggregateInput
@@ -325,6 +327,7 @@ export type ScheduleWhereUniqueInput = Prisma.AtLeast<{
   surgeon?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   staff?: Prisma.ScheduleStaffListRelationFilter
+  confirmations?: Prisma.ScheduleConfirmationListRelationFilter
   equipment?: Prisma.ScheduleEquipmentListRelationFilter
   notes?: Prisma.ScheduleNoteListRelationFilter
   alerts?: Prisma.AlertListRelationFilter
@@ -389,6 +392,7 @@ export type ScheduleCreateInput = {
   surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
@@ -411,6 +415,7 @@ export type ScheduleUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
@@ -433,6 +438,7 @@ export type ScheduleUpdateInput = {
   surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
@@ -455,6 +461,7 @@ export type ScheduleUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
@@ -815,6 +822,20 @@ export type ScheduleUpdateOneRequiredWithoutStaffNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ScheduleUpdateToOneWithWhereWithoutStaffInput, Prisma.ScheduleUpdateWithoutStaffInput>, Prisma.ScheduleUncheckedUpdateWithoutStaffInput>
 }
 
+export type ScheduleCreateNestedOneWithoutConfirmationsInput = {
+  create?: Prisma.XOR<Prisma.ScheduleCreateWithoutConfirmationsInput, Prisma.ScheduleUncheckedCreateWithoutConfirmationsInput>
+  connectOrCreate?: Prisma.ScheduleCreateOrConnectWithoutConfirmationsInput
+  connect?: Prisma.ScheduleWhereUniqueInput
+}
+
+export type ScheduleUpdateOneRequiredWithoutConfirmationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ScheduleCreateWithoutConfirmationsInput, Prisma.ScheduleUncheckedCreateWithoutConfirmationsInput>
+  connectOrCreate?: Prisma.ScheduleCreateOrConnectWithoutConfirmationsInput
+  upsert?: Prisma.ScheduleUpsertWithoutConfirmationsInput
+  connect?: Prisma.ScheduleWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ScheduleUpdateToOneWithWhereWithoutConfirmationsInput, Prisma.ScheduleUpdateWithoutConfirmationsInput>, Prisma.ScheduleUncheckedUpdateWithoutConfirmationsInput>
+}
+
 export type ScheduleCreateNestedOneWithoutEquipmentInput = {
   create?: Prisma.XOR<Prisma.ScheduleCreateWithoutEquipmentInput, Prisma.ScheduleUncheckedCreateWithoutEquipmentInput>
   connectOrCreate?: Prisma.ScheduleCreateOrConnectWithoutEquipmentInput
@@ -875,6 +896,7 @@ export type ScheduleCreateWithoutCreatedByInput = {
   otRoom: Prisma.OTRoomCreateNestedOneWithoutSchedulesInput
   surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
@@ -896,6 +918,7 @@ export type ScheduleUncheckedCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
@@ -927,6 +950,7 @@ export type ScheduleCreateWithoutSurgeonInput = {
   otRoom: Prisma.OTRoomCreateNestedOneWithoutSchedulesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
@@ -948,6 +972,7 @@ export type ScheduleUncheckedCreateWithoutSurgeonInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
@@ -1032,6 +1057,7 @@ export type ScheduleCreateWithoutPatientInput = {
   surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
@@ -1053,6 +1079,7 @@ export type ScheduleUncheckedCreateWithoutPatientInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
@@ -1100,6 +1127,7 @@ export type ScheduleCreateWithoutDepartmentInput = {
   surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
@@ -1121,6 +1149,7 @@ export type ScheduleUncheckedCreateWithoutDepartmentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
@@ -1168,6 +1197,7 @@ export type ScheduleCreateWithoutOtRoomInput = {
   surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
@@ -1189,6 +1219,7 @@ export type ScheduleUncheckedCreateWithoutOtRoomInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
@@ -1236,6 +1267,7 @@ export type ScheduleCreateWithoutStaffInput = {
   otRoom: Prisma.OTRoomCreateNestedOneWithoutSchedulesInput
   surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
@@ -1257,6 +1289,7 @@ export type ScheduleUncheckedCreateWithoutStaffInput = {
   clinicalNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
@@ -1294,6 +1327,7 @@ export type ScheduleUpdateWithoutStaffInput = {
   otRoom?: Prisma.OTRoomUpdateOneRequiredWithoutSchedulesNestedInput
   surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
@@ -1315,6 +1349,111 @@ export type ScheduleUncheckedUpdateWithoutStaffInput = {
   clinicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
+  equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
+  notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
+}
+
+export type ScheduleCreateWithoutConfirmationsInput = {
+  id?: string
+  procedure: string
+  scheduledDate: Date | string
+  startTime: Date | string
+  endTime: Date | string
+  status?: $Enums.ScheduleStatus
+  priority?: $Enums.SchedulePriority
+  clinicalNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  patient: Prisma.PatientCreateNestedOneWithoutSchedulesInput
+  department: Prisma.DepartmentCreateNestedOneWithoutSchedulesInput
+  otRoom: Prisma.OTRoomCreateNestedOneWithoutSchedulesInput
+  surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
+  staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
+  notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
+}
+
+export type ScheduleUncheckedCreateWithoutConfirmationsInput = {
+  id?: string
+  patientId: string
+  departmentId: string
+  otRoomId: string
+  surgeonId: string
+  createdById: string
+  procedure: string
+  scheduledDate: Date | string
+  startTime: Date | string
+  endTime: Date | string
+  status?: $Enums.ScheduleStatus
+  priority?: $Enums.SchedulePriority
+  clinicalNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
+  notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
+}
+
+export type ScheduleCreateOrConnectWithoutConfirmationsInput = {
+  where: Prisma.ScheduleWhereUniqueInput
+  create: Prisma.XOR<Prisma.ScheduleCreateWithoutConfirmationsInput, Prisma.ScheduleUncheckedCreateWithoutConfirmationsInput>
+}
+
+export type ScheduleUpsertWithoutConfirmationsInput = {
+  update: Prisma.XOR<Prisma.ScheduleUpdateWithoutConfirmationsInput, Prisma.ScheduleUncheckedUpdateWithoutConfirmationsInput>
+  create: Prisma.XOR<Prisma.ScheduleCreateWithoutConfirmationsInput, Prisma.ScheduleUncheckedCreateWithoutConfirmationsInput>
+  where?: Prisma.ScheduleWhereInput
+}
+
+export type ScheduleUpdateToOneWithWhereWithoutConfirmationsInput = {
+  where?: Prisma.ScheduleWhereInput
+  data: Prisma.XOR<Prisma.ScheduleUpdateWithoutConfirmationsInput, Prisma.ScheduleUncheckedUpdateWithoutConfirmationsInput>
+}
+
+export type ScheduleUpdateWithoutConfirmationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  procedure?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumScheduleStatusFieldUpdateOperationsInput | $Enums.ScheduleStatus
+  priority?: Prisma.EnumSchedulePriorityFieldUpdateOperationsInput | $Enums.SchedulePriority
+  clinicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  patient?: Prisma.PatientUpdateOneRequiredWithoutSchedulesNestedInput
+  department?: Prisma.DepartmentUpdateOneRequiredWithoutSchedulesNestedInput
+  otRoom?: Prisma.OTRoomUpdateOneRequiredWithoutSchedulesNestedInput
+  surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
+  staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
+  notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
+}
+
+export type ScheduleUncheckedUpdateWithoutConfirmationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  otRoomId?: Prisma.StringFieldUpdateOperationsInput | string
+  surgeonId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  procedure?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumScheduleStatusFieldUpdateOperationsInput | $Enums.ScheduleStatus
+  priority?: Prisma.EnumSchedulePriorityFieldUpdateOperationsInput | $Enums.SchedulePriority
+  clinicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
@@ -1337,6 +1476,7 @@ export type ScheduleCreateWithoutEquipmentInput = {
   surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
@@ -1358,6 +1498,7 @@ export type ScheduleUncheckedCreateWithoutEquipmentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
@@ -1395,6 +1536,7 @@ export type ScheduleUpdateWithoutEquipmentInput = {
   surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
@@ -1416,6 +1558,7 @@ export type ScheduleUncheckedUpdateWithoutEquipmentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
@@ -1437,6 +1580,7 @@ export type ScheduleCreateWithoutNotesInput = {
   surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
@@ -1458,6 +1602,7 @@ export type ScheduleUncheckedCreateWithoutNotesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
@@ -1495,6 +1640,7 @@ export type ScheduleUpdateWithoutNotesInput = {
   surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
@@ -1516,6 +1662,7 @@ export type ScheduleUncheckedUpdateWithoutNotesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
@@ -1537,6 +1684,7 @@ export type ScheduleCreateWithoutAlertsInput = {
   surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
 }
@@ -1558,6 +1706,7 @@ export type ScheduleUncheckedCreateWithoutAlertsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
 }
@@ -1595,6 +1744,7 @@ export type ScheduleUpdateWithoutAlertsInput = {
   surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
 }
@@ -1616,6 +1766,7 @@ export type ScheduleUncheckedUpdateWithoutAlertsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
 }
@@ -1670,6 +1821,7 @@ export type ScheduleUpdateWithoutCreatedByInput = {
   otRoom?: Prisma.OTRoomUpdateOneRequiredWithoutSchedulesNestedInput
   surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
@@ -1691,6 +1843,7 @@ export type ScheduleUncheckedUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
@@ -1729,6 +1882,7 @@ export type ScheduleUpdateWithoutSurgeonInput = {
   otRoom?: Prisma.OTRoomUpdateOneRequiredWithoutSchedulesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
@@ -1750,6 +1904,7 @@ export type ScheduleUncheckedUpdateWithoutSurgeonInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
@@ -1805,6 +1960,7 @@ export type ScheduleUpdateWithoutPatientInput = {
   surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
@@ -1826,6 +1982,7 @@ export type ScheduleUncheckedUpdateWithoutPatientInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
@@ -1881,6 +2038,7 @@ export type ScheduleUpdateWithoutDepartmentInput = {
   surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
@@ -1902,6 +2060,7 @@ export type ScheduleUncheckedUpdateWithoutDepartmentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
@@ -1957,6 +2116,7 @@ export type ScheduleUpdateWithoutOtRoomInput = {
   surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
@@ -1978,6 +2138,7 @@ export type ScheduleUncheckedUpdateWithoutOtRoomInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
@@ -2007,6 +2168,7 @@ export type ScheduleUncheckedUpdateManyWithoutOtRoomInput = {
 
 export type ScheduleCountOutputType = {
   staff: number
+  confirmations: number
   equipment: number
   notes: number
   alerts: number
@@ -2014,6 +2176,7 @@ export type ScheduleCountOutputType = {
 
 export type ScheduleCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   staff?: boolean | ScheduleCountOutputTypeCountStaffArgs
+  confirmations?: boolean | ScheduleCountOutputTypeCountConfirmationsArgs
   equipment?: boolean | ScheduleCountOutputTypeCountEquipmentArgs
   notes?: boolean | ScheduleCountOutputTypeCountNotesArgs
   alerts?: boolean | ScheduleCountOutputTypeCountAlertsArgs
@@ -2034,6 +2197,13 @@ export type ScheduleCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
  */
 export type ScheduleCountOutputTypeCountStaffArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ScheduleStaffWhereInput
+}
+
+/**
+ * ScheduleCountOutputType without action
+ */
+export type ScheduleCountOutputTypeCountConfirmationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ScheduleConfirmationWhereInput
 }
 
 /**
@@ -2080,6 +2250,7 @@ export type ScheduleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   surgeon?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   staff?: boolean | Prisma.Schedule$staffArgs<ExtArgs>
+  confirmations?: boolean | Prisma.Schedule$confirmationsArgs<ExtArgs>
   equipment?: boolean | Prisma.Schedule$equipmentArgs<ExtArgs>
   notes?: boolean | Prisma.Schedule$notesArgs<ExtArgs>
   alerts?: boolean | Prisma.Schedule$alertsArgs<ExtArgs>
@@ -2158,6 +2329,7 @@ export type ScheduleInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   surgeon?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   staff?: boolean | Prisma.Schedule$staffArgs<ExtArgs>
+  confirmations?: boolean | Prisma.Schedule$confirmationsArgs<ExtArgs>
   equipment?: boolean | Prisma.Schedule$equipmentArgs<ExtArgs>
   notes?: boolean | Prisma.Schedule$notesArgs<ExtArgs>
   alerts?: boolean | Prisma.Schedule$alertsArgs<ExtArgs>
@@ -2187,6 +2359,7 @@ export type $SchedulePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     surgeon: Prisma.$UserPayload<ExtArgs>
     createdBy: Prisma.$UserPayload<ExtArgs>
     staff: Prisma.$ScheduleStaffPayload<ExtArgs>[]
+    confirmations: Prisma.$ScheduleConfirmationPayload<ExtArgs>[]
     equipment: Prisma.$ScheduleEquipmentPayload<ExtArgs>[]
     notes: Prisma.$ScheduleNotePayload<ExtArgs>[]
     alerts: Prisma.$AlertPayload<ExtArgs>[]
@@ -2199,6 +2372,10 @@ export type $SchedulePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     surgeonId: string
     createdById: string
     procedure: string
+    /**
+     * Calendar day shown in the theatre list. startTime and endTime are the
+     * actual instants used for overlap checks; scheduledDate is not derived.
+     */
     scheduledDate: Date
     startTime: Date
     endTime: Date
@@ -2607,6 +2784,7 @@ export interface Prisma__ScheduleClient<T, Null = never, ExtArgs extends runtime
   surgeon<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   staff<T extends Prisma.Schedule$staffArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$staffArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleStaffPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  confirmations<T extends Prisma.Schedule$confirmationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$confirmationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleConfirmationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   equipment<T extends Prisma.Schedule$equipmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$equipmentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleEquipmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notes<T extends Prisma.Schedule$notesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$notesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   alerts<T extends Prisma.Schedule$alertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$alertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3076,6 +3254,30 @@ export type Schedule$staffArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ScheduleStaffScalarFieldEnum | Prisma.ScheduleStaffScalarFieldEnum[]
+}
+
+/**
+ * Schedule.confirmations
+ */
+export type Schedule$confirmationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ScheduleConfirmation
+   */
+  select?: Prisma.ScheduleConfirmationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ScheduleConfirmation
+   */
+  omit?: Prisma.ScheduleConfirmationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ScheduleConfirmationInclude<ExtArgs> | null
+  where?: Prisma.ScheduleConfirmationWhereInput
+  orderBy?: Prisma.ScheduleConfirmationOrderByWithRelationInput | Prisma.ScheduleConfirmationOrderByWithRelationInput[]
+  cursor?: Prisma.ScheduleConfirmationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ScheduleConfirmationScalarFieldEnum | Prisma.ScheduleConfirmationScalarFieldEnum[]
 }
 
 /**

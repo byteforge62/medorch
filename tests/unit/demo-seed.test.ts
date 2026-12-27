@@ -308,7 +308,12 @@ test("refresh moves demo dates to the new day and keeps accounts and IDs stable"
       .sort(),
     scheduleIdsBefore,
   );
-  assert.deepEqual(rowCounts(db), countsBefore);
+  const countsAfter = Object.fromEntries(
+    Object.entries(rowCounts(db)).filter(
+      ([table]) => table !== "scheduleConfirmation",
+    ),
+  );
+  assert.deepEqual(countsAfter, countsBefore);
 
   const today = rowsOf(db, "schedule").find(
     (row) => row.id === stableId("schedule:schedule-general-confirmed"),

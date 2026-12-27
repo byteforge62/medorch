@@ -16,6 +16,11 @@ import {
 } from '@/features/schedules/components/ScheduleStatusBadge';
 import { ScheduleStatusActions } from '@/features/schedules/components/ScheduleStatusActions';
 import {
+  ConfirmationStatusPill,
+  ScheduleConfirmationActions,
+  type ConfirmationStatus,
+} from '@/features/schedules/components/ScheduleConfirmationActions';
+import {
   ScheduleForm,
   type DepartmentOption as ScheduleDepartmentOption,
   type DoctorOption as ScheduleDoctorOption,
@@ -43,6 +48,22 @@ interface ScheduleStaff {
     id: string;
     name: string;
     email: string;
+  };
+}
+
+interface ScheduleConfirmation {
+  id: string;
+  userId: string;
+  status: ConfirmationStatus;
+  note?: string | null;
+  respondedAt?: string | null;
+  remindedAt?: string | null;
+  lastActionAt?: string | null;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
   };
 }
 
@@ -111,6 +132,7 @@ interface Schedule {
     email: string;
   } | null;
   staff: ScheduleStaff[];
+  confirmations: ScheduleConfirmation[];
   equipment: ScheduleEquipment[];
   notes: ScheduleNote[];
 }
@@ -282,6 +304,43 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
       ),
     [equipmentOptions, schedule?.equipment],
   );
+
+  const teamMembers = useMemo(() => {
+    if (!schedule) return [];
+
+    const byUserId = new Map<
+      string,
+      { userId: string; name: string; email: string; role: string }
+    >();
+
+    if (schedule.surgeon) {
+      byUserId.set(schedule.surgeon.id, {
+        userId: schedule.surgeon.id,
+        name: schedule.surgeon.name,
+        email: schedule.surgeon.email,
+        role: 'SURGEON',
+      });
+    }
+
+    for (const staff of schedule.staff) {
+      if (!byUserId.has(staff.user.id)) {
+        byUserId.set(staff.user.id, {
+          userId: staff.user.id,
+          name: staff.user.name,
+          email: staff.user.email,
+          role: staff.role,
+        });
+      }
+    }
+
+    return [...byUserId.values()].map((member) => ({
+      ...member,
+      confirmation:
+        schedule.confirmations?.find(
+          (confirmation) => confirmation.userId === member.userId,
+        ) ?? null,
+    }));
+  }, [schedule]);
 
   const openEditSchedule = async () => {
     if (editOptionsLoaded) {
@@ -545,6 +604,36 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
     );
   }
 
+  const confirmationsByUser = new Map(
+    (schedule.confirmations ?? []).map((confirmation) => [
+      confirmation.userId,
+      confirmation,
+    ]),
+  );
+  const confirmationFor = (userId: string) =>
+    confirmationsByUser.get(userId) ?? null;
+  const currentUserId = session?.user?.id;
+  const currentTeamMember = teamMembers.find(
+    (member) => member.userId === currentUserId,
+  );
+  const myConfirmationStatus: ConfirmationStatus =
+    currentTeamMember?.confirmation?.status ?? 'PENDING';
+  const isTerminalCase =
+    schedule.status === 'COMPLETED' || schedule.status === 'CANCELLED';
+  const confirmationSummary = {
+    confirmed: teamMembers.filter(
+      (member) => member.confirmation?.status === 'CONFIRMED',
+    ).length,
+    rejected: teamMembers.filter(
+      (member) => member.confirmation?.status === 'REJECTED',
+    ).length,
+    pending: teamMembers.filter(
+      (member) =>
+        !member.confirmation ||
+        member.confirmation.status === 'PENDING',
+    ).length,
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -631,6 +720,50 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4">
+          {currentTeamMember && !isTerminalCase ? (
+            <section
+              className="panel overflow-hidden"
+              aria-labelledby="your-availability-title"
+            >
+              <div className="border-rule-soft flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5">
+                <div>
+                  <h2
+                    id="your-availability-title"
+                    className="text-ink text-[13px] font-semibold"
+                  >
+                    Your availability
+                  </h2>
+                  <p className="text-ink-muted mt-0.5 text-[12px]">
+                    Confirm you can attend this case, or tell the admin team you
+                    cannot.
+                  </p>
+                </div>
+                <ConfirmationStatusPill status={myConfirmationStatus} />
+              </div>
+              <div className="space-y-3 px-4 py-4 sm:px-5">
+                <p className="text-ink-secondary text-[12.5px] leading-relaxed">
+                  You are assigned as {formatLabel(currentTeamMember.role)}.
+                  Your answer is visible to the administrator.{' '}
+                  {currentTeamMember.confirmation?.respondedAt
+                    ? `Last response: ${formatDateTime(currentTeamMember.confirmation.respondedAt)}.`
+                    : 'No response recorded yet.'}
+                </p>
+                {currentTeamMember.confirmation?.status === 'REJECTED' &&
+                currentTeamMember.confirmation.note ? (
+                  <p className="text-danger text-[12px]">
+                    Reason: {currentTeamMember.confirmation.note}
+                  </p>
+                ) : null}
+                <ScheduleConfirmationActions
+                  scheduleId={schedule.id}
+                  scheduleLabel={schedule.procedure}
+                  status={myConfirmationStatus}
+                  onUpdated={() => void refreshAfterMutation()}
+                />
+              </div>
+            </section>
+          ) : null}
+
           <section
             className="panel overflow-hidden"
             aria-labelledby="case-facts-title"
@@ -954,43 +1087,101 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
                   Theatre team
                 </h2>
                 <p className="text-ink-muted mt-0.5 text-[11.5px]">
-                  {schedule.staff.length} assigned
+                  {teamMembers.length} assigned · {confirmationSummary.confirmed}{' '}
+                  confirmed · {confirmationSummary.rejected} unavailable ·{' '}
+                  {confirmationSummary.pending} pending
                 </p>
               </div>
             </div>
 
-            {schedule.staff.length === 0 ? (
+            {teamMembers.length === 0 ? (
               <p className="text-ink-muted px-4 py-4 text-[12px]">
                 No staff assigned.
               </p>
             ) : (
               <ul className="divide-rule-soft divide-y">
-                {schedule.staff.map((staff) => (
-                  <li
-                    key={staff.id}
-                    className="flex items-start justify-between gap-3 px-4 py-2.5"
-                  >
+                {schedule.surgeon ? (
+                  <li className="flex items-start justify-between gap-3 px-4 py-2.5">
                     <div className="min-w-0">
                       <p className="text-ink truncate text-[12.5px] font-medium">
-                        {staff.user.name}
+                        {schedule.surgeon.name}
                       </p>
                       <p className="text-ink-subtle mt-0.5 truncate text-[11px]">
-                        {formatLabel(staff.role)} · {staff.user.email}
+                        Surgeon · {schedule.surgeon.email}
+                      </p>
+                      {confirmationFor(schedule.surgeon.id)?.status ===
+                        'REJECTED' &&
+                      confirmationFor(schedule.surgeon.id)?.note ? (
+                        <p className="text-danger mt-0.5 text-[11px]">
+                          Reason: {confirmationFor(schedule.surgeon.id)?.note}
+                        </p>
+                      ) : null}
+                      <p className="text-ink-subtle mt-0.5 text-[10.5px]">
+                        {confirmationFor(schedule.surgeon.id)?.respondedAt
+                          ? `Responded ${formatDateTime(
+                              confirmationFor(schedule.surgeon.id)
+                                ?.respondedAt as string,
+                            )}`
+                          : 'Awaiting confirmation'}
                       </p>
                     </div>
-
-                    {isAdmin ? (
-                      <button
-                        type="button"
-                        disabled={actionLoading}
-                        onClick={() => void handleRemoveStaff(staff.id)}
-                        className="text-danger shrink-0 text-[11.5px] font-semibold disabled:opacity-50"
-                      >
-                        Remove
-                      </button>
-                    ) : null}
+                    <ConfirmationStatusPill
+                      status={
+                        confirmationFor(schedule.surgeon.id)?.status ??
+                        'PENDING'
+                      }
+                    />
                   </li>
-                ))}
+                ) : null}
+
+                {schedule.staff.map((staff) => {
+                  const confirmation = confirmationFor(staff.user.id);
+
+                  return (
+                    <li
+                      key={staff.id}
+                      className="flex items-start justify-between gap-3 px-4 py-2.5"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-ink truncate text-[12.5px] font-medium">
+                          {staff.user.name}
+                        </p>
+                        <p className="text-ink-subtle mt-0.5 truncate text-[11px]">
+                          {formatLabel(staff.role)} · {staff.user.email}
+                        </p>
+                        {confirmation?.status === 'REJECTED' &&
+                        confirmation.note ? (
+                          <p className="text-danger mt-0.5 text-[11px]">
+                            Reason: {confirmation.note}
+                          </p>
+                        ) : null}
+                        <p className="text-ink-subtle mt-0.5 text-[10.5px]">
+                          {confirmation?.respondedAt
+                            ? `Responded ${formatDateTime(
+                                confirmation.respondedAt,
+                              )}`
+                            : 'Awaiting confirmation'}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        <ConfirmationStatusPill
+                          status={confirmation?.status ?? 'PENDING'}
+                        />
+                        {isAdmin ? (
+                          <button
+                            type="button"
+                            disabled={actionLoading}
+                            onClick={() => void handleRemoveStaff(staff.id)}
+                            className="text-danger text-[11.5px] font-semibold disabled:opacity-50"
+                          >
+                            Remove
+                          </button>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
 

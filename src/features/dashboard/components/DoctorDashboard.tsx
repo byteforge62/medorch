@@ -9,7 +9,6 @@ import { SCHEDULE_STATUS } from '@/lib/operational-status';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { useToast } from '@/components/ui/ToastProvider';
 import {
   Bell,
@@ -23,6 +22,11 @@ import {
   SchedulePriorityBadge,
   ScheduleStatusBadge,
 } from '@/features/schedules/components/ScheduleStatusBadge';
+import {
+  ConfirmationStatusPill,
+  ScheduleConfirmationActions,
+  type ConfirmationView,
+} from '@/features/schedules/components/ScheduleConfirmationActions';
 import type {
   SchedulePriority,
   ScheduleStatus,
@@ -47,6 +51,7 @@ interface DoctorSchedule {
     name: string;
     code: string;
   };
+  confirmation?: ConfirmationView | null;
 }
 
 const railTone: Record<ScheduleStatus, string> = {
@@ -444,7 +449,36 @@ export function DoctorDashboard({ userName }: { userName: string }) {
               <div className="flex flex-wrap items-center gap-2 pl-3">
                 <SchedulePriorityBadge priority={nextSchedule.priority} />
                 <ScheduleStatusBadge status={nextSchedule.status} />
+                <ConfirmationStatusPill
+                  status={nextSchedule.confirmation?.status ?? 'PENDING'}
+                />
               </div>
+
+              {!isTerminal(nextSchedule) ? (
+                <div className="mt-3 pl-3">
+                  <ScheduleConfirmationActions
+                    compact
+                    scheduleId={nextSchedule.id}
+                    scheduleLabel={nextSchedule.procedure}
+                    status={nextSchedule.confirmation?.status ?? 'PENDING'}
+                    onUpdated={(status) =>
+                      setSchedules((current) =>
+                        current.map((item) =>
+                          item.id === nextSchedule.id
+                            ? {
+                                ...item,
+                                confirmation: {
+                                  ...item.confirmation,
+                                  status,
+                                },
+                              }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                </div>
+              ) : null}
 
               <h2
                 id="next-case-title"
@@ -586,6 +620,37 @@ export function DoctorDashboard({ userName }: { userName: string }) {
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                       <SchedulePriorityBadge priority={schedule.priority} />
                       <ScheduleStatusBadge status={schedule.status} />
+
+                      {!terminal ? (
+                        <>
+                          <ConfirmationStatusPill
+                            status={schedule.confirmation?.status ?? 'PENDING'}
+                          />
+                          <ScheduleConfirmationActions
+                            compact
+                            scheduleId={schedule.id}
+                            scheduleLabel={schedule.procedure}
+                            status={
+                              schedule.confirmation?.status ?? 'PENDING'
+                            }
+                            onUpdated={(status) =>
+                              setSchedules((current) =>
+                                current.map((item) =>
+                                  item.id === schedule.id
+                                    ? {
+                                        ...item,
+                                        confirmation: {
+                                          ...item.confirmation,
+                                          status,
+                                        },
+                                      }
+                                    : item,
+                                ),
+                              )
+                            }
+                          />
+                        </>
+                      ) : null}
 
                       <Link
                         href={`/schedules/${schedule.id}`}

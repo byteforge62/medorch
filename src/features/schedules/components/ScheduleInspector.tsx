@@ -18,6 +18,10 @@ import {
 } from '@phosphor-icons/react';
 
 import { ScheduleStatusActions } from '@/features/schedules/components/ScheduleStatusActions';
+import {
+  ConfirmationStatusPill,
+  type ConfirmationStatus,
+} from '@/features/schedules/components/ScheduleConfirmationActions';
 import type { ScheduleConflict } from '@/features/schedules/lib/schedule-conflicts';
 import type {
   ScheduleWorkspaceCapabilities,
@@ -165,6 +169,11 @@ export function ScheduleInspector({
       left.role.localeCompare(right.role) ||
       left.user.name.localeCompare(right.user.name),
   );
+  const confirmationFor = (userId: string): ConfirmationStatus =>
+    schedule.confirmations?.find(
+      (confirmation) => confirmation.userId === userId,
+    )?.status ?? 'PENDING';
+  const teamSize = staff.length + (schedule.surgeon ? 1 : 0);
   const equipment = [...schedule.equipment].sort((left, right) => {
     if (Boolean(left.releasedAt) !== Boolean(right.releasedAt)) {
       return left.releasedAt ? 1 : -1;
@@ -298,12 +307,12 @@ export function ScheduleInspector({
         <section className="px-4 py-3.5">
           <SectionLabel
             icon={<Users size={11} aria-hidden="true" />}
-            count={staff.length}
+            count={teamSize}
           >
             Theatre team
           </SectionLabel>
 
-          {staff.length === 0 ? (
+          {teamSize === 0 ? (
             <p className="text-ink-muted mt-2.5 text-[12px] leading-relaxed">
               No additional staff assigned.
               {capabilities.canManageStaff
@@ -312,6 +321,29 @@ export function ScheduleInspector({
             </p>
           ) : (
             <ul className="mt-2.5 space-y-1.5">
+              {schedule.surgeon ? (
+                <li className="flex items-center justify-between gap-3">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      className="bg-teal-soft text-teal-ink flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
+                      aria-hidden="true"
+                    >
+                      {schedule.surgeon.name.slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="text-ink min-w-0 truncate text-[12px] font-medium">
+                      {schedule.surgeon.name}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <ConfirmationStatusPill
+                      status={confirmationFor(schedule.surgeon.id)}
+                    />
+                    <span className="text-ink-subtle text-[11px]">
+                      {STAFF_ROLE_LABEL.SURGEON}
+                    </span>
+                  </span>
+                </li>
+              ) : null}
               {staff.map((assignment) => (
                 <li
                   key={assignment.id}
@@ -328,8 +360,13 @@ export function ScheduleInspector({
                       {assignment.user.name}
                     </span>
                   </span>
-                  <span className="text-ink-subtle shrink-0 text-[11px]">
-                    {STAFF_ROLE_LABEL[assignment.role]}
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <ConfirmationStatusPill
+                      status={confirmationFor(assignment.userId)}
+                    />
+                    <span className="text-ink-subtle text-[11px]">
+                      {STAFF_ROLE_LABEL[assignment.role]}
+                    </span>
                   </span>
                 </li>
               ))}

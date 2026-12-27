@@ -321,6 +321,23 @@ export type EnumStaffRoleWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumStaffRoleFilter<$PrismaModel>
 }
 
+export type EnumConfirmationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ConfirmationStatus | Prisma.EnumConfirmationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ConfirmationStatus[] | Prisma.ListEnumConfirmationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ConfirmationStatus[] | Prisma.ListEnumConfirmationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumConfirmationStatusFilter<$PrismaModel> | $Enums.ConfirmationStatus
+}
+
+export type EnumConfirmationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ConfirmationStatus | Prisma.EnumConfirmationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ConfirmationStatus[] | Prisma.ListEnumConfirmationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ConfirmationStatus[] | Prisma.ListEnumConfirmationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumConfirmationStatusWithAggregatesFilter<$PrismaModel> | $Enums.ConfirmationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumConfirmationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumConfirmationStatusFilter<$PrismaModel>
+}
+
 export type EnumAlertTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.AlertType | Prisma.EnumAlertTypeFieldRefInput<$PrismaModel>
   in?: $Enums.AlertType[] | Prisma.ListEnumAlertTypeFieldRefInput<$PrismaModel>
@@ -741,6 +758,23 @@ export type NestedEnumStaffRoleWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStaffRoleFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStaffRoleFilter<$PrismaModel>
+}
+
+export type NestedEnumConfirmationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ConfirmationStatus | Prisma.EnumConfirmationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ConfirmationStatus[] | Prisma.ListEnumConfirmationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ConfirmationStatus[] | Prisma.ListEnumConfirmationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumConfirmationStatusFilter<$PrismaModel> | $Enums.ConfirmationStatus
+}
+
+export type NestedEnumConfirmationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ConfirmationStatus | Prisma.EnumConfirmationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ConfirmationStatus[] | Prisma.ListEnumConfirmationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ConfirmationStatus[] | Prisma.ListEnumConfirmationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumConfirmationStatusWithAggregatesFilter<$PrismaModel> | $Enums.ConfirmationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumConfirmationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumConfirmationStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumAlertTypeFilter<$PrismaModel = never> = {

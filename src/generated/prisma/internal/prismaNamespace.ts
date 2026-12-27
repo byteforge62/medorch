@@ -405,6 +405,7 @@ export const ModelName = {
   Equipment: 'Equipment',
   Schedule: 'Schedule',
   ScheduleStaff: 'ScheduleStaff',
+  ScheduleConfirmation: 'ScheduleConfirmation',
   ScheduleEquipment: 'ScheduleEquipment',
   ScheduleNote: 'ScheduleNote',
   Alert: 'Alert',
@@ -427,7 +428,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "doctorProfile" | "patient" | "department" | "oTRoom" | "equipment" | "schedule" | "scheduleStaff" | "scheduleEquipment" | "scheduleNote" | "alert" | "auditLog" | "emailVerificationToken" | "passwordResetToken" | "verificationEmailRequest"
+    modelProps: "user" | "doctorProfile" | "patient" | "department" | "oTRoom" | "equipment" | "schedule" | "scheduleStaff" | "scheduleConfirmation" | "scheduleEquipment" | "scheduleNote" | "alert" | "auditLog" | "emailVerificationToken" | "passwordResetToken" | "verificationEmailRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1020,6 +1021,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ScheduleStaffCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ScheduleStaffCountAggregateOutputType> | number
+        }
+      }
+    }
+    ScheduleConfirmation: {
+      payload: Prisma.$ScheduleConfirmationPayload<ExtArgs>
+      fields: Prisma.ScheduleConfirmationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ScheduleConfirmationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ScheduleConfirmationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload>
+        }
+        findFirst: {
+          args: Prisma.ScheduleConfirmationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ScheduleConfirmationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload>
+        }
+        findMany: {
+          args: Prisma.ScheduleConfirmationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload>[]
+        }
+        create: {
+          args: Prisma.ScheduleConfirmationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload>
+        }
+        createMany: {
+          args: Prisma.ScheduleConfirmationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ScheduleConfirmationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload>[]
+        }
+        delete: {
+          args: Prisma.ScheduleConfirmationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload>
+        }
+        update: {
+          args: Prisma.ScheduleConfirmationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ScheduleConfirmationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ScheduleConfirmationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ScheduleConfirmationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload>[]
+        }
+        upsert: {
+          args: Prisma.ScheduleConfirmationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ScheduleConfirmationPayload>
+        }
+        aggregate: {
+          args: Prisma.ScheduleConfirmationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateScheduleConfirmation>
+        }
+        groupBy: {
+          args: Prisma.ScheduleConfirmationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduleConfirmationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ScheduleConfirmationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ScheduleConfirmationCountAggregateOutputType> | number
         }
       }
     }
@@ -1703,6 +1778,22 @@ export const ScheduleStaffScalarFieldEnum = {
 export type ScheduleStaffScalarFieldEnum = (typeof ScheduleStaffScalarFieldEnum)[keyof typeof ScheduleStaffScalarFieldEnum]
 
 
+export const ScheduleConfirmationScalarFieldEnum = {
+  id: 'id',
+  scheduleId: 'scheduleId',
+  userId: 'userId',
+  status: 'status',
+  note: 'note',
+  respondedAt: 'respondedAt',
+  remindedAt: 'remindedAt',
+  lastActionAt: 'lastActionAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScheduleConfirmationScalarFieldEnum = (typeof ScheduleConfirmationScalarFieldEnum)[keyof typeof ScheduleConfirmationScalarFieldEnum]
+
+
 export const ScheduleEquipmentScalarFieldEnum = {
   id: 'id',
   scheduleId: 'scheduleId',
@@ -1984,6 +2075,20 @@ export type ListEnumStaffRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'ConfirmationStatus'
+ */
+export type EnumConfirmationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConfirmationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ConfirmationStatus[]'
+ */
+export type ListEnumConfirmationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConfirmationStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'AlertType'
  */
 export type EnumAlertTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AlertType'>
@@ -2211,6 +2316,7 @@ export type GlobalOmitConfig = {
   equipment?: Prisma.EquipmentOmit
   schedule?: Prisma.ScheduleOmit
   scheduleStaff?: Prisma.ScheduleStaffOmit
+  scheduleConfirmation?: Prisma.ScheduleConfirmationOmit
   scheduleEquipment?: Prisma.ScheduleEquipmentOmit
   scheduleNote?: Prisma.ScheduleNoteOmit
   alert?: Prisma.AlertOmit

@@ -11,6 +11,7 @@ import {
 import type { AlertType, AlertSeverity, UserRole } from "@/generated/prisma/client";
 import { findUserById } from "@/server/repositories/user.repository";
 import { findScheduleById } from "@/server/repositories/schedule.repository";
+import { runConfirmationReminderDispatch } from "@/server/services/confirmations.service";
 
 export async function getAlerts(
   filter: FindAlertsFilter,
@@ -21,6 +22,9 @@ export async function getAlerts(
   if (requestingUser.role !== "ADMIN") {
     effectiveFilter.userId = requestingUser.id;
   }
+
+  // Dashboard and alert reads also deliver any six-hour confirmation reminders
+  await runConfirmationReminderDispatch();
 
   return findAlerts(effectiveFilter);
 }

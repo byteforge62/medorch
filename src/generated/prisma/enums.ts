@@ -81,6 +81,15 @@ export const StaffRole = {
 export type StaffRole = (typeof StaffRole)[keyof typeof StaffRole]
 
 
+export const ConfirmationStatus = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type ConfirmationStatus = (typeof ConfirmationStatus)[keyof typeof ConfirmationStatus]
+
+
 export const AlertType = {
   SCHEDULE: 'SCHEDULE',
   RESOURCE: 'RESOURCE',

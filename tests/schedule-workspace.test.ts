@@ -48,6 +48,7 @@ function makeSchedule(
       status: "ACTIVE",
     },
     staff: [],
+    confirmations: [],
     equipment: [],
     ...overrides,
   };

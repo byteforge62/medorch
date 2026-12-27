@@ -59,6 +59,7 @@ export const ModelName = {
   Equipment: 'Equipment',
   Schedule: 'Schedule',
   ScheduleStaff: 'ScheduleStaff',
+  ScheduleConfirmation: 'ScheduleConfirmation',
   ScheduleEquipment: 'ScheduleEquipment',
   ScheduleNote: 'ScheduleNote',
   Alert: 'Alert',
@@ -205,6 +206,22 @@ export const ScheduleStaffScalarFieldEnum = {
 } as const
 
 export type ScheduleStaffScalarFieldEnum = (typeof ScheduleStaffScalarFieldEnum)[keyof typeof ScheduleStaffScalarFieldEnum]
+
+
+export const ScheduleConfirmationScalarFieldEnum = {
+  id: 'id',
+  scheduleId: 'scheduleId',
+  userId: 'userId',
+  status: 'status',
+  note: 'note',
+  respondedAt: 'respondedAt',
+  remindedAt: 'remindedAt',
+  lastActionAt: 'lastActionAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ScheduleConfirmationScalarFieldEnum = (typeof ScheduleConfirmationScalarFieldEnum)[keyof typeof ScheduleConfirmationScalarFieldEnum]
 
 
 export const ScheduleEquipmentScalarFieldEnum = {

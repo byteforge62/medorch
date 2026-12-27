@@ -888,6 +888,22 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
     });
   }
 
+  // Refreshed or re-seeded demo cases start again with no staff answers
+  if (!isProduction || refresh) {
+    await db.scheduleConfirmation.updateMany({
+      where: {
+        scheduleId: { in: [...scheduleIds.values()] },
+      },
+      data: {
+        status: "PENDING",
+        note: null,
+        respondedAt: null,
+        remindedAt: null,
+        lastActionAt: null,
+      },
+    });
+  }
+
   const equipmentInUse = new Set<string>();
   const occupiedRooms = new Set<string>();
 

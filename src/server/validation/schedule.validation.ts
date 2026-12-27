@@ -115,6 +115,11 @@ export const updateScheduleStatusSchema = z.object({
   ]),
 });
 
+export const scheduleConfirmationResponseSchema = z.object({
+  status: z.enum(["CONFIRMED", "REJECTED"]),
+  note: z.string().trim().max(500).optional(),
+});
+
 export const assignScheduleStaffSchema = z.object({
   userId: z.string().uuid(),
 

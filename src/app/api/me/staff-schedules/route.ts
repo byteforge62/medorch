@@ -3,6 +3,7 @@ import { getRequestId } from '@/server/api/request-id';
 import { getApiSession } from '@/server/auth/authorization';
 import { handleStaffSchedules } from '@/server/api/me-read-handlers';
 import { getSchedulesForStaff } from '@/server/services/schedule.service';
+import { runConfirmationReminderDispatch } from '@/server/services/confirmations.service';
 
 export async function GET(request: Request) {
   const requestId = getRequestId(request);
@@ -13,7 +14,21 @@ export async function GET(request: Request) {
     return handleStaffSchedules({
       session,
       requestId,
-      getData: getSchedulesForStaff,
+      getData: async (userId) => {
+        await runConfirmationReminderDispatch();
+
+        const assignments = await getSchedulesForStaff(userId);
+
+        return assignments.map(({ schedule, ...assignment }) => {
+          const { confirmations, ...scheduleWithoutConfirmations } = schedule;
+
+          return {
+            ...assignment,
+            schedule: scheduleWithoutConfirmations,
+            confirmation: confirmations[0] ?? null,
+          };
+        });
+      },
     });
   } catch (error) {
     console.error(

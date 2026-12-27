@@ -10,7 +10,6 @@ import type { EquipmentStatusValue } from '@/lib/operational-status';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { PageHeader } from '@/components/ui/PageHeader';
 import {
   Bell,
   CalendarCheck,
@@ -24,6 +23,11 @@ import {
   SchedulePriorityBadge,
   ScheduleStatusBadge,
 } from '@/features/schedules/components/ScheduleStatusBadge';
+import {
+  ConfirmationStatusPill,
+  ScheduleConfirmationActions,
+  type ConfirmationView,
+} from '@/features/schedules/components/ScheduleConfirmationActions';
 import type {
   SchedulePriority,
   ScheduleStatus,
@@ -73,6 +77,7 @@ interface StaffAssignment {
   id: string;
   role: StaffRole;
   assignedAt: string;
+  confirmation?: ConfirmationView | null;
   schedule: {
     id: string;
     procedure: string;
@@ -870,40 +875,77 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
               const terminal = isTerminal(assignment.schedule.status);
 
               return (
-                <li key={assignment.id}>
-                  <Link
-                    href={`/schedules/${assignment.schedule.id}`}
-                    className="hover:bg-surface-subtle flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors"
-                  >
-                    <span className="w-[6.5rem] shrink-0">
-                      <span className="text-ink block font-mono text-[11px] font-medium">
-                        {clock(assignment.schedule.startTime)}
-                      </span>
-                      <span className="text-ink-subtle block text-[10px]">
-                        {shortDate(assignment.schedule.scheduledDate)}
-                      </span>
-                    </span>
-
-                    <span
-                      className={`min-w-0 flex-1 ${terminal ? 'opacity-60' : ''}`}
+                <li
+                  key={assignment.id}
+                  className="hover:bg-surface-subtle px-5 py-3.5 transition-colors"
+                >
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                    <Link
+                      href={`/schedules/${assignment.schedule.id}`}
+                      className="flex min-w-0 flex-1 basis-64 items-center gap-x-4"
                     >
-                      <span className="text-ink block truncate text-[14px] font-medium">
-                        {assignment.schedule.procedure}
+                      <span className="w-[6.5rem] shrink-0">
+                        <span className="text-ink block font-mono text-[11px] font-medium">
+                          {clock(assignment.schedule.startTime)}
+                        </span>
+                        <span className="text-ink-subtle block text-[10px]">
+                          {shortDate(assignment.schedule.scheduledDate)}
+                        </span>
                       </span>
-                      <span className="text-ink-muted mt-0.5 block truncate text-[12px]">
-                        {assignment.schedule.patient.name} ·{' '}
-                        {assignment.schedule.otRoom.code} ·{' '}
-                        {roleLabel(assignment.role)}
-                      </span>
-                    </span>
 
-                    <span className="flex shrink-0 items-center gap-2">
+                      <span
+                        className={`min-w-0 flex-1 ${terminal ? 'opacity-60' : ''}`}
+                      >
+                        <span className="text-ink block truncate text-[14px] font-medium">
+                          {assignment.schedule.procedure}
+                        </span>
+                        <span className="text-ink-muted mt-0.5 block truncate text-[12px]">
+                          {assignment.schedule.patient.name} ·{' '}
+                          {assignment.schedule.otRoom.code} ·{' '}
+                          {roleLabel(assignment.role)}
+                        </span>
+                      </span>
+                    </Link>
+
+                    <span className="flex shrink-0 flex-wrap items-center gap-2">
                       <SchedulePriorityBadge
                         priority={assignment.schedule.priority}
                       />
                       <ScheduleStatusBadge status={assignment.schedule.status} />
+                      {!terminal ? (
+                        <>
+                          <ConfirmationStatusPill
+                            status={
+                              assignment.confirmation?.status ?? 'PENDING'
+                            }
+                          />
+                          <ScheduleConfirmationActions
+                            compact
+                            scheduleId={assignment.schedule.id}
+                            scheduleLabel={assignment.schedule.procedure}
+                            status={
+                              assignment.confirmation?.status ?? 'PENDING'
+                            }
+                            onUpdated={(status) =>
+                              setAssignments((current) =>
+                                current.map((item) =>
+                                  item.id === assignment.id
+                                    ? {
+                                        ...item,
+                                        confirmation: {
+                                          ...item.confirmation,
+                                          status,
+                                        },
+                                      }
+                                    : item,
+                                ),
+                              )
+                            }
+                          />
+                        </>
+                      ) : null}
                     </span>
-                  </Link>
+                  </div>
                 </li>
               );
             })}

@@ -61,6 +61,11 @@ export interface WorkspaceStaffAssignment {
   };
 }
 
+export interface WorkspaceConfirmation {
+  userId: string;
+  status: 'PENDING' | 'CONFIRMED' | 'REJECTED';
+}
+
 export interface WorkspaceEquipmentAssignment {
   id: string;
   equipmentId: string;
@@ -100,6 +105,7 @@ export interface WorkspaceSchedule {
   } | null;
   surgeon: WorkspaceSurgeonRef | null;
   staff: WorkspaceStaffAssignment[];
+  confirmations: WorkspaceConfirmation[];
   equipment: WorkspaceEquipmentAssignment[];
 }
 

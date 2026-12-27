@@ -58,6 +58,12 @@ enum StaffRole {
   OTHER
 }
 
+enum ConfirmationStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
 enum AlertType {
   SCHEDULE
   RESOURCE
@@ -106,6 +112,7 @@ model User {
   createdSchedules Schedule[]      @relation("ScheduleCreatedBy")
   surgeonSchedules Schedule[]      @relation("ScheduleSurgeon")
   scheduleStaff    ScheduleStaff[]
+  scheduleConfirmations ScheduleConfirmation[]
   scheduleNotes    ScheduleNote[]
   alerts           Alert[]
   auditLogs        AuditLog[]
@@ -234,6 +241,7 @@ model Schedule {
   createdBy  User       @relation("ScheduleCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
 
   staff     ScheduleStaff[]
+  confirmations ScheduleConfirmation[]
   equipment ScheduleEquipment[]
   notes     ScheduleNote[]
   alerts    Alert[]
@@ -262,6 +270,29 @@ model ScheduleStaff {
   @@unique([scheduleId, userId, role])
   @@index([scheduleId])
   @@index([userId])
+}
+
+/// One availability answer per assigned team member (surgeon or staff).
+model ScheduleConfirmation {
+  id          String             @id @default(uuid())
+  scheduleId  String
+  userId      String
+  status      ConfirmationStatus @default(PENDING)
+  note        String?
+  respondedAt DateTime?
+  /// Set once when the six-hour reminder alert was delivered.
+  remindedAt  DateTime?
+  /// Last response change; drives the change cooldown.
+  lastActionAt DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  schedule Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([scheduleId, userId])
+  @@index([scheduleId])
+  @@index([userId, status])
 }
 
 model ScheduleEquipment {

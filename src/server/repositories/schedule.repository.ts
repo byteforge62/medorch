@@ -93,6 +93,16 @@ export async function findSchedulesForSurgeon(userId: string) {
           code: true,
         },
       },
+      confirmations: {
+        where: { userId },
+        select: {
+          id: true,
+          status: true,
+          note: true,
+          respondedAt: true,
+          lastActionAt: true,
+        },
+      },
     },
   });
 }
@@ -192,6 +202,13 @@ export async function findSchedulesForWorkspace(options?: {
               name: true,
             },
           },
+        },
+      },
+
+      confirmations: {
+        select: {
+          userId: true,
+          status: true,
         },
       },
 
@@ -304,6 +321,27 @@ export async function findScheduleById(id: string) {
         },
       },
 
+      confirmations: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          userId: true,
+          status: true,
+          note: true,
+          respondedAt: true,
+          remindedAt: true,
+          lastActionAt: true,
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              role: true,
+            },
+          },
+        },
+      },
+
       equipment: {
         select: {
           id: true,
@@ -363,25 +401,43 @@ export async function createSchedule(data: {
   | "EMERGENCY";
   clinicalNotes?: string;
 }) {
-  return prisma.schedule.create({
-    data,
-    select: {
-      id: true,
-      patientId: true,
-      departmentId: true,
-      otRoomId: true,
-      surgeonId: true,
-      createdById: true,
-      procedure: true,
-      scheduledDate: true,
-      startTime: true,
-      endTime: true,
-      status: true,
-      priority: true,
-      clinicalNotes: true,
-      createdAt: true,
-      updatedAt: true,
-    },
+  return prisma.$transaction(async (tx) => {
+    const schedule = await tx.schedule.create({
+      data,
+      select: {
+        id: true,
+        patientId: true,
+        departmentId: true,
+        otRoomId: true,
+        surgeonId: true,
+        createdById: true,
+        procedure: true,
+        scheduledDate: true,
+        startTime: true,
+        endTime: true,
+        status: true,
+        priority: true,
+        clinicalNotes: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    await tx.scheduleConfirmation.upsert({
+      where: {
+        scheduleId_userId: {
+          scheduleId: schedule.id,
+          userId: schedule.surgeonId,
+        },
+      },
+      create: {
+        scheduleId: schedule.id,
+        userId: schedule.surgeonId,
+      },
+      update: {},
+    });
+
+    return schedule;
   });
 }
 
@@ -405,6 +461,11 @@ export async function updateSchedule(
   actorUserId?: string,
 ) {
   return prisma.$transaction(async (tx) => {
+    const previous = await tx.schedule.findUnique({
+      where: { id },
+      select: { startTime: true, endTime: true, surgeonId: true },
+    });
+
     const schedule = await tx.schedule.update({
       where: { id },
       data,
@@ -426,6 +487,53 @@ export async function updateSchedule(
         updatedAt: true,
       },
     });
+
+    if (previous) {
+      const timeChanged =
+        schedule.startTime.getTime() !== previous.startTime.getTime() ||
+        schedule.endTime.getTime() !== previous.endTime.getTime();
+
+      // A moved case needs fresh answers because availability was for another slot
+      if (timeChanged) {
+        await tx.scheduleConfirmation.updateMany({
+          where: { scheduleId: schedule.id },
+          data: {
+            status: "PENDING",
+            note: null,
+            respondedAt: null,
+            remindedAt: null,
+            lastActionAt: null,
+          },
+        });
+      }
+
+      if (schedule.surgeonId !== previous.surgeonId) {
+        const oldSurgeonStaff = await tx.scheduleStaff.findFirst({
+          where: { scheduleId: schedule.id, userId: previous.surgeonId },
+          select: { id: true },
+        });
+
+        if (!oldSurgeonStaff) {
+          await tx.scheduleConfirmation.deleteMany({
+            where: { scheduleId: schedule.id, userId: previous.surgeonId },
+          });
+        }
+
+        await tx.scheduleConfirmation.upsert({
+          where: {
+            scheduleId_userId: {
+              scheduleId: schedule.id,
+              userId: schedule.surgeonId,
+            },
+          },
+          create: {
+            scheduleId: schedule.id,
+            userId: schedule.surgeonId,
+          },
+          update: {},
+        });
+      }
+    }
 
     await createAuditLog(
       {
@@ -654,6 +762,16 @@ export async function findSchedulesForStaff(userId: string) {
               code: true,
             },
           },
+          confirmations: {
+            where: { userId },
+            select: {
+              id: true,
+              status: true,
+              note: true,
+              respondedAt: true,
+              lastActionAt: true,
+            },
+          },
         },
       },
     },
@@ -765,6 +883,20 @@ export async function createScheduleStaff(
       },
     });
 
+    await tx.scheduleConfirmation.upsert({
+      where: {
+        scheduleId_userId: {
+          scheduleId: data.scheduleId,
+          userId: data.userId,
+        },
+      },
+      create: {
+        scheduleId: data.scheduleId,
+        userId: data.userId,
+      },
+      update: {},
+    });
+
     await createAuditLog(
       {
         userId: actorUserId,
@@ -797,6 +929,22 @@ export async function deleteScheduleStaff(
         scheduleId,
       },
     });
+
+    const schedule = await tx.schedule.findUnique({
+      where: { id: scheduleId },
+      select: { surgeonId: true },
+    });
+    const remaining = await tx.scheduleStaff.findFirst({
+      where: { scheduleId, userId: staff.userId },
+      select: { id: true },
+    });
+
+    // A removed staff member loses their pending answer unless they are the surgeon
+    if (schedule && schedule.surgeonId !== staff.userId && !remaining) {
+      await tx.scheduleConfirmation.deleteMany({
+        where: { scheduleId, userId: staff.userId },
+      });
+    }
 
     await createAuditLog(
       {

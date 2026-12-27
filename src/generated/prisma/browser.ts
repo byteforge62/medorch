@@ -58,6 +58,11 @@ export type Schedule = Prisma.ScheduleModel
  */
 export type ScheduleStaff = Prisma.ScheduleStaffModel
 /**
+ * Model ScheduleConfirmation
+ * One availability answer per assigned team member (surgeon or staff).
+ */
+export type ScheduleConfirmation = Prisma.ScheduleConfirmationModel
+/**
  * Model ScheduleEquipment
  * 
  */
