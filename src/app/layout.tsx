@@ -25,8 +25,8 @@ export const metadata: Metadata = {
     'MedOrch is the orchestration layer for the operating theatre: schedules, rooms, clinical teams, equipment and patients in one controlled record.',
   applicationName: 'MedOrch',
   icons: {
-    icon: [{ url: '/brand/medorch-favicon.svg', type: 'image/svg+xml' }],
-    shortcut: ['/brand/medorch-favicon.svg'],
+    icon: [{ url: '/brand/medorch-favicon.svg?v=2', type: 'image/svg+xml' }],
+    shortcut: ['/brand/medorch-favicon.svg?v=2'],
   },
 };
 
