@@ -1,3 +1,5 @@
+import { BlockList, isIP } from "node:net";
+
 export type SeedMode = "development" | "production";
 
 export type SeedWriteDecision =
@@ -5,7 +7,45 @@ export type SeedWriteDecision =
   | { action: "reuse"; update: boolean }
   | { action: "conflict" };
 
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+const LOOPBACK_RANGES = new BlockList();
+LOOPBACK_RANGES.addSubnet("127.0.0.0", 8, "ipv4");
+LOOPBACK_RANGES.addAddress("::1", "ipv6");
+LOOPBACK_RANGES.addSubnet("::127.0.0.0", 104, "ipv6");
+LOOPBACK_RANGES.addSubnet("::ffff:127.0.0.0", 104, "ipv6");
+
+// Covers localhost names, all of 127.0.0.0/8, ::1, and IPv4-embedded IPv6.
+export function isLoopbackHost(hostname: string): boolean {
+  const host = hostname
+    .trim()
+    .toLowerCase()
+    .replace(/^\[|\]$/g, "")
+    .replace(/\.$/, "");
+
+  if (!host) return false;
+  if (host === "localhost" || host.endsWith(".localhost")) return true;
+
+  const version = isIP(host);
+  if (version === 6) return LOOPBACK_RANGES.check(host, "ipv6");
+
+  // postgresql:// URLs keep shorthand/hex/octal IPv4 hosts as written, so use
+  // the http parser to canonicalize numeric forms before checking 127.0.0.0/8.
+  let canonical = host;
+  try {
+    canonical = new URL(`http://${host}`).hostname.replace(/^\[|\]$/g, "");
+  } catch {
+    return false;
+  }
+
+  const canonicalVersion = isIP(canonical);
+  if (canonicalVersion === 4) {
+    return LOOPBACK_RANGES.check(canonical, "ipv4");
+  }
+  if (canonicalVersion === 6) {
+    return LOOPBACK_RANGES.check(canonical, "ipv6");
+  }
+
+  return false;
+}
 
 const TERMINAL_SCHEDULE_STATUSES = new Set(["CANCELLED", "COMPLETED"]);
 
@@ -131,7 +171,7 @@ export function assertSeedDatabaseTarget(
     throw new Error("Refusing to seed a test database.");
   }
 
-  if (options.mode === "production" && LOOPBACK_HOSTS.has(host)) {
+  if (options.mode === "production" && isLoopbackHost(host)) {
     throw new Error(
       `Refusing to seed production against loopback host "${host}".`,
     );

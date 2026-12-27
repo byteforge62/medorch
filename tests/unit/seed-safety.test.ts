@@ -6,6 +6,7 @@ import {
   demoRefreshConfigWarning,
   findScheduleConflicts,
   isDryRunRequested,
+  isLoopbackHost,
   isProductionSeedConfirmed,
   planSeedWrite,
   schedulesOverlap,
@@ -195,7 +196,27 @@ test("the production target guard rejects loopback, test and unexpected hosts", 
   assert.throws(() => assertSeedDatabaseTarget(undefined, production), /not configured/);
   assert.throws(() => assertSeedDatabaseTarget("not a url", production), /valid connection/);
 
-  for (const host of ["localhost", "127.0.0.1", "[::1]"]) {
+  for (const host of [
+    "localhost",
+    "localhost.",
+    "demo.localhost",
+    "127.0.0.1",
+    "127.0.0.2",
+    "127.0.0.0",
+    "127.1",
+    "127.0.1",
+    "127.255.255.254",
+    "2130706434",
+    "0x7f000002",
+    "0177.0.0.2",
+    "[::1]",
+    "[0:0:0:0:0:0:0:1]",
+    "[::ffff:127.0.0.1]",
+    "[::ffff:127.0.0.2]",
+    "[::ffff:7f00:1]",
+    "[::ffff:7f00:2]",
+    "[::127.0.0.1]",
+  ]) {
     assert.throws(
       () =>
         assertSeedDatabaseTarget(
@@ -203,7 +224,17 @@ test("the production target guard rejects loopback, test and unexpected hosts", 
           production,
         ),
       /loopback/,
+      host,
     );
+  }
+
+  for (const host of [
+    "::ffff:8.8.8.8",
+    "::ffff:808:808",
+    "2001:4860:4860::8888",
+    "notlocalhost.example",
+  ]) {
+    assert.equal(isLoopbackHost(host), false, host);
   }
 
   assert.throws(
@@ -240,5 +271,12 @@ test("development seeding may target a loopback database", () => {
       { mode: "development" },
     ),
     { host: "localhost", database: "medorch" },
+  );
+  assert.deepEqual(
+    assertSeedDatabaseTarget(
+      "postgresql://user:pass@127.0.0.2:5432/medorch",
+      { mode: "development" },
+    ),
+    { host: "127.0.0.2", database: "medorch" },
   );
 });
