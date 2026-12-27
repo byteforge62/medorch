@@ -15,6 +15,7 @@ import {
   ScheduleStatusBadge,
   SchedulePriorityBadge,
 } from '@/features/schedules/components/ScheduleStatusBadge';
+import { EquipmentVisual } from '@/features/equipment/components/EquipmentVisual';
 import { ScheduleStatusActions } from '@/features/schedules/components/ScheduleStatusActions';
 import {
   ConfirmationStatusPill,
@@ -1277,21 +1278,29 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
                     key={assignment.id}
                     className="flex items-start justify-between gap-3 px-4 py-2.5"
                   >
-                    <div className="min-w-0">
-                      <p className="text-ink truncate text-[12.5px] font-medium">
-                        {assignment.equipment.name}
-                      </p>
-                      <p className="text-ink-subtle mt-0.5 text-[11px]">
-                        {assignment.equipment.category}
-                        {assignment.equipment.serialNumber
-                          ? ` · ${assignment.equipment.serialNumber}`
-                          : ''}
-                      </p>
-                      <p className="text-ink-subtle mt-0.5 text-[11px]">
-                        {assignment.releasedAt
-                          ? `Released ${formatDateTime(assignment.releasedAt)}`
-                          : `Assigned ${formatDateTime(assignment.assignedAt)}`}
-                      </p>
+                    <div className="flex min-w-0 items-start gap-3">
+                      <EquipmentVisual
+                        name={assignment.equipment.name}
+                        category={assignment.equipment.category}
+                        variant="thumb"
+                        className="border-rule h-12 w-16 shrink-0 rounded-[10px] border"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-ink truncate text-[12.5px] font-medium">
+                          {assignment.equipment.name}
+                        </p>
+                        <p className="text-ink-subtle mt-0.5 text-[11px]">
+                          {assignment.equipment.category}
+                          {assignment.equipment.serialNumber
+                            ? ` · ${assignment.equipment.serialNumber}`
+                            : ''}
+                        </p>
+                        <p className="text-ink-subtle mt-0.5 text-[11px]">
+                          {assignment.releasedAt
+                            ? `Released ${formatDateTime(assignment.releasedAt)}`
+                            : `Assigned ${formatDateTime(assignment.assignedAt)}`}
+                        </p>
+                      </div>
                     </div>
 
                     {isAdmin && !assignment.releasedAt ? (

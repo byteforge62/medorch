@@ -22,6 +22,7 @@ import {
   ConfirmationStatusPill,
   type ConfirmationStatus,
 } from '@/features/schedules/components/ScheduleConfirmationActions';
+import { EquipmentVisual } from '@/features/equipment/components/EquipmentVisual';
 import {
   confirmationRecordFor,
   summarizeScheduleConfirmations,
@@ -435,15 +436,23 @@ export function ScheduleInspector({
                   key={assignment.id}
                   className="flex items-start justify-between gap-3"
                 >
-                  <span className="min-w-0">
-                    <span className="text-ink block truncate text-[12px] font-medium">
-                      {assignment.equipment.name}
-                    </span>
-                    <span className="text-ink-subtle block truncate text-[11px]">
-                      {assignment.equipment.category}
-                      {assignment.equipment.serialNumber
-                        ? ` · ${assignment.equipment.serialNumber}`
-                        : ''}
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <EquipmentVisual
+                      name={assignment.equipment.name}
+                      category={assignment.equipment.category}
+                      variant="mini"
+                      className="border-rule h-9 w-11 shrink-0 rounded-[8px] border"
+                    />
+                    <span className="min-w-0">
+                      <span className="text-ink block truncate text-[12px] font-medium">
+                        {assignment.equipment.name}
+                      </span>
+                      <span className="text-ink-subtle block truncate text-[11px]">
+                        {assignment.equipment.category}
+                        {assignment.equipment.serialNumber
+                          ? ` · ${assignment.equipment.serialNumber}`
+                          : ''}
+                      </span>
                     </span>
                   </span>
                   <span

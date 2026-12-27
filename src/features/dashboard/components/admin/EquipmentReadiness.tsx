@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { FirstAidKit } from '@phosphor-icons/react';
 
 import {
   CountTag,
@@ -180,7 +179,7 @@ export function EquipmentReadiness({
               description="Change the readiness filter to see the rest of the register."
             />
           ) : (
-            <div className="grid gap-2.5 p-3 sm:grid-cols-2">
+            <div className="grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3">
               {view.filtered.map(({ item, assignment, overdue, dueSoon }) => {
                 const status = EQUIPMENT_STATUS[item.status];
                 const tone =
@@ -222,7 +221,6 @@ export function EquipmentReadiness({
                 return (
                   <EquipmentCard
                     key={item.id}
-                    icon={<FirstAidKit size={16} weight="duotone" aria-hidden="true" />}
                     name={item.name}
                     category={item.category}
                     department={item.department?.name ?? 'No department'}

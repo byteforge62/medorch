@@ -29,6 +29,7 @@ import {
   summarizeTeamConfirmations,
 } from '@/features/dashboard/components/admin/confirmations';
 import { ConfirmationStatusPill } from '@/features/schedules/components/ScheduleConfirmationActions';
+import { EquipmentVisual } from '@/features/equipment/components/EquipmentVisual';
 import type { Schedule, ScheduleDetail } from '@/features/dashboard/components/admin/types';
 
 type Scope = 'TODAY' | 'WEEK' | 'ALL';
@@ -601,8 +602,14 @@ export function SurgicalScheduleTimeline({
                             .map((assignment) => (
                               <li
                                 key={assignment.id}
-                                className="border-rule bg-sheet inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5"
+                                className="border-rule bg-sheet inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-2 pl-0.5"
                               >
+                                <EquipmentVisual
+                                  name={assignment.equipment.name}
+                                  category={assignment.equipment.category}
+                                  variant="mini"
+                                  className="h-5 w-7 shrink-0 rounded-[5px]"
+                                />
                                 <span className="text-ink-secondary text-[10.5px]">
                                   {assignment.equipment.name}
                                 </span>

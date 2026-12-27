@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSession } from 'next-auth/react';
-import { FirstAidKit, Plus } from '@phosphor-icons/react';
+import { Plus } from '@phosphor-icons/react';
+import { EquipmentVisual } from '@/features/equipment/components/EquipmentVisual';
 import { apiClient, ApiClientError } from '@/lib/api/client';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Field, Select, TextInput } from '@/components/ui/Input';
@@ -550,15 +551,16 @@ export function EquipmentManagement() {
               const readiness = readinessFor(item.maintenanceDueAt);
 
               return (
-                <li key={item.id} className="px-4 py-3.5">
-                  <div className="flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="bg-cobalt-soft text-cobalt grid h-9 w-9 shrink-0 place-items-center rounded-[11px]"
-                    >
-                      <FirstAidKit size={16} weight="duotone" />
-                    </span>
+                <li key={item.id} className="px-4 py-4">
+                  <div className="border-rule bg-surface-subtle mb-3 overflow-hidden rounded-[12px] border">
+                    <EquipmentVisual
+                      name={item.name}
+                      category={item.category}
+                      className="h-32 w-full"
+                    />
+                  </div>
 
+                  <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-ink text-[13.5px] leading-tight font-semibold">
                         {item.name}
@@ -680,16 +682,21 @@ export function EquipmentManagement() {
                       className="hover:bg-cobalt-soft/20 transition-colors"
                     >
                       <td className="px-4 py-3.5 align-baseline">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            aria-hidden="true"
-                            className="bg-cobalt-soft text-cobalt grid h-9 w-9 shrink-0 place-items-center rounded-[11px]"
-                          >
-                            <FirstAidKit size={16} weight="duotone" />
-                          </span>
-                          <p className="text-midnight text-[13px] leading-tight font-semibold">
-                            {item.name}
-                          </p>
+                        <div className="flex items-center gap-3">
+                          <EquipmentVisual
+                            name={item.name}
+                            category={item.category}
+                            variant="thumb"
+                            className="border-rule h-12 w-16 shrink-0 rounded-[9px] border"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-midnight text-[13px] leading-tight font-semibold">
+                              {item.name}
+                            </p>
+                            <p className="text-ink-subtle mt-0.5 text-[10.5px]">
+                              {item.category}
+                            </p>
+                          </div>
                         </div>
                       </td>
 

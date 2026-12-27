@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from '@phosphor-icons/react';
+import { EquipmentVisual } from '@/features/equipment/components/EquipmentVisual';
 
 
 export type CardTone =
@@ -449,7 +450,6 @@ export function AlertCard({
 
 
 export function EquipmentCard({
-  icon,
   name,
   category,
   department,
@@ -458,7 +458,6 @@ export function EquipmentCard({
   detail,
   note,
 }: {
-  icon: React.ReactNode;
   name: string;
   category: string;
   department?: string;
@@ -470,40 +469,42 @@ export function EquipmentCard({
   const palette = TONE[tone];
 
   return (
-    <article className="equipment-card border-rule bg-sheet relative flex min-w-0 flex-col overflow-hidden rounded-[12px] border p-3">
-      <div className="flex items-start gap-2.5">
+    <article className="equipment-card border-rule bg-sheet group relative flex min-w-0 flex-col overflow-hidden rounded-[14px] border shadow-[0_12px_30px_-24px_rgba(15,23,42,0.45)] transition-shadow hover:shadow-[0_18px_36px_-24px_rgba(15,23,42,0.55)]">
+      <div className="bg-surface-subtle relative h-28 overflow-hidden">
+        <EquipmentVisual
+          name={name}
+          category={category}
+          className="h-full w-full transition-transform duration-300 group-hover:scale-[1.04]"
+        />
         <span
-          aria-hidden="true"
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-[9px] ${palette.icon}`}
+          className={`border-rule/60 bg-sheet/90 absolute top-2 right-2 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[9.5px] font-semibold shadow-xs backdrop-blur-sm ${palette.chip}`}
         >
-          {icon}
+          <span className={`h-1.5 w-1.5 rounded-full ${palette.bar}`} aria-hidden="true" />
+          {statusLabel}
         </span>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-ink truncate text-[12px] leading-tight font-semibold">{name}</p>
-            <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold ${palette.chip}`}
-            >
-              <span className={`h-1 w-1 rounded-full ${palette.bar}`} aria-hidden="true" />
-              {statusLabel}
-            </span>
-          </div>
-
-          <p className="text-ink-muted mt-0.5 truncate text-[10px]">
-            {category}
-            {department ? ` · ${department}` : ''}
-          </p>
-        </div>
       </div>
 
-      {detail ? (
-        <p className="border-rule-soft text-ink-secondary mt-2.5 truncate border-t pt-2 text-[10.5px]">
-          {detail}
+      <div className="flex min-w-0 flex-1 flex-col p-3">
+        <p className="text-ink truncate text-[12.5px] leading-tight font-semibold">
+          {name}
         </p>
-      ) : null}
+        <p className="text-ink-muted mt-0.5 truncate text-[10.5px]">
+          {category}
+          {department ? ` · ${department}` : ''}
+        </p>
 
-      {note ? <p className="text-ink-subtle mt-1 text-[9.5px] leading-snug">{note}</p> : null}
+        {detail ? (
+          <p className="border-rule-soft text-ink-secondary mt-2.5 truncate border-t pt-2 text-[10.5px]">
+            {detail}
+          </p>
+        ) : null}
+
+        {note ? (
+          <p className="text-ink-subtle mt-1 text-[9.5px] leading-snug">
+            {note}
+          </p>
+        ) : null}
+      </div>
     </article>
   );
 }

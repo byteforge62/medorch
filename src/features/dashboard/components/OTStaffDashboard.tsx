@@ -30,6 +30,7 @@ import {
   type ConfirmationStatus,
   type ConfirmationView,
 } from '@/features/schedules/components/ScheduleConfirmationActions';
+import { EquipmentVisual } from '@/features/equipment/components/EquipmentVisual';
 import type {
   SchedulePriority,
   ScheduleStatus,
@@ -701,12 +702,18 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
                       key={row.assignmentId}
                       className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3"
                     >
-                      <span
-                        className={`h-2 w-2 shrink-0 rounded-full ${meta.dot}`}
-                        aria-hidden="true"
+                      <EquipmentVisual
+                        name={row.equipment.name}
+                        category={row.equipment.category}
+                        variant="thumb"
+                        className="border-rule h-12 w-16 shrink-0 rounded-[10px] border"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="text-ink block truncate text-[13px] font-medium">
+                        <span className="text-ink flex items-center gap-1.5 truncate text-[13px] font-medium">
+                          <span
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dot}`}
+                            aria-hidden="true"
+                          />
                           {row.equipment.name}
                         </span>
                         <span className="text-ink-muted mt-0.5 block truncate text-[11.5px]">
