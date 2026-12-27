@@ -83,8 +83,25 @@ export type ScheduleEquipmentAssignment = {
   };
 };
 
+export type ConfirmationStatus = 'PENDING' | 'CONFIRMED' | 'REJECTED';
+
+export type ScheduleConfirmation = {
+  id: string;
+  userId: string;
+  status: ConfirmationStatus;
+  note: string | null;
+  respondedAt: string | null;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+    role?: UserRole;
+  };
+};
+
 export type ScheduleDetail = Schedule & {
   staff: ScheduleStaffAssignment[];
+  confirmations?: ScheduleConfirmation[];
   equipment: ScheduleEquipmentAssignment[];
 };
 

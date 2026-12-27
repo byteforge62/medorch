@@ -10,6 +10,7 @@ import {
   PanelHeader,
 } from '@/features/dashboard/components/admin/DashboardPrimitives';
 import { dateKey, isOpenSchedule } from '@/features/dashboard/components/admin/format';
+import { summarizeTeamConfirmations } from '@/features/dashboard/components/admin/confirmations';
 import type {
   Doctor,
   Schedule,
@@ -74,6 +75,7 @@ export function WorkforceOverview({
     );
 
     const roleCounts = new Map<StaffRole, number>();
+    const confirmations = { total: 0, confirmed: 0, pending: 0, rejected: 0 };
     let staffedCases = 0;
     let unstaffedCases = 0;
     let detailCount = 0;
@@ -92,6 +94,12 @@ export function WorkforceOverview({
       for (const assignment of detail.staff) {
         roleCounts.set(assignment.role, (roleCounts.get(assignment.role) ?? 0) + 1);
       }
+
+      const summary = summarizeTeamConfirmations(detail);
+      confirmations.total += summary.total;
+      confirmations.confirmed += summary.confirmed;
+      confirmations.pending += summary.pending;
+      confirmations.rejected += summary.rejected;
     }
 
     const surgeonLoad = new Map<string, number>();
@@ -120,6 +128,7 @@ export function WorkforceOverview({
       staffedCases,
       unstaffedCases,
       detailCount,
+      confirmations,
       doctorLoads,
     };
   }, [details, doctors, now, schedules, users]);
@@ -131,7 +140,7 @@ export function WorkforceOverview({
       <PanelHeader
         id="clinical-workforce"
         title="Clinical workforce"
-        caption="Active clinical accounts and assignment to open cases. Availability is not tracked."
+        caption="Active clinical accounts, case assignment and staff availability confirmations."
         aside={
           <div className="flex items-center gap-1.5">
             <CountTag tone="positive">{view.activeTotal} active</CountTag>
@@ -242,6 +251,32 @@ export function WorkforceOverview({
                     <span className="text-ink-subtle text-[10px]">No unstaffed cases loaded</span>
                   )}
                 </div>
+
+                {view.confirmations.total > 0 ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <CountTag
+                      tone={
+                        view.confirmations.rejected
+                          ? 'critical'
+                          : view.confirmations.pending
+                            ? 'warning'
+                            : 'positive'
+                      }
+                    >
+                      {view.confirmations.confirmed}/{view.confirmations.total} confirmed
+                    </CountTag>
+                    {view.confirmations.pending > 0 ? (
+                      <span className="text-warning text-[10px] font-semibold">
+                        {view.confirmations.pending} pending
+                      </span>
+                    ) : null}
+                    {view.confirmations.rejected > 0 ? (
+                      <span className="text-danger text-[10px] font-semibold">
+                        {view.confirmations.rejected} unavailable
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 {view.roleCounts.length > 0 ? (
                   <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5">

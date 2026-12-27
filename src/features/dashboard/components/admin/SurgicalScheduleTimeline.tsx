@@ -24,6 +24,11 @@ import {
   PRIORITY,
   SCHEDULE_STATUS,
 } from '@/features/dashboard/components/admin/format';
+import {
+  confirmationStatusFor,
+  summarizeTeamConfirmations,
+} from '@/features/dashboard/components/admin/confirmations';
+import { ConfirmationStatusPill } from '@/features/schedules/components/ScheduleConfirmationActions';
 import type { Schedule, ScheduleDetail } from '@/features/dashboard/components/admin/types';
 
 type Scope = 'TODAY' | 'WEEK' | 'ALL';
@@ -163,6 +168,9 @@ export function SurgicalScheduleTimeline({
 
   const selected = view.selected;
   const selectedDetail = selected ? details[selected.id] : undefined;
+  const selectedSummary = selected
+    ? summarizeTeamConfirmations(selectedDetail)
+    : null;
   const hourTicks: number[] = [];
   for (let hour = view.axis.startHour; hour <= view.axis.endHour; hour += 2) {
     hourTicks.push(hour);
@@ -488,6 +496,27 @@ export function SurgicalScheduleTimeline({
                   </div>
                 </dl>
 
+                {selectedSummary ? (
+                  <div className="border-rule-soft flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t px-4 py-2.5">
+                    <span className="text-ink-subtle text-[9.5px] font-semibold tracking-[0.08em] uppercase">
+                      Staff availability
+                    </span>
+                    <span className="text-ink-secondary text-[11px] font-medium">
+                      {selectedSummary.confirmed}/{selectedSummary.total} confirmed
+                    </span>
+                    {selectedSummary.pending > 0 ? (
+                      <span className="text-warning text-[11px] font-semibold">
+                        {selectedSummary.pending} pending
+                      </span>
+                    ) : null}
+                    {selectedSummary.rejected > 0 ? (
+                      <span className="text-danger text-[11px] font-semibold">
+                        {selectedSummary.rejected} unavailable
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+
                 {detailsError ? (
                   <p className="border-rule-soft text-warning border-t px-4 py-3 text-[11px]">
                     Staffing and equipment detail could not be loaded. The case record above is
@@ -499,12 +528,36 @@ export function SurgicalScheduleTimeline({
                       <p className="text-ink-subtle text-[9.5px] font-semibold tracking-[0.08em] uppercase">
                         Assigned staff
                       </p>
-                      {selectedDetail.staff.length > 0 ? (
+                      {selectedDetail.staff.length > 0 || selectedDetail.surgeon ? (
                         <ul className="mt-2 flex flex-wrap gap-1.5">
+                          {selectedDetail.surgeon ? (
+                            <li className="border-rule bg-sheet inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-1.5 pl-0.5">
+                              <span className="bg-primary-soft text-primary grid h-5 w-5 place-items-center rounded-full text-[8.5px] font-semibold">
+                                {selectedDetail.surgeon.name
+                                  .split(' ')
+                                  .filter(Boolean)
+                                  .slice(0, 2)
+                                  .map((part) => part[0]?.toUpperCase())
+                                  .join('')}
+                              </span>
+                              <span className="text-ink-secondary text-[10.5px]">
+                                {selectedDetail.surgeon.name}
+                              </span>
+                              <span className="text-ink-subtle text-[9px]">
+                                surgeon
+                              </span>
+                              <ConfirmationStatusPill
+                                status={confirmationStatusFor(
+                                  selectedDetail,
+                                  selectedDetail.surgeon.id,
+                                )}
+                              />
+                            </li>
+                          ) : null}
                           {selectedDetail.staff.map((assignment) => (
                             <li
                               key={assignment.id}
-                              className="border-rule bg-sheet inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-2 pl-0.5"
+                              className="border-rule bg-sheet inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-1.5 pl-0.5"
                             >
                               <span className="bg-primary-soft text-primary grid h-5 w-5 place-items-center rounded-full text-[8.5px] font-semibold">
                                 {assignment.user.name
@@ -520,6 +573,12 @@ export function SurgicalScheduleTimeline({
                               <span className="text-ink-subtle text-[9px]">
                                 {assignment.role.toLowerCase()}
                               </span>
+                              <ConfirmationStatusPill
+                                status={confirmationStatusFor(
+                                  selectedDetail,
+                                  assignment.userId,
+                                )}
+                              />
                             </li>
                           ))}
                         </ul>
@@ -565,6 +624,12 @@ export function SurgicalScheduleTimeline({
                 {view.conflictIds.has(selected.id) ? (
                   <p className="bg-danger-soft text-danger border-danger/20 border-t px-4 py-2.5 text-[11px] font-medium">
                     This case overlaps another non-cancelled case in the same theatre.
+                  </p>
+                ) : null}
+
+                {selectedSummary && selectedSummary.rejected > 0 ? (
+                  <p className="bg-danger-soft text-danger border-danger/20 border-t px-4 py-2.5 text-[11px] font-medium">
+                    Unavailable: {selectedSummary.rejectedNames.join(', ')}.
                   </p>
                 ) : null}
               </article>

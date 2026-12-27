@@ -16,7 +16,13 @@ import {
   PanelEmpty,
   PanelError,
 } from '@/features/dashboard/components/admin/DashboardPrimitives';
-import { formatClock, formatDay, formatTimeRange } from '@/features/dashboard/components/admin/format';
+import {
+  formatClock,
+  formatDay,
+  formatTimeRange,
+  isOpenSchedule,
+} from '@/features/dashboard/components/admin/format';
+import { summarizeTeamConfirmations } from '@/features/dashboard/components/admin/confirmations';
 import { AlertCard } from '@/features/dashboard/components/cards';
 import type {
   AlertRecord,
@@ -24,6 +30,7 @@ import type {
   Equipment,
   Room,
   Schedule,
+  ScheduleDetail,
   User,
 } from '@/features/dashboard/components/admin/types';
 
@@ -57,6 +64,7 @@ const toneStyles = {
 export function OperationalAttention({
   rooms,
   schedules,
+  details,
   equipment,
   alerts,
   users,
@@ -66,6 +74,7 @@ export function OperationalAttention({
 }: {
   rooms: Room[];
   schedules: Schedule[];
+  details: Record<string, ScheduleDetail>;
   equipment: Equipment[];
   alerts: AlertRecord[];
   users: User[];
@@ -119,6 +128,45 @@ export function OperationalAttention({
 
     const nowMs = now.getTime();
     const dueSoon = nowMs + 7 * 24 * 60 * 60 * 1000;
+    const confirmationWindowEnd = nowMs + 24 * 60 * 60 * 1000;
+
+    for (const schedule of schedules) {
+      if (!isOpenSchedule(schedule.status)) continue;
+      const detail = details[schedule.id];
+      if (!detail) continue;
+
+      const summary = summarizeTeamConfirmations(detail);
+      const slot = `${schedule.otRoom?.code ?? 'Theatre unassigned'} · ${formatDay(
+        schedule.startTime,
+      )} ${formatTimeRange(schedule.startTime, schedule.endTime)}`;
+
+      if (summary.rejected > 0) {
+        result.push({
+          id: `confirmation-rejected-${schedule.id}`,
+          source: 'Staff unavailable',
+          title: `${schedule.procedure}: ${summary.rejected} of ${summary.total} unavailable`,
+          detail: `${summary.rejectedNames.join(', ')} · ${slot}`,
+          href: `/schedules/${schedule.id}`,
+          tone: 'critical',
+        });
+      }
+
+      const startMs = new Date(schedule.startTime).getTime();
+      if (
+        summary.pending > 0 &&
+        startMs > nowMs &&
+        startMs <= confirmationWindowEnd
+      ) {
+        result.push({
+          id: `confirmation-pending-${schedule.id}`,
+          source: 'Awaiting confirmation',
+          title: `${schedule.procedure}: ${summary.pending} staff yet to confirm`,
+          detail: `${summary.pendingNames.join(', ')} · ${slot}`,
+          href: `/schedules/${schedule.id}`,
+          tone: 'warning',
+        });
+      }
+    }
 
     for (const item of equipment) {
       const due = item.maintenanceDueAt ? new Date(item.maintenanceDueAt).getTime() : null;
@@ -178,7 +226,7 @@ export function OperationalAttention({
     }
 
     return result;
-  }, [alerts, equipment, errors.users, now, rooms, schedules, users]);
+  }, [alerts, details, equipment, errors.users, now, rooms, schedules, users]);
 
   const unavailable = [
     errors.rooms ? 'theatres' : '',
@@ -186,6 +234,7 @@ export function OperationalAttention({
     errors.equipment ? 'equipment' : '',
     errors.alerts ? 'alerts' : '',
     errors.users ? 'accounts' : '',
+    errors.details ? 'case detail' : '',
   ].filter(Boolean);
 
   const hasCritical = items.some((item) => item.tone === 'critical');
@@ -257,7 +306,8 @@ export function OperationalAttention({
                 key={item.id}
                 compact
                 icon={
-                  item.source === 'Critical alert' ? (
+                  item.source === 'Critical alert' ||
+                  item.source === 'Staff unavailable' ? (
                     <Warning size={14} weight="fill" aria-hidden="true" />
                   ) : item.source === 'Delayed case' ? (
                     <ClockCountdown size={14} weight="duotone" aria-hidden="true" />

@@ -564,6 +564,7 @@ export function AdminDashboard() {
       <OperationalAttention
         rooms={data.rooms}
         schedules={data.schedules}
+        details={data.details}
         equipment={data.equipment}
         alerts={data.alerts}
         users={data.users}
