@@ -85,6 +85,23 @@ export function shouldRefreshDemoData(
   return env.VERCEL === "1" && env.VERCEL_ENV === "production";
 }
 
+// Missing demo config skips the postbuild refresh instead of failing a deploy.
+export function demoRefreshConfigWarning(
+  env: Record<string, string | undefined> = process.env,
+) {
+  const password = env.DEMO_SEED_PASSWORD;
+
+  if (!password || !password.trim()) {
+    return "DEMO_SEED_PASSWORD is not set";
+  }
+
+  if (password.length < 12) {
+    return "DEMO_SEED_PASSWORD must be at least 12 characters";
+  }
+
+  return null;
+}
+
 export type DatabaseTarget = { host: string; database: string };
 
 /**

@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   assertSeedDatabaseTarget,
+  demoRefreshConfigWarning,
   findScheduleConflicts,
   isDryRunRequested,
   isProductionSeedConfirmed,
@@ -167,6 +168,25 @@ test("demo refresh runs only on production deploys or explicit requests", () => 
   );
   assert.equal(shouldRefreshDemoData({ SEED_REFRESH_DYNAMIC: "1" }), true);
   assert.equal(shouldRefreshDemoData({ SEED_REFRESH_DYNAMIC: "0" }), false);
+});
+
+test("postbuild demo refresh skips with a warning when its password is missing", () => {
+  assert.equal(
+    demoRefreshConfigWarning({}),
+    "DEMO_SEED_PASSWORD is not set",
+  );
+  assert.equal(
+    demoRefreshConfigWarning({ DEMO_SEED_PASSWORD: "   " }),
+    "DEMO_SEED_PASSWORD is not set",
+  );
+  assert.match(
+    demoRefreshConfigWarning({ DEMO_SEED_PASSWORD: "short-pass" }) ?? "",
+    /at least 12 characters/,
+  );
+  assert.equal(
+    demoRefreshConfigWarning({ DEMO_SEED_PASSWORD: "123456789012" }),
+    null,
+  );
 });
 
 test("the production target guard rejects loopback, test and unexpected hosts", () => {

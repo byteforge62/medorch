@@ -160,7 +160,9 @@ It runs automatically in two places:
 - **Vercel production builds** — `npm run build` triggers the `postbuild` script
   `scripts/refresh-demo-data.ts` when `VERCEL_ENV=production`. Preview builds,
   local builds and CI skip it. Set `DATABASE_URL`, `DEMO_SEED_PASSWORD` and
-  optionally `SEED_EXPECTED_HOST` in the Vercel production environment.
+  optionally `SEED_EXPECTED_HOST` in the Vercel production environment. If
+  `DEMO_SEED_PASSWORD` is missing or shorter than 12 characters, the postbuild
+  refresh prints a warning and skips without failing the production build.
 - **CI-gated deploys** — `scripts/deploy.sh` runs the refresh after
   `prisma migrate deploy` and only runs after the CI workflow succeeds. It needs
   the `DEMO_SEED_PASSWORD` secret in the `production` environment; without it

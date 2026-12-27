@@ -3,6 +3,7 @@ import "dotenv/config";
 import { disconnectDemoSeed, printSeedSummary, runDemoSeed } from "../prisma/demo-seed";
 import {
   assertSeedDatabaseTarget,
+  demoRefreshConfigWarning,
   isDryRunRequested,
   shouldRefreshDemoData,
 } from "../prisma/seed-safety";
@@ -13,6 +14,15 @@ import {
 async function main() {
   if (!shouldRefreshDemoData()) {
     console.log("[seed] Demo data refresh skipped: not a production deployment.");
+    return;
+  }
+
+  const configWarning = demoRefreshConfigWarning(process.env);
+
+  if (configWarning) {
+    console.warn(
+      `[seed] WARNING: Demo data refresh skipped: ${configWarning}. The production build continues without refreshing demo data.`,
+    );
     return;
   }
 
