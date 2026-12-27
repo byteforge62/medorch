@@ -7,8 +7,8 @@ import {
   isProductionSeedConfirmed,
 } from "./seed-safety";
 
-// --refresh keeps accounts and IDs intact while moving demo schedules,
-// alerts, audits and maintenance dates to the current day.
+// --refresh keeps accounts and access data intact while replacing demo
+// schedules, their children, alerts, audits and maintenance dates for today.
 const refresh =
   process.argv.includes("--refresh") ||
   isProductionSeedConfirmed(process.env.SEED_REFRESH_DYNAMIC);
@@ -41,7 +41,7 @@ async function main() {
   printSeedSummary(summary);
   console.log(
     refresh
-      ? "[seed] Demo schedules, alerts, audits and maintenance dates now start from today; accounts and non-demo rows were left unchanged."
+      ? "[seed] Demo schedules, their children, alerts, audits and maintenance dates were replaced for today; accounts, access data and non-demo rows were left unchanged."
       : "[seed] No existing row was deleted; existing rows were reused as they are.",
   );
 }

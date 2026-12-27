@@ -103,9 +103,11 @@ create an administrator; it requires an existing ACTIVE admin for attribution.
 See [chapter 24](./24-Deployment.md) for the command.
 
 `npm run db:seed:refresh` (or `db:seed:production -- --refresh`) keeps every
-existing account, identity and ID unchanged and moves only the demo dynamic
-rows to the current day: schedule dates and statuses, equipment maintenance
-dates, room and equipment status, alert timestamps and audit timestamps.
+existing account, identity, auth/access record and live row unchanged, and
+replaces the demo operational data for the current day. Old demo schedules,
+confirmations, notes, alerts and schedule audit rows are deleted, then the
+fresh demo rows are written with stable IDs; equipment maintenance dates and
+room and equipment status are updated in place.
 `npm run build` runs the refresh automatically when `VERCEL_ENV=production`
 (a Vercel production deploy), and `scripts/deploy.sh` runs it after CI passes
 when `DEMO_SEED_PASSWORD` is set. It needs `DATABASE_URL` and

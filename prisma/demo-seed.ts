@@ -190,7 +190,10 @@ const DRY_RUN_ROLLBACK = Symbol("medorch-demo-seed-dry-run");
 /**
  * Writes the demo dataset in a single transaction. In production existing rows
  * are reused untouched and missing demo rows are only created when their slot
- * is free, so a re-run can neither duplicate nor overwrite live data.
+ * is free, so a re-run can neither duplicate nor overwrite live data. A
+ * refresh replaces the demo-owned operational data (schedules, their children,
+ * alerts and schedule audit rows) while never deleting accounts, auth/access
+ * records or live rows.
  */
 export async function runDemoSeed(
   options: DemoSeedOptions = {},
@@ -258,8 +261,9 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
   const { mode, refresh, anchor, summary } = context;
   const isProduction = mode === "production";
 
-  // Refresh rewrites only demo-owned dynamic rows (schedules, alerts, audits,
-  // maintenance dates) and leaves accounts, identities and their IDs untouched.
+  // Refresh replaces demo-owned operational rows (schedules and their
+  // children, alerts, schedule audit rows, maintenance dates) and leaves
+  // accounts, access data, identities and their IDs untouched.
   const dynamicWriteMode: SeedMode =
     isProduction && !refresh ? "production" : "development";
   const demoOwned = (ids: Map<string, string>, kind: string, key: string) =>
@@ -712,13 +716,121 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
   const demoScheduleIds = DEMO_SEED_CONFIG.schedules.map((schedule) =>
     stableId(`schedule:${schedule.key}`),
   );
+  const demoAlertIds = DEMO_SEED_CONFIG.alerts.map((alert) =>
+    stableId(`alert:${alert.key}`),
+  );
+  const demoAuditIds = DEMO_SEED_CONFIG.auditLogs.map((log) =>
+    stableId(`audit:${log.key}`),
+  );
 
-  // Cancelling first lets a re-run move demo cases without tripping the overlap constraints
-  if (!isProduction || refresh) {
-    await db.schedule.updateMany({
+  // Refresh and local re-seeds replace the demo-owned operational data instead
+  // of updating it in place. Old demo schedules and everything attached to
+  // them (confirmations, notes, alerts and schedule audit entries) are removed
+  // before the fresh dataset is written, so stale rows and duplicates cannot
+  // build up. Accounts, auth/access rows, master data and live rows stay.
+  const replaceOperationalData = !isProduction || refresh;
+  const previous = {
+    schedules: new Set<string>(),
+    staff: new Set<string>(),
+    equipment: new Set<string>(),
+    notes: new Set<string>(),
+    alerts: new Set<string>(),
+    audits: new Set<string>(),
+  };
+
+  if (replaceOperationalData) {
+    const oldSchedules = await db.schedule.findMany({
       where: { id: { in: demoScheduleIds } },
-      data: { status: "CANCELLED" },
+      select: { id: true },
     });
+    const oldStaff = await db.scheduleStaff.findMany({
+      where: { scheduleId: { in: demoScheduleIds } },
+      select: { id: true, scheduleId: true, userId: true, role: true },
+    });
+    const oldEquipmentAssignments = await db.scheduleEquipment.findMany({
+      where: { scheduleId: { in: demoScheduleIds } },
+      select: { id: true, scheduleId: true, equipmentId: true },
+    });
+    const oldNotes = await db.scheduleNote.findMany({
+      where: { scheduleId: { in: demoScheduleIds } },
+      select: { id: true },
+    });
+    const oldConfirmations = await db.scheduleConfirmation.findMany({
+      where: { scheduleId: { in: demoScheduleIds } },
+      select: { id: true },
+    });
+    const oldAlerts = await db.alert.findMany({
+      where: {
+        OR: [
+          { scheduleId: { in: demoScheduleIds } },
+          { id: { in: demoAlertIds } },
+        ],
+      },
+      select: { id: true },
+    });
+
+    for (const row of oldSchedules) previous.schedules.add(row.id);
+    for (const row of oldStaff) {
+      previous.staff.add(`${row.scheduleId}:${row.userId}:${row.role}`);
+    }
+    for (const row of oldEquipmentAssignments) {
+      previous.equipment.add(`${row.scheduleId}:${row.equipmentId}`);
+    }
+    for (const row of oldNotes) previous.notes.add(row.id);
+    for (const row of oldAlerts) previous.alerts.add(row.id);
+
+    const relatedEntityIds = [
+      ...demoScheduleIds,
+      ...oldStaff.map((row) => row.id),
+      ...oldEquipmentAssignments.map((row) => row.id),
+      ...oldNotes.map((row) => row.id),
+      ...oldConfirmations.map((row) => row.id),
+      ...oldAlerts.map((row) => row.id),
+      ...demoAlertIds,
+    ];
+    const auditWhere: Prisma.AuditLogWhereInput[] = [
+      { id: { in: demoAuditIds } },
+      { entityId: { in: relatedEntityIds } },
+      ...demoScheduleIds.map((scheduleId) => ({
+        metadata: { path: ["scheduleId"], equals: scheduleId },
+      })),
+    ];
+    const oldAudits = await db.auditLog.findMany({
+      where: { OR: auditWhere },
+      select: { id: true },
+    });
+
+    for (const row of oldAudits) {
+      if (demoAuditIds.includes(row.id)) previous.audits.add(row.id);
+    }
+
+    await db.scheduleConfirmation.deleteMany({
+      where: { scheduleId: { in: demoScheduleIds } },
+    });
+    await db.scheduleStaff.deleteMany({
+      where: { scheduleId: { in: demoScheduleIds } },
+    });
+    await db.scheduleEquipment.deleteMany({
+      where: { scheduleId: { in: demoScheduleIds } },
+    });
+    await db.scheduleNote.deleteMany({
+      where: { scheduleId: { in: demoScheduleIds } },
+    });
+    await db.alert.deleteMany({
+      where: {
+        OR: [
+          { scheduleId: { in: demoScheduleIds } },
+          { id: { in: demoAlertIds } },
+        ],
+      },
+    });
+    await db.schedule.deleteMany({ where: { id: { in: demoScheduleIds } } });
+
+    if (oldAudits.length > 0) {
+      await db.auditLog.deleteMany({
+        where: { id: { in: oldAudits.map((row) => row.id) } },
+      });
+    }
   }
 
   for (const schedule of DEMO_SEED_CONFIG.schedules) {
@@ -805,6 +917,7 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
         });
 
     const existingScheduleId = existingById?.id ?? existingLegacySchedule?.id ?? null;
+    const existedBefore = Boolean(existingScheduleId) || previous.schedules.has(id);
     const candidateId = existingScheduleId ?? id;
 
     const nearby = await db.schedule.findMany({
@@ -875,7 +988,7 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
 
     tally(
       summary,
-      existingScheduleId ? "updated" : "created",
+      existedBefore ? "updated" : "created",
       "schedules",
     );
     scheduleIds.set(schedule.key, saved.id);
@@ -888,21 +1001,8 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
     });
   }
 
-  // Refreshed or re-seeded demo cases start again with no staff answers
-  if (!isProduction || refresh) {
-    await db.scheduleConfirmation.updateMany({
-      where: {
-        scheduleId: { in: [...scheduleIds.values()] },
-      },
-      data: {
-        status: "PENDING",
-        note: null,
-        respondedAt: null,
-        remindedAt: null,
-        lastActionAt: null,
-      },
-    });
-  }
+  // Replaced demo cases start fresh with no staff answers: old confirmation
+  // rows were removed above and a missing row is treated as PENDING.
 
   const equipmentInUse = new Set<string>();
   const occupiedRooms = new Set<string>();
@@ -980,7 +1080,9 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
 
       tally(
         summary,
-        existing ? "updated" : "created",
+        existing || previous.staff.has(`${scheduleId}:${userId}:${assignment.role}`)
+          ? "updated"
+          : "created",
         "scheduleStaff",
       );
     }
@@ -1028,7 +1130,9 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
 
         tally(
           summary,
-          existing ? "updated" : "created",
+          existing || previous.equipment.has(`${scheduleId}:${equipmentId}`)
+            ? "updated"
+            : "created",
           "scheduleEquipment",
         );
       }
@@ -1075,7 +1179,11 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
         },
       });
 
-      tally(summary, existing ? "updated" : "created", "scheduleNotes");
+      tally(
+        summary,
+        existing || previous.notes.has(id) ? "updated" : "created",
+        "scheduleNotes",
+      );
     }
   }
 
@@ -1177,7 +1285,11 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
       },
     });
 
-    tally(summary, existing ? "updated" : "created", "alerts");
+    tally(
+      summary,
+      existing || previous.alerts.has(id) ? "updated" : "created",
+      "alerts",
+    );
   }
 
   for (const log of DEMO_SEED_CONFIG.auditLogs) {
@@ -1234,7 +1346,11 @@ async function seedDemoData(db: SeedClient, context: SeedContext) {
       },
     });
 
-    tally(summary, existing ? "updated" : "created", "auditLogs");
+    tally(
+      summary,
+      existing || previous.audits.has(id) ? "updated" : "created",
+      "auditLogs",
+    );
   }
 }
 

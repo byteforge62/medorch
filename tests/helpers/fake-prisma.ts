@@ -7,7 +7,7 @@ export type Row = Record<string, unknown>;
 
 export type FakeDatabase = Record<string, Row[]>;
 
-const OPERATORS = new Set(["in", "notIn", "not", "lt", "lte", "gt", "gte", "equals"]);
+const OPERATORS = new Set(["in", "notIn", "not", "lt", "lte", "gt", "gte", "equals", "path"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return (
@@ -60,6 +60,19 @@ function matches(row: Row, where: Row = {}): boolean {
     const value = row[key];
 
     if (isPlainObject(condition)) {
+      if ("path" in condition) {
+        const path = condition.path;
+        if (!Array.isArray(path)) return false;
+
+        let current: unknown = value;
+        for (const segment of path) {
+          if (!isPlainObject(current)) return false;
+          current = current[String(segment)];
+        }
+
+        return "equals" in condition ? same(current, condition.equals) : false;
+      }
+
       if ("in" in condition) {
         return (condition.in as unknown[]).some((item) => same(value, item));
       }

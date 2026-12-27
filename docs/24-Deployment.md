@@ -142,11 +142,15 @@ any other target host.
 ### Refresh demo dates on deploy
 
 Demo schedules are anchored to the day they were seeded, so an old seed leaves
-only past cases. The refresh mode keeps every existing account and ID untouched
-and rewrites only demo-owned dynamic rows for the current day: schedule dates
-and statuses, equipment maintenance dates, room and equipment status, alert
-timestamps and audit timestamps. Non-demo rows are never overwritten, and a demo
-booking that conflicts with a live booking is skipped.
+only past cases. The refresh mode keeps every existing account, auth/access
+record and live row untouched, and fully replaces the demo-owned operational
+data for the current day. Old demo schedules and everything attached to them
+(confirmations, notes, staff and equipment assignments, alerts and schedule
+audit entries) are deleted, then the fresh demo schedules, notes, alerts and
+audits are written with the same stable IDs. Equipment maintenance dates and
+room and equipment status are updated in place. This prevents stale demo rows
+from accumulating in the database. Non-demo rows are never overwritten or
+deleted, and a demo booking that conflicts with a live booking is skipped.
 
 Run it by hand with:
 
@@ -169,6 +173,8 @@ It runs automatically in two places:
   the refresh is skipped.
 
 Set `SEED_REFRESH_DYNAMIC=1` to force the refresh during any `npm run build`.
+Local `npm run dev` re-seeds also replace demo-owned schedule data, so demo
+state does not pile up between runs.
 
 ## Admin bootstrap
 

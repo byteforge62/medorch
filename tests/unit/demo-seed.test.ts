@@ -352,6 +352,242 @@ test("refresh moves demo dates to the new day and keeps accounts and IDs stable"
   );
 });
 
+test("refresh replaces stale demo data while keeping accounts, access records and live rows", async () => {
+  const { db, prisma } = createFakeDatabase({ user: [existingAdmin()] });
+
+  await runDemoSeed({
+    client: host(prisma),
+    mode: "production",
+    userPassword: PRODUCTION_PASSWORD,
+    anchor: ANCHOR,
+  });
+
+  const demoUserId = stableId("user:doctor-ananya");
+  const demoStaffId = stableId("user:staff-kavya");
+  const demoScheduleId = stableId("schedule:schedule-general-confirmed");
+  const liveScheduleId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
+  // Account access data must survive every refresh.
+  await prisma.emailVerificationToken.create({
+    data: {
+      id: "access-verify-token",
+      userId: demoUserId,
+      tokenHash: "verify-hash",
+      expiresAt: new Date("2026-02-01T00:00:00.000Z"),
+    },
+  });
+  await prisma.passwordResetToken.create({
+    data: {
+      id: "access-reset-token",
+      userId: demoUserId,
+      tokenHash: "reset-hash",
+      expiresAt: new Date("2026-02-01T00:00:00.000Z"),
+    },
+  });
+  await prisma.verificationEmailRequest.create({
+    data: {
+      id: "access-rate-limit",
+      emailHash: "email-hash",
+      ipHash: "ip-hash",
+      purpose: "LOGIN_ATTEMPT",
+    },
+  });
+
+  // Stale demo-scoped rows that used to be left behind or pile up.
+  await prisma.scheduleNote.create({
+    data: {
+      id: "stale-demo-note",
+      scheduleId: demoScheduleId,
+      authorId: demoUserId,
+      content: "Old note on a demo case",
+    },
+  });
+  await prisma.scheduleConfirmation.create({
+    data: {
+      id: "stale-demo-confirmation",
+      scheduleId: demoScheduleId,
+      userId: demoUserId,
+      status: "REJECTED",
+      note: "Old reason",
+    },
+  });
+  await prisma.scheduleStaff.create({
+    data: {
+      id: "stale-demo-staff",
+      scheduleId: demoScheduleId,
+      userId: demoStaffId,
+      role: "OTHER",
+    },
+  });
+  await prisma.scheduleEquipment.create({
+    data: {
+      id: "stale-demo-equipment",
+      scheduleId: demoScheduleId,
+      equipmentId: stableId("equipment:equipment-suction"),
+    },
+  });
+  await prisma.alert.create({
+    data: {
+      id: "stale-demo-alert",
+      userId: demoUserId,
+      scheduleId: demoScheduleId,
+      type: "SCHEDULE",
+      title: "Old reminder",
+      message: "Old reminder for a demo case",
+      severity: "WARNING",
+    },
+  });
+  await prisma.auditLog.create({
+    data: {
+      id: "stale-demo-schedule-audit",
+      userId: demoUserId,
+      action: "UPDATE",
+      entity: "Schedule",
+      entityId: demoScheduleId,
+      description: "Old action on a demo case",
+      metadata: { scheduleId: demoScheduleId },
+    },
+  });
+  await prisma.auditLog.create({
+    data: {
+      id: "stale-demo-note-audit",
+      userId: demoUserId,
+      action: "CREATE",
+      entity: "ScheduleNote",
+      entityId: "stale-demo-note",
+      description: "Old note action",
+      metadata: { scheduleId: demoScheduleId },
+    },
+  });
+  await prisma.auditLog.create({
+    data: {
+      id: "access-login-audit",
+      userId: demoUserId,
+      action: "LOGIN",
+      entity: "User",
+      entityId: demoUserId,
+      description: "User signed in.",
+      metadata: { email: "ananya.shah@demo.medorch.local" },
+    },
+  });
+
+  // A live, non-demo case with its own rows must never be touched.
+  await prisma.schedule.create({
+    data: {
+      id: liveScheduleId,
+      patientId: stableId("patient:patient-vivaan"),
+      departmentId: stableId("department:general-surgery"),
+      otRoomId: stableId("room:room-general-1"),
+      surgeonId: demoUserId,
+      createdById: existingAdmin().id,
+      procedure: "Live case",
+      scheduledDate: new Date("2026-01-20T00:00:00.000Z"),
+      startTime: new Date("2026-01-20T09:00:00.000Z"),
+      endTime: new Date("2026-01-20T10:00:00.000Z"),
+      status: "SCHEDULED",
+      priority: "ELECTIVE",
+    },
+  });
+  await prisma.scheduleNote.create({
+    data: {
+      id: "live-note",
+      scheduleId: liveScheduleId,
+      authorId: demoUserId,
+      content: "Live note",
+    },
+  });
+  await prisma.alert.create({
+    data: {
+      id: "live-alert",
+      userId: demoUserId,
+      scheduleId: liveScheduleId,
+      type: "SCHEDULE",
+      title: "Live alert",
+      message: "Live case reminder",
+      severity: "INFO",
+    },
+  });
+  await prisma.auditLog.create({
+    data: {
+      id: "live-audit",
+      userId: demoUserId,
+      action: "CREATE",
+      entity: "Schedule",
+      entityId: liveScheduleId,
+      description: "Live case created.",
+      metadata: { scheduleId: liveScheduleId },
+    },
+  });
+
+  const usersBefore = structuredClone(rowsOf(db, "user"));
+  const accessBefore = structuredClone({
+    emailVerificationToken: rowsOf(db, "emailVerificationToken"),
+    passwordResetToken: rowsOf(db, "passwordResetToken"),
+    verificationEmailRequest: rowsOf(db, "verificationEmailRequest"),
+  });
+
+  const later = new Date("2026-03-15T00:00:00.000Z");
+  const summary = await runDemoSeed({
+    client: host(prisma),
+    mode: "production",
+    refresh: true,
+    userPassword: PRODUCTION_PASSWORD,
+    anchor: later,
+  });
+
+  assert.deepEqual(summary.created, {});
+  assert.deepEqual(summary.skipped, []);
+  assert.equal(summary.updated.schedules, DEMO_SEED_CONFIG.schedules.length);
+
+  // Accounts and access data are unchanged.
+  assert.deepEqual(rowsOf(db, "user"), usersBefore);
+  assert.deepEqual(
+    {
+      emailVerificationToken: rowsOf(db, "emailVerificationToken"),
+      passwordResetToken: rowsOf(db, "passwordResetToken"),
+      verificationEmailRequest: rowsOf(db, "verificationEmailRequest"),
+    },
+    accessBefore,
+  );
+
+  // Old demo rows were replaced, not accumulated.
+  const noteIds = idsOf(db, "scheduleNote");
+  const alertIds = idsOf(db, "alert");
+  const auditIds = idsOf(db, "auditLog");
+  const scheduleIds = idsOf(db, "schedule");
+
+  assert.equal(scheduleIds.has(demoScheduleId), true, "demo schedule is recreated");
+  assert.equal(scheduleIds.has(liveScheduleId), true, "live schedule is kept");
+  assert.equal(rowsOf(db, "schedule").length, DEMO_SEED_CONFIG.schedules.length + 1);
+  assert.equal(rowsOf(db, "scheduleConfirmation").length, 0);
+  assert.equal(rowsOf(db, "scheduleStaff").some((row) => row.id === "stale-demo-staff"), false);
+  assert.equal(
+    rowsOf(db, "scheduleEquipment").some((row) => row.id === "stale-demo-equipment"),
+    false,
+  );
+  assert.equal(noteIds.has("stale-demo-note"), false);
+  assert.equal(noteIds.has("live-note"), true);
+  assert.equal(alertIds.has("stale-demo-alert"), false);
+  assert.equal(alertIds.has("live-alert"), true);
+  assert.equal(auditIds.has("stale-demo-schedule-audit"), false);
+  assert.equal(auditIds.has("stale-demo-note-audit"), false);
+  assert.equal(auditIds.has("access-login-audit"), true);
+  assert.equal(auditIds.has("live-audit"), true);
+  for (const log of DEMO_SEED_CONFIG.auditLogs) {
+    assert.equal(auditIds.has(stableId(`audit:${log.key}`)), true);
+  }
+  for (const alert of DEMO_SEED_CONFIG.alerts) {
+    assert.equal(alertIds.has(stableId(`alert:${alert.key}`)), true);
+  }
+
+  const refreshed = rowsOf(db, "schedule").find((row) => row.id === demoScheduleId);
+  assert.ok(refreshed);
+  assert.equal(
+    new Date(refreshed.startTime as Date).toISOString(),
+    "2026-03-15T09:00:00.000Z",
+  );
+});
+
 test("a dry run reports the plan and keeps nothing", async () => {
   const { db, prisma } = createFakeDatabase();
 
