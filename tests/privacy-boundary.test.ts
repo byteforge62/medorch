@@ -138,6 +138,7 @@ test('staff and patient schedule reads are scoped and return limited fields', as
       [scheduleIds[0]],
     );
     assert.deepEqual(Object.keys(staffAssignments[0].schedule).sort(), [
+      'confirmations',
       'department',
       'endTime',
       'id',
@@ -149,6 +150,11 @@ test('staff and patient schedule reads are scoped and return limited fields', as
       'startTime',
       'status',
     ]);
+    assert.deepEqual(
+      staffAssignments[0].schedule.confirmations,
+      [],
+      'only the signed-in staff member\'s confirmations are included',
+    );
     assert.deepEqual(Object.keys(staffAssignments[0].schedule.patient).sort(), [
       'name',
       'patientCode',
