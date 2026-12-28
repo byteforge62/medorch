@@ -5,9 +5,12 @@ import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import {
   Cake,
+  CalendarBlank,
+  EnvelopeSimple,
   GenderFemale,
   GenderMale,
   MagnifyingGlass,
+  Phone,
   UserPlus,
 } from '@phosphor-icons/react';
 import { apiClient, ApiClientError } from '@/lib/api/client';
@@ -188,6 +191,9 @@ export function PatientRegistry() {
   // Selection follows the data: a filter moves the plate to the first remaining record
   const selected =
     filteredPatients.find((p) => p.id === selectedId) ?? filteredPatients[0] ?? null;
+  const selectedGender = selected?.gender?.trim().toLowerCase();
+  const selectedIsMale = selectedGender === 'male' || selectedGender === 'm';
+  const selectedIsFemale = selectedGender === 'female' || selectedGender === 'f';
 
   function updateForm(field: keyof PatientFormData, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -683,12 +689,65 @@ export function PatientRegistry() {
 
                 <div className="border-rule-soft grid grid-cols-3 divide-x border-y">
                   {[
-                    { label: 'Age', value: ageOf(selected.dateOfBirth) !== null ? String(ageOf(selected.dateOfBirth)) : '—', unit: ageOf(selected.dateOfBirth) !== null ? 'yrs' : '' },
-                    { label: 'Sex', value: selected.gender ? selected.gender.slice(0, 3).toUpperCase() : '—', unit: '' },
-                    { label: 'Contact', value: selected.phone ? 'On file' : 'Missing', unit: '' },
+                    {
+                      label: 'Age',
+                      value:
+                        ageOf(selected.dateOfBirth) !== null
+                          ? String(ageOf(selected.dateOfBirth))
+                          : '—',
+                      unit: ageOf(selected.dateOfBirth) !== null ? 'yrs' : '',
+                      icon: (
+                        <Cake
+                          size={12}
+                          weight="fill"
+                          className="shrink-0 text-amber-500"
+                          aria-hidden="true"
+                        />
+                      ),
+                    },
+                    {
+                      label: 'Sex',
+                      value: selected.gender
+                        ? selected.gender.slice(0, 3).toUpperCase()
+                        : '—',
+                      unit: '',
+                      icon: selectedIsMale ? (
+                        <GenderMale
+                          size={13}
+                          weight="bold"
+                          className="shrink-0 text-blue-600"
+                          aria-hidden="true"
+                        />
+                      ) : selectedIsFemale ? (
+                        <GenderFemale
+                          size={13}
+                          weight="bold"
+                          className="shrink-0 text-pink-500"
+                          aria-hidden="true"
+                        />
+                      ) : null,
+                    },
+                    {
+                      label: 'Contact',
+                      value: selected.phone ? 'On file' : 'Missing',
+                      unit: '',
+                      icon: (
+                        <Phone
+                          size={12}
+                          weight="fill"
+                          className={`shrink-0 ${
+                            selected.phone
+                              ? 'text-teal-600'
+                              : 'text-ink-subtle'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      ),
+                    },
                   ].map((cell) => (
                     <div key={cell.label} className="px-4 py-3">
-                      <p className="text-ink-subtle text-[10px] font-semibold tracking-[0.09em] uppercase">
+                      <p className="text-ink-subtle inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.09em] uppercase">
+                        {cell.icon}
                         {cell.label}
                       </p>
                       <p className="text-ink mt-1 flex items-baseline gap-1 font-[family-name:var(--font-display)] text-[15px] font-semibold">
@@ -712,17 +771,72 @@ export function PatientRegistry() {
 
                 <dl className="divide-rule-soft divide-y">
                   {[
-                    { term: 'Date of birth', detail: formatDate(selected.dateOfBirth) },
-                    { term: 'Sex', detail: selected.gender || 'Not recorded' },
-                    { term: 'Email', detail: selected.email || 'Not recorded' },
+                    {
+                      term: 'Date of birth',
+                      detail: formatDate(selected.dateOfBirth),
+                      icon: (
+                        <CalendarBlank
+                          size={15}
+                          weight="duotone"
+                          className="text-ink-subtle shrink-0"
+                          aria-hidden="true"
+                        />
+                      ),
+                    },
+                    {
+                      term: 'Sex',
+                      detail: selected.gender || 'Not recorded',
+                      icon: selectedIsMale ? (
+                        <GenderMale
+                          size={15}
+                          weight="bold"
+                          className="shrink-0 text-blue-600"
+                          aria-hidden="true"
+                        />
+                      ) : selectedIsFemale ? (
+                        <GenderFemale
+                          size={15}
+                          weight="bold"
+                          className="shrink-0 text-pink-500"
+                          aria-hidden="true"
+                        />
+                      ) : null,
+                    },
+                    {
+                      term: 'Email',
+                      detail: selected.email || 'Not recorded',
+                      icon: (
+                        <EnvelopeSimple
+                          size={15}
+                          weight="duotone"
+                          className="text-cobalt shrink-0"
+                          aria-hidden="true"
+                        />
+                      ),
+                    },
                     {
                       term: 'Phone',
                       detail: selected.phone || 'No number on file',
                       mono: Boolean(selected.phone),
+                      icon: (
+                        <Phone
+                          size={15}
+                          weight="duotone"
+                          className={`shrink-0 ${
+                            selected.phone
+                              ? 'text-teal-600'
+                              : 'text-ink-subtle'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      ),
                     },
                   ].map((row) => (
                     <div key={row.term} className="flex items-baseline justify-between gap-4 px-5 py-3">
-                      <dt className="text-ink-muted text-[12px]">{row.term}</dt>
+                      <dt className="text-ink-muted inline-flex items-center gap-2 text-[12px]">
+                        {row.icon}
+                        {row.term}
+                      </dt>
                       <dd
                         className={`text-right text-[13px] ${
                           row.detail === 'Not recorded' || row.detail === 'No number on file'
