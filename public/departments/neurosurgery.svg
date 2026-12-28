@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Neurosurgery department background">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A1230"/>
+      <stop offset="0.52" stop-color="#1E1B4B"/>
+      <stop offset="1" stop-color="#3B2073"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.3" r="0.58">
+      <stop offset="0" stop-color="#C4B5FD" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#C4B5FD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brain" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F5F3FF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#C4B5FD" stop-opacity="0.8"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#C4B5FD" stroke-opacity="0.12" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+
+  <circle cx="630" cy="240" r="190" fill="#8B5CF6" opacity="0.1"/>
+  <circle cx="130" cy="100" r="150" fill="#22D3EE" opacity="0.045"/>
+  <circle cx="636" cy="238" r="132" fill="none" stroke="#A78BFA" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="636" cy="238" r="168" fill="none" stroke="#A78BFA" stroke-opacity="0.1" stroke-width="2"/>
+  <path d="M636 70V112M636 364V406M468 238H510M762 238H804" stroke="#A78BFA" stroke-width="2" stroke-opacity="0.3"/>
+
+  <g transform="translate(526 122)">
+    <path d="M96 26C66 4 24 16 12 50 2 78 14 104 34 116 30 146 54 172 86 172 100 172 112 164 120 152 128 164 140 172 154 172 186 172 210 146 206 116 226 104 238 78 228 50 216 16 174 4 144 26 132 18 108 18 96 26Z" fill="url(#brain)" opacity="0.9"/>
+    <path d="M120 34C118 70 112 110 120 154M120 74C96 66 78 70 58 88M120 104C98 102 78 114 62 134M120 72C144 64 162 70 180 88M120 104C142 102 162 114 178 134" fill="none" stroke="#4C1D95" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+    <g fill="#22D3EE">
+      <circle cx="58" cy="88" r="6"/>
+      <circle cx="120" cy="72" r="6"/>
+      <circle cx="180" cy="88" r="6"/>
+      <circle cx="62" cy="134" r="6"/>
+      <circle cx="120" cy="104" r="7"/>
+      <circle cx="178" cy="134" r="6"/>
+      <circle cx="120" cy="154" r="6"/>
+    </g>
+    <g stroke="#67E8F9" stroke-width="2" stroke-linecap="round" opacity="0.7">
+      <path d="M58 88L120 72L180 88M62 134L120 104L178 134M120 72V104V154"/>
+    </g>
+  </g>
+
+  <g transform="translate(402 76)">
+    <rect width="152" height="98" rx="14" fill="#050B1E" fill-opacity="0.76" stroke="#A78BFA" stroke-opacity="0.38" stroke-width="2"/>
+    <ellipse cx="76" cy="49" rx="46" ry="28" fill="none" stroke="#5EEAD4" stroke-width="2" opacity="0.65"/>
+    <ellipse cx="76" cy="49" rx="26" ry="16" fill="#8B5CF6" fill-opacity="0.28" stroke="#C4B5FD" stroke-width="1.6"/>
+    <path d="M76 25V73M54 49H98" stroke="#67E8F9" stroke-width="1.8" opacity="0.7"/>
+    <circle cx="76" cy="49" r="5" fill="#F0ABFC"/>
+  </g>
+
+  <g stroke="#C4B5FD" stroke-width="2.5" stroke-linecap="round" opacity="0.4">
+    <path d="M104 78H126M115 67V89"/>
+    <path d="M288 354H306M297 345V363"/>
+  </g>
+  <circle cx="210" cy="100" r="3" fill="#C4B5FD" opacity="0.55"/>
+  <circle cx="388" cy="328" r="3" fill="#67E8F9" opacity="0.5"/>
+  <circle cx="708" cy="104" r="4" fill="#F0ABFC" opacity="0.45"/>
+</svg>

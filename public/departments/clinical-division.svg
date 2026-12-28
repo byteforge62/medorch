@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Clinical division background">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#061A29"/>
+      <stop offset="0.55" stop-color="#0D3F52"/>
+      <stop offset="1" stop-color="#176B78"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.7" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#A5F3FC" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#A5F3FC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0F172A" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0F172A" stop-opacity="0.15"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#A5F3FC" stroke-opacity="0.12" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+
+  <circle cx="140" cy="330" r="180" fill="#FFFFFF" opacity="0.05"/>
+  <circle cx="640" cy="120" r="170" fill="#22D3EE" opacity="0.07"/>
+
+  <path d="M0 450L300 250H500L800 450Z" fill="#04131F" opacity="0.35"/>
+  <path d="M300 250L150 450M500 250L650 450M400 250V450" stroke="#67E8F9" stroke-width="2" opacity="0.16"/>
+
+  <g transform="translate(444 96)">
+    <rect x="10" y="42" width="284" height="226" rx="18" fill="url(#door)" stroke="#67E8F9" stroke-opacity="0.35" stroke-width="2.5"/>
+    <rect x="26" y="58" width="252" height="194" rx="12" fill="#061B29" fill-opacity="0.5" stroke="#155E75" stroke-width="1.5"/>
+    <path d="M152 58V252" stroke="#0E4A5E" stroke-width="2"/>
+    <rect x="132" y="132" width="40" height="40" rx="10" fill="#0E7490" fill-opacity="0.45" stroke="#67E8F9" stroke-opacity="0.55" stroke-width="2"/>
+    <path d="M152 140V164M140 152H164" stroke="#A5F3FC" stroke-width="4" stroke-linecap="round"/>
+    <rect x="58" y="78" width="44" height="10" rx="5" fill="#155E75"/>
+    <rect x="58" y="98" width="28" height="10" rx="5" fill="#155E75" opacity="0.7"/>
+    <rect x="200" y="78" width="44" height="10" rx="5" fill="#155E75"/>
+    <rect x="216" y="98" width="28" height="10" rx="5" fill="#155E75" opacity="0.7"/>
+    <circle cx="112" cy="214" r="5" fill="#34D399"/>
+    <circle cx="192" cy="214" r="5" fill="#34D399"/>
+  </g>
+
+  <g opacity="0.8">
+    <rect x="588" y="280" width="126" height="88" rx="16" fill="#04131F" fill-opacity="0.62" stroke="#67E8F9" stroke-opacity="0.3" stroke-width="2"/>
+    <path d="M632 304H670M651 285V323" stroke="#5EEAD4" stroke-width="6" stroke-linecap="round"/>
+    <path d="M616 342H686" stroke="#155E75" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <g stroke="#67E8F9" stroke-width="2.5" stroke-linecap="round" opacity="0.4">
+    <path d="M104 78H126M115 67V89"/>
+    <path d="M288 106H306M297 97V115"/>
+  </g>
+  <circle cx="222" cy="98" r="3" fill="#A5F3FC" opacity="0.5"/>
+  <circle cx="392" cy="344" r="3" fill="#A5F3FC" opacity="0.4"/>
+  <circle cx="732" cy="228" r="4" fill="#5EEAD4" opacity="0.45"/>
+</svg>

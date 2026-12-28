@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="General surgery department background">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#061826"/>
+      <stop offset="0.55" stop-color="#0C3B4D"/>
+      <stop offset="1" stop-color="#0E6672"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.68" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="#FEF3C7" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#FEF3C7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FEF9C3" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#FEF9C3" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M38 0H0V38" fill="none" stroke="#A5F3FC" stroke-opacity="0.12" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+
+  <circle cx="120" cy="360" r="190" fill="#FFFFFF" opacity="0.05"/>
+  <circle cx="640" cy="110" r="170" fill="#22D3EE" opacity="0.07"/>
+
+  <polygon points="602,182 702,182 790,446 514,446" fill="url(#cone)"/>
+  <polygon points="620,182 684,182 738,358 566,358" fill="url(#cone)" opacity="0.7"/>
+
+  <g transform="translate(568 64)">
+    <rect x="72" y="0" width="24" height="36" rx="12" fill="#64748B"/>
+    <path d="M84 34V66" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="84" cy="108" rx="92" ry="44" fill="#0F172A" fill-opacity="0.6" stroke="#67E8F9" stroke-opacity="0.45" stroke-width="3"/>
+    <ellipse cx="84" cy="108" rx="66" ry="30" fill="#F8FAFC" fill-opacity="0.92"/>
+    <ellipse cx="84" cy="108" rx="42" ry="18" fill="#FEF3C7"/>
+    <g fill="#FFFFFF" stroke="#FDE68A" stroke-width="2">
+      <circle cx="26" cy="92" r="11"/>
+      <circle cx="62" cy="85" r="10"/>
+      <circle cx="106" cy="85" r="10"/>
+      <circle cx="142" cy="92" r="11"/>
+      <circle cx="16" cy="116" r="8"/>
+      <circle cx="152" cy="116" r="8"/>
+      <circle cx="84" cy="80" r="8"/>
+    </g>
+    <ellipse cx="84" cy="108" rx="18" ry="7" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <g transform="translate(432 292)">
+    <rect width="300" height="126" rx="22" fill="#04131F" fill-opacity="0.74" stroke="#67E8F9" stroke-opacity="0.3" stroke-width="2"/>
+    <rect x="22" y="24" width="256" height="78" rx="12" fill="#0A2A3A" stroke="#155E75" stroke-width="1.5"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M48 42L112 84" stroke="#E2E8F0" stroke-width="5"/>
+      <path d="M46 40L58 36L62 46L50 50Z" fill="#67E8F9" stroke="#67E8F9" stroke-width="1"/>
+      <path d="M136 42L190 82M136 86L190 46" stroke="#94A3B8" stroke-width="4"/>
+      <path d="M132 38C122 38 118 46 124 52M132 90C122 90 118 82 124 76" fill="none" stroke="#94A3B8" stroke-width="4"/>
+      <path d="M214 42V86" stroke="#E2E8F0" stroke-width="5"/>
+      <rect x="206" y="36" width="16" height="16" rx="4" fill="#FDE68A"/>
+      <path d="M226 78L262 62" stroke="#E2E8F0" stroke-width="4"/>
+    </g>
+    <circle cx="26" cy="108" r="3.5" fill="#34D399"/>
+    <rect x="38" y="104" width="52" height="6" rx="3" fill="#164E63"/>
+  </g>
+
+  <g stroke="#67E8F9" stroke-width="2.5" stroke-linecap="round" opacity="0.4">
+    <path d="M104 78H126M115 67V89"/>
+    <path d="M292 86H310M301 77V95"/>
+  </g>
+  <circle cx="220" cy="106" r="3" fill="#A5F3FC" opacity="0.5"/>
+  <circle cx="396" cy="112" r="3" fill="#FDE68A" opacity="0.55"/>
+  <circle cx="694" cy="330" r="4" fill="#A5F3FC" opacity="0.4"/>
+</svg>

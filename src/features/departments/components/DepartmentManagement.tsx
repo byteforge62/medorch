@@ -11,6 +11,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
+import { departmentVisualFor } from '@/features/departments/lib/department-visual';
 
 interface DoctorOption {
   id: string;
@@ -185,6 +186,7 @@ export function DepartmentManagement() {
     filtered.find((department) => department.id === selectedId) ??
     filtered[0] ??
     null;
+  const selectedVisual = selected ? departmentVisualFor(selected.name) : null;
 
   const counts = useMemo(
     () => ({
@@ -520,7 +522,7 @@ export function DepartmentManagement() {
         </section>
       ) : null}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(17rem,0.76fr)_minmax(0,1.4fr)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(20rem,1fr)_minmax(0,1.25fr)]">
         <section aria-label="Department directory" className="panel-flush">
           <div className="border-rule-soft border-b p-4">
             <label htmlFor="department-search" className="sr-only">
@@ -590,10 +592,11 @@ export function DepartmentManagement() {
               />
             </div>
           ) : (
-            <ul className="divide-rule-soft max-h-[38rem] divide-y overflow-y-auto">
+            <ul className="grid gap-3 p-3">
               {filtered.map((department) => {
                 const active = selected?.id === department.id;
                 const head = department.headDoctor?.user.name;
+                const visual = departmentVisualFor(department.name);
 
                 return (
                   <li key={department.id}>
@@ -601,39 +604,66 @@ export function DepartmentManagement() {
                       type="button"
                       onClick={() => setSelectedId(department.id)}
                       aria-pressed={active}
-                      className={`group relative flex w-full cursor-pointer gap-3 px-4 py-3.5 text-left transition-colors ${
-                        active ? 'bg-cobalt-soft/45' : 'hover:bg-porcelain'
+                      className={`group relative isolate block min-h-[11.5rem] w-full cursor-pointer overflow-hidden rounded-[16px] border text-left shadow-[0_12px_30px_-24px_rgba(15,23,42,0.7)] transition-all duration-200 ${
+                        active
+                          ? 'border-cobalt ring-cobalt/35 ring-2'
+                          : 'border-white/10 hover:border-cobalt/40 hover:shadow-[0_18px_36px_-24px_rgba(15,23,42,0.75)]'
                       }`}
                     >
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline justify-between gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-[1.04]"
+                        style={{ backgroundImage: `url(${visual.src})` }}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-linear-to-t from-[#04131F] via-[#04131F]/70 to-[#04131F]/10"
+                      />
+
+                      <span className="relative flex min-h-[11.5rem] flex-col justify-between gap-6 p-5">
+                        <span className="flex items-start justify-between gap-3">
+                          <span className="text-[10px] font-semibold tracking-[0.16em] text-white/70 uppercase">
+                            {visual.label}
+                          </span>
                           <span
-                            className={`truncate text-[13.5px] font-semibold ${
-                              active ? 'text-cobalt' : 'text-ink'
+                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold backdrop-blur-sm ${
+                              department.isActive
+                                ? 'border-emerald-200/30 bg-emerald-400/15 text-emerald-50'
+                                : 'border-white/20 bg-white/10 text-white/75'
                             }`}
                           >
-                            {department.name}
-                          </span>
-                          <span className="flex shrink-0 items-center gap-2">
-                            <span className="text-ink-subtle font-mono text-[10.5px]">
-                              {department._count.doctors} clinicians
-                            </span>
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${
                                 department.isActive
-                                  ? 'bg-success'
-                                  : 'bg-rule-strong'
+                                  ? 'bg-emerald-300'
+                                  : 'bg-white/50'
                               }`}
                               aria-hidden="true"
                             />
+                            {department.isActive ? 'Operating' : 'Paused'}
                           </span>
                         </span>
-                        <span className="text-ink-muted mt-0.5 block truncate text-[11.5px]">
-                          {head ? `Head: ${head}` : 'No head assigned'}
-                        </span>
-                        <span className="text-ink-subtle mt-1 flex gap-3 text-[10.5px]">
-                          <span>{department._count.otRooms} theatres</span>
-                          <span>{department._count.equipment} equipment</span>
+
+                        <span className="block">
+                          <span className="block text-[clamp(1.3rem,1.7vw,1.65rem)] leading-tight font-semibold tracking-[-0.02em] text-white">
+                            {department.name}
+                          </span>
+                          <span className="mt-1.5 block truncate text-[11.5px] text-white/75">
+                            {head ? `Head: ${head}` : 'No head assigned'}
+                          </span>
+                          <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-white/70">
+                            <span>{department._count.doctors} clinicians</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{department._count.otRooms} theatres</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{department._count.equipment} equipment</span>
+                          </span>
+                          <span className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-3 text-[11px] text-white/70">
+                            <span>
+                              {active ? 'Selected division' : 'Open division record'}
+                            </span>
+                            <span aria-hidden="true">→</span>
+                          </span>
                         </span>
                       </span>
                     </button>
@@ -656,34 +686,49 @@ export function DepartmentManagement() {
             className="panel overflow-hidden"
             aria-labelledby="division-title"
           >
-            <div className="border-rule-soft border-b px-5 py-4 sm:px-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="relative overflow-hidden border-b px-5 py-5 sm:px-6">
+              {selectedVisual ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: `url(${selectedVisual.src})` }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-linear-to-r from-[#04131F]/95 via-[#04131F]/80 to-[#04131F]/40"
+                  />
+                </>
+              ) : null}
+
+              <div className="relative flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-ink-subtle text-[10px] font-medium tracking-[0.08em] uppercase">
+                  <p className="text-[10px] font-medium tracking-[0.08em] text-white/65 uppercase">
                     Division record
+                    {selectedVisual ? ` · ${selectedVisual.label}` : ''}
                   </p>
                   <h2
                     id="division-title"
-                    className="text-ink mt-1 text-[clamp(1.35rem,2.4vw,1.8rem)] leading-tight font-semibold tracking-[-0.02em]"
+                    className="mt-1 text-[clamp(1.35rem,2.4vw,1.8rem)] leading-tight font-semibold tracking-[-0.02em] text-white"
                   >
                     {selected.name}
                   </h2>
-                  <p className="text-ink-muted mt-2 max-w-[62ch] text-[13px] leading-relaxed">
+                  <p className="mt-2 max-w-[62ch] text-[13px] leading-relaxed text-white/80">
                     {selected.description ||
                       'No description has been recorded for this division.'}
                   </p>
                 </div>
 
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm ${
                     selected.isActive
-                      ? 'bg-success-soft text-success'
-                      : 'bg-surface-muted text-ink-secondary'
+                      ? 'border-emerald-200/30 bg-emerald-400/15 text-emerald-50'
+                      : 'border-white/20 bg-white/10 text-white/75'
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      selected.isActive ? 'bg-success' : 'bg-rule-strong'
+                      selected.isActive ? 'bg-emerald-300' : 'bg-white/50'
                     }`}
                     aria-hidden="true"
                   />
@@ -692,7 +737,7 @@ export function DepartmentManagement() {
               </div>
 
               {isAdmin ? (
-                <div className="mt-4 flex flex-wrap items-center gap-3">
+                <div className="relative mt-4 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() => openEdit(selected)}
@@ -704,7 +749,7 @@ export function DepartmentManagement() {
                     type="button"
                     disabled={pendingActionId === selected.id}
                     onClick={() => void toggleStatus(selected)}
-                    className="text-ink-muted hover:text-ink text-[12px] font-semibold disabled:opacity-50"
+                    className="text-[12px] font-semibold text-white/80 hover:text-white disabled:opacity-50"
                   >
                     {selected.isActive
                       ? 'Pause department'
