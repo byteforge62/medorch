@@ -3,7 +3,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { MagnifyingGlass, UserPlus } from '@phosphor-icons/react';
+import {
+  Cake,
+  GenderFemale,
+  GenderMale,
+  MagnifyingGlass,
+  UserPlus,
+} from '@phosphor-icons/react';
 import { apiClient, ApiClientError } from '@/lib/api/client';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -408,6 +414,9 @@ export function PatientRegistry() {
               {filteredPatients.map((patient) => {
                 const active = selected?.id === patient.id;
                 const age = ageOf(patient.dateOfBirth);
+                const gender = patient.gender?.trim().toLowerCase();
+                const isMale = gender === 'male' || gender === 'm';
+                const isFemale = gender === 'female' || gender === 'f';
 
                 return (
                   <li key={patient.id}>
@@ -440,10 +449,49 @@ export function PatientRegistry() {
                         <span className="text-ink block truncate text-[14px] font-semibold">
                           {patient.name}
                         </span>
-                        <span className="text-ink-muted mt-0.5 block truncate text-[12px]">
+                        <span className="text-ink-muted mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
                           <span className="font-mono">{patient.patientCode}</span>
-                          {age !== null ? ` · ${age}y` : ''}
-                          {patient.gender ? ` · ${patient.gender.toLowerCase()}` : ''}
+                          {age !== null ? (
+                            <>
+                              <span aria-hidden="true" className="text-ink-subtle">
+                                ·
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <Cake
+                                  size={13}
+                                  weight="fill"
+                                  className="shrink-0 text-amber-500"
+                                  aria-hidden="true"
+                                />
+                                <span>{age}y</span>
+                              </span>
+                            </>
+                          ) : null}
+                          {patient.gender ? (
+                            <>
+                              <span aria-hidden="true" className="text-ink-subtle">
+                                ·
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                {isMale ? (
+                                  <GenderMale
+                                    size={14}
+                                    weight="bold"
+                                    className="shrink-0 text-blue-600"
+                                    aria-hidden="true"
+                                  />
+                                ) : isFemale ? (
+                                  <GenderFemale
+                                    size={14}
+                                    weight="bold"
+                                    className="shrink-0 text-pink-500"
+                                    aria-hidden="true"
+                                  />
+                                ) : null}
+                                <span>{patient.gender.toLowerCase()}</span>
+                              </span>
+                            </>
+                          ) : null}
                         </span>
                       </span>
 
