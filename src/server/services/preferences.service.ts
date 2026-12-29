@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { prisma } from '@/server/db/prisma';
+import { isMissingTableError } from '@/server/db/database-errors';
 import { hashPassword, verifyPassword } from '@/server/auth/password';
 import { DEFAULT_PREFERENCES, type UserPreferences } from '@/lib/preferences';
 import {
@@ -13,9 +14,23 @@ import { createAuditLog } from '@/server/repositories/audit.repository';
 export async function getUserPreferences(
   userId: string,
 ): Promise<UserPreferences> {
-  const stored = await findUserPreferences(userId);
+  try {
+    const stored = await findUserPreferences(userId);
 
-  return stored ?? DEFAULT_PREFERENCES;
+    return stored ?? DEFAULT_PREFERENCES;
+  } catch (error) {
+    // A deployment can reach the workspace before its migration has run.
+    // Defaults keep sign-in and the workspace usable until the table exists.
+    if (isMissingTableError(error)) {
+      console.warn(
+        '[preferences] UserPreference table is not available; using default preferences.',
+      );
+
+      return DEFAULT_PREFERENCES;
+    }
+
+    throw error;
+  }
 }
 
 export async function updateUserPreferences(
