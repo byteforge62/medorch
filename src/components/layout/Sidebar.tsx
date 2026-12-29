@@ -13,6 +13,7 @@ import {
   ClipboardText,
   DoorOpen,
   FirstAidKit,
+  GearSix,
   SquaresFour,
   Stethoscope,
   UserList,
@@ -22,6 +23,7 @@ import {
 } from '@phosphor-icons/react';
 import type { UserRole } from '@/generated/prisma/client';
 import { Wordmark } from '@/components/shared/Brand';
+import { usePreferences } from '@/providers/PreferencesProvider';
 
 /** Stable id shared with the Header toggle so `aria-controls` resolves. */
 export const PRIMARY_NAVIGATION_ID = 'primary-navigation';
@@ -119,6 +121,13 @@ const navItems: NavItem[] = [
     icon: BookOpen,
     group: 'support',
   },
+  {
+    name: 'Settings',
+    href: '/settings',
+    roles: ['ADMIN', 'DOCTOR', 'OT_STAFF', 'PATIENT'],
+    icon: GearSix,
+    group: 'support',
+  },
 ];
 
 const groupLabels: Record<NavItem['group'], string> = {
@@ -149,6 +158,7 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const { data: session } = useSession();
+  const { preferences } = usePreferences();
   const role = roleOverride ?? ((session?.user?.role || 'PATIENT') as UserRole);
 
   const allowed = navItems.filter((item) => item.roles.includes(role));
@@ -259,22 +269,28 @@ export function Sidebar({
         </nav>
 
         <div className="relative shrink-0 border-t border-white/10 px-4 py-4">
-          <div className="flex items-center gap-3">
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-[11px] font-semibold text-white/85"
-              aria-hidden="true"
-            >
-              {initialsOf(session?.user?.name)}
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-[12.5px] font-semibold text-white/90">
-                {session?.user?.name ?? 'Signed in'}
+          {preferences.showIdentityInHeader ? (
+            <div className="flex items-center gap-3">
+              <span
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-[11px] font-semibold text-white/85"
+                aria-hidden="true"
+              >
+                {initialsOf(session?.user?.name)}
               </span>
-              <span className="mt-0.5 block truncate text-[11px] font-medium text-white/45">
-                {role.replaceAll('_', ' ')}
+              <span className="min-w-0">
+                <span className="block truncate text-[12.5px] font-semibold text-white/90">
+                  {session?.user?.name ?? 'Signed in'}
+                </span>
+                <span className="mt-0.5 block truncate text-[11px] font-medium text-white/45">
+                  {role.replaceAll('_', ' ')}
+                </span>
               </span>
+            </div>
+          ) : (
+            <span className="block truncate text-[12px] font-medium text-white/60">
+              Signed in
             </span>
-          </div>
+          )}
         </div>
       </aside>
     </>

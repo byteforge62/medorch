@@ -8,6 +8,7 @@ import { CaretRight, Clock, List, SignOut } from '@phosphor-icons/react';
 import { AlertCenter } from '@/features/alerts/components/AlertCenter';
 import { BrandMark, Wordmark } from '@/components/shared/Brand';
 import { PRIMARY_NAVIGATION_ID } from '@/components/layout/Sidebar';
+import { usePreferences } from '@/providers/PreferencesProvider';
 
 
 const ROUTE_LABELS: Record<string, string> = {
@@ -21,6 +22,7 @@ const ROUTE_LABELS: Record<string, string> = {
   'ot-rooms': 'Theatres',
   alerts: 'Alerts',
   users: 'Accounts',
+  settings: 'Settings',
   audit: 'Audit trail',
   unauthorized: 'Access boundary',
 };
@@ -98,6 +100,7 @@ export function Header({
   user?: { name?: string | null; role?: string } | null;
 }) {
   const { data: session } = useSession();
+  const { preferences } = usePreferences();
   const user = userOverride ?? session?.user;
   const pathname = usePathname() || '/';
   const segments = pathname.split('/').filter(Boolean);
@@ -118,7 +121,7 @@ export function Header({
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             onClick={onToggleSidebar}
-            className="border-ice-border text-ink-secondary hover:border-cobalt/35 hover:bg-sheet hover:text-cobalt flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border bg-white/60 shadow-xs transition-colors lg:hidden"
+            className="border-ice-border text-ink-secondary hover:border-cobalt/35 hover:bg-sheet hover:text-cobalt bg-sheet/60 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-xs transition-colors lg:hidden"
             aria-label={sidebarOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={sidebarOpen}
             aria-controls={PRIMARY_NAVIGATION_ID}
@@ -184,21 +187,25 @@ export function Header({
               <span className="bg-rule hidden h-5 w-px sm:block" aria-hidden="true" />
 
               <div className="flex items-center gap-2">
-                <span
-                  className="bg-rail flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-white/90"
-                  aria-hidden="true"
-                >
-                  {initials}
-                </span>
+                {preferences.showIdentityInHeader ? (
+                  <>
+                    <span
+                      className="bg-rail flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-white/90"
+                      aria-hidden="true"
+                    >
+                      {initials}
+                    </span>
 
-                <div className="hidden min-w-0 xl:block">
-                  <p className="text-ink max-w-[160px] truncate text-[12.5px] leading-tight font-semibold">
-                    {user.name || 'User'}
-                  </p>
-                  <p className="text-ink-muted mt-0.5 truncate text-[11px] leading-tight">
-                    {user.role?.replaceAll('_', ' ')}
-                  </p>
-                </div>
+                    <div className="hidden min-w-0 xl:block">
+                      <p className="text-ink max-w-[160px] truncate text-[12.5px] leading-tight font-semibold">
+                        {user.name || 'User'}
+                      </p>
+                      <p className="text-ink-muted mt-0.5 truncate text-[11px] leading-tight">
+                        {user.role?.replaceAll('_', ' ')}
+                      </p>
+                    </div>
+                  </>
+                ) : null}
 
                 <button
                   onClick={() => signOut({ callbackUrl: '/login' })}

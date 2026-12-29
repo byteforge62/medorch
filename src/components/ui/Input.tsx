@@ -202,14 +202,21 @@ export function Toggle({
   label,
   description,
   defaultChecked = false,
+  checked,
+  onChange,
   disabled = false,
 }: {
   label: string;
   description?: string;
   defaultChecked?: boolean;
+  /** Controlled value. When supplied, the component reads it instead of local state. */
+  checked?: boolean;
+  onChange?: (checked: boolean) => void;
   disabled?: boolean;
 }) {
-  const [checked, setChecked] = useState(defaultChecked);
+  const [internalChecked, setInternalChecked] = useState(defaultChecked);
+  const isControlled = checked !== undefined;
+  const isChecked = isControlled ? checked : internalChecked;
   const id = useId();
 
   return (
@@ -229,17 +236,21 @@ export function Toggle({
         id={`toggle-${id}`}
         type="button"
         role="switch"
-        aria-checked={checked}
+        aria-checked={isChecked}
         aria-label={label}
         disabled={disabled}
-        onClick={() => setChecked((value) => !value)}
+        onClick={() => {
+          const next = !isChecked;
+          if (!isControlled) setInternalChecked(next);
+          onChange?.(next);
+        }}
         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-[var(--radius-pill)] transition-colors duration-[var(--dur-base)] disabled:cursor-not-allowed disabled:opacity-50 ${
-          checked ? 'bg-primary' : 'bg-surface-muted border border-border'
+          isChecked ? 'bg-primary' : 'bg-surface-muted border border-border'
         }`}
       >
         <span
           className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-[var(--dur-base)] ease-[var(--ease-standard)] ${
-            checked ? 'translate-x-6' : 'translate-x-1'
+            isChecked ? 'translate-x-6' : 'translate-x-1'
           }`}
           aria-hidden="true"
         />

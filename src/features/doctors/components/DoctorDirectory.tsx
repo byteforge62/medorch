@@ -1020,7 +1020,7 @@ export function DoctorDirectory() {
                   className={`w-full cursor-pointer rounded-full px-3 py-1.5 text-left text-[11.5px] whitespace-nowrap transition-colors duration-150 ${
                     specialty === 'ALL'
                       ? 'bg-cobalt-soft/50 text-cobalt font-semibold shadow-xs'
-                      : 'text-ink-muted hover:bg-white/70 hover:text-ink'
+                      : 'text-ink-muted hover:bg-surface-subtle hover:text-ink'
                   }`}
                 >
                   All clinicians
@@ -1038,7 +1038,7 @@ export function DoctorDirectory() {
                     className={`flex w-full cursor-pointer items-baseline justify-between gap-3 rounded-full px-3 py-1.5 text-left text-[11.5px] whitespace-nowrap transition-colors duration-150 ${
                       specialty === group.name
                         ? 'bg-cobalt-soft/50 text-cobalt font-semibold shadow-xs'
-                        : 'text-ink-muted hover:bg-white/70 hover:text-ink'
+                        : 'text-ink-muted hover:bg-surface-subtle hover:text-ink'
                     }`}
                   >
                     <span className="truncate">{group.name}</span>

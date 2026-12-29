@@ -16,20 +16,24 @@ import { AuthDivider, GoogleAuthButton } from '@/features/auth/components/Google
 
 export function LoginForm({
   initialError = '',
+  initialNotice = '',
   googleEnabled,
 }: {
   initialError?: string;
+  initialNotice?: string;
   googleEnabled: boolean;
 }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(initialError);
+  const [notice, setNotice] = useState(initialNotice);
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
+    setNotice('');
     setIsLoading(true);
 
     try {
@@ -71,6 +75,15 @@ export function LoginForm({
       <GoogleAuthButton enabled={googleEnabled} label="Sign in with Google" />
 
       <AuthDivider />
+
+      {notice ? (
+        <p
+          role="status"
+          className={`${authNoticeClass} border-success/25 bg-success-soft text-success`}
+        >
+          {notice}
+        </p>
+      ) : null}
 
       {error ? (
         <p

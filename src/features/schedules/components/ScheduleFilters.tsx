@@ -57,7 +57,7 @@ export function ScheduleFilters({
   const labelClassName = 'eyebrow mb-1.5 block';
 
   const controlClassName =
-    'block min-h-10 w-full min-w-0 rounded-[var(--radius-control)] border border-ice-border bg-white text-ink px-3 py-2 text-[12.5px] shadow-xs outline-none transition-colors placeholder:text-ink-subtle focus-visible:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
+    'block min-h-10 w-full min-w-0 rounded-[var(--radius-control)] border border-ice-border bg-sheet text-ink px-3 py-2 text-[12.5px] shadow-xs outline-none transition-colors placeholder:text-ink-subtle focus-visible:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
 
   const availableRoomsCount = otRooms.filter(
     (room) =>
@@ -81,7 +81,7 @@ export function ScheduleFilters({
             <button
               type="button"
               onClick={onReset}
-              className="text-cobalt hover:text-cobalt-hover focus-visible:outline-cobalt rounded-full border border-ice-border bg-white px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="text-cobalt hover:text-cobalt-hover focus-visible:outline-cobalt rounded-full border border-ice-border bg-sheet px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Reset
             </button>

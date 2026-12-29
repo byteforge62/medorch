@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { apiClient } from '@/lib/api/client';
 import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import { useToast } from '@/components/ui/ToastProvider';
+import { usePreferences } from '@/providers/PreferencesProvider';
 import { ALERT_SEVERITY } from '@/lib/operational-status';
 
 
@@ -193,6 +194,8 @@ function AppointmentRow({ appointment }: { appointment: Appointment }) {
 
 export function PatientDashboard({ userName }: { userName?: string }) {
   const toast = useToast();
+  const { preferences } = usePreferences();
+  const showPreviews = preferences.showAlertPreviews;
   const { data: session } = useSession();
   const [patient, setPatient] = useState<PatientPortal | null>(null);
   const [alerts, setAlerts] = useState<PatientAlert[]>([]);
@@ -640,7 +643,7 @@ export function PatientDashboard({ userName }: { userName?: string }) {
                                   : 'text-foreground font-semibold'
                               }`}
                             >
-                              {alert.title}
+                              {showPreviews ? alert.title : 'New notification'}
                             </p>
                             <span
                               className={`shrink-0 rounded px-1.5 py-0.5 text-[9.5px] font-semibold ${severity.chip}`}
@@ -649,13 +652,15 @@ export function PatientDashboard({ userName }: { userName?: string }) {
                             </span>
                           </div>
                           <p className="text-foreground-muted mt-0.5 text-[11.5px] leading-snug">
-                            {alert.message}
+                            {showPreviews
+                              ? alert.message
+                              : 'Open Alerts to view this notification.'}
                           </p>
                           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                             <span className="text-ink-subtle text-[10.5px]">
                               {timeAgo(alert.createdAt, now)}
                             </span>
-                            {alert.schedule ? (
+                            {showPreviews && alert.schedule ? (
                               <Link
                                 href={`/patients/appointments/${alert.schedule.id}`}
                                 className="text-primary text-[10.5px] font-semibold hover:underline"

@@ -310,7 +310,7 @@ export function ScheduleCalendar({
                         key={schedule.id}
                         href={`/schedules/${schedule.id}`}
                         title={`${schedule.procedure} — ${schedule.surgeon?.name || 'Unassigned'}`}
-                        className="border-ice-border hover:border-cobalt/35 hover:bg-cobalt-soft/25 block space-y-1.5 rounded-[10px] border bg-white p-2 text-[11px] shadow-xs transition-colors"
+                        className="border-ice-border hover:border-cobalt/35 hover:bg-cobalt-soft/25 block space-y-1.5 rounded-[10px] border bg-sheet p-2 text-[11px] shadow-xs transition-colors"
                       >
                         <p className="text-midnight line-clamp-2 font-semibold">
                           {schedule.procedure}

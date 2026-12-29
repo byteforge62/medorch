@@ -66,6 +66,7 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   EmailVerificationToken: 'EmailVerificationToken',
   PasswordResetToken: 'PasswordResetToken',
+  UserPreference: 'UserPreference',
   VerificationEmailRequest: 'VerificationEmailRequest'
 } as const
 
@@ -297,6 +298,20 @@ export const PasswordResetTokenScalarFieldEnum = {
 } as const
 
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const UserPreferenceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  theme: 'theme',
+  reduceMotion: 'reduceMotion',
+  showIdentityInHeader: 'showIdentityInHeader',
+  showAlertPreviews: 'showAlertPreviews',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserPreferenceScalarFieldEnum = (typeof UserPreferenceScalarFieldEnum)[keyof typeof UserPreferenceScalarFieldEnum]
 
 
 export const VerificationEmailRequestScalarFieldEnum = {

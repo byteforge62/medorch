@@ -6,6 +6,7 @@ import { apiClient } from '@/lib/api/client';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
+import { usePreferences } from '@/providers/PreferencesProvider';
 
 export type AlertItem = {
   id: string;
@@ -28,6 +29,8 @@ export function AlertCenter() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
+  const { preferences } = usePreferences();
+  const showPreviews = preferences.showAlertPreviews;
   const [actionError, setActionError] = useState<string | null>(null);
 
   const fetchAlerts = useCallback(async () => {
@@ -95,7 +98,7 @@ export function AlertCenter() {
       );
     } catch (err) {
       console.error('Failed to mark alert read:', err);
-      const msg = `Could not mark “${alert.title}” as read. Please retry.`;
+      const msg = `Could not mark “${showPreviews ? alert.title : 'notification'}” as read. Please retry.`;
       setActionError(msg);
       toast.error(msg);
     }
@@ -255,7 +258,7 @@ export function AlertCenter() {
                             onClick={() => handleDeleteAlert(alert)}
                             className="text-foreground-muted hover:text-danger cursor-pointer p-1 transition-colors"
                             title="Dismiss"
-                            aria-label={`Dismiss alert: ${alert.title}`}
+                            aria-label={`Dismiss alert: ${showPreviews ? alert.title : 'notification'}`}
                           >
                             <X size={14} weight="bold" aria-hidden="true" />
                           </button>
@@ -263,10 +266,12 @@ export function AlertCenter() {
                       </div>
 
                       <h5 className="text-foreground mt-1.5 text-[13px] leading-snug font-semibold">
-                        {alert.title}
+                        {showPreviews ? alert.title : 'New notification'}
                       </h5>
                       <p className="text-foreground-secondary mt-1 line-clamp-2 text-xs">
-                        {alert.message}
+                        {showPreviews
+                          ? alert.message
+                          : 'Open the Alerts page to view this notification.'}
                       </p>
 
                       <div className="text-foreground-muted mt-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] uppercase">

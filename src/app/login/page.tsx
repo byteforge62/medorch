@@ -19,12 +19,16 @@ const OAUTH_ERRORS: Record<string, string> = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; password?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, password } = await searchParams;
   const initialError = error
     ? OAUTH_ERRORS[error] ?? 'Sign-in could not be completed. Please try again.'
     : '';
+  const initialNotice =
+    password === 'changed'
+      ? 'Your password was changed. Sign in again with your new password.'
+      : '';
 
   return (
     <AuthShell
@@ -45,6 +49,7 @@ export default async function LoginPage({
     >
       <LoginForm
         initialError={initialError}
+        initialNotice={initialNotice}
         googleEnabled={Boolean(
           process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
         )}

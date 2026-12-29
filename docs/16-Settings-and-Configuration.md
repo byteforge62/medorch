@@ -2,20 +2,64 @@
 
 ## Summary
 
-**MedOrch has no user-facing settings module.** There is no `/settings` route, no
-preferences screen, no theme toggle, no notification preferences and no
-administrator configuration form. This chapter documents that absence explicitly
-so it is not mistaken for a missing screen that exists but is broken.
+Every signed-in account has a **Settings** page at `/settings`. It is available
+to all roles: administrator, doctor, OT staff and patient. The page is reached
+from the **Settings** entry in the sidebar **Support** group.
 
-The audit deliberately did not add decorative toggles. A switch that only changes
-its own visual state would be worse than no switch.
+The page holds account-level preferences and password management. Deployment
+configuration (database, mail, OAuth) stays in environment variables and is
+still set at process start.
 
-## What exists instead
+## Account preferences
 
-### Application configuration (environment)
+Preferences are stored in the `UserPreference` model: one row per user, linked
+by `userId` with cascade delete. A user with no row receives the defaults.
 
-Configuration that affects behaviour is supplied through environment variables
-and read at process start or on the server:
+| Setting | Field | Default | Effect |
+| --- | --- | --- | --- |
+| Theme | `theme` | `SYSTEM` | Sets `data-theme` on the workspace shell to `light`, `dark` or `system`. Dark tokens and the `system` media query live in `src/app/globals.css`. |
+| Reduce motion | `reduceMotion` | `false` | Sets `data-reduce-motion="true"` on the workspace shell. Global CSS cuts animations, transitions and moving accents. |
+| Show my name in the header and sidebar | `showIdentityInHeader` | `true` | When off, the header and sidebar hide the user's name, role and initials. Sign out stays available. |
+| Show notification previews | `showAlertPreviews` | `true` | When off, the header alert popup and the doctor, OT staff and patient dashboard feeds show a neutral message instead of alert titles, details and schedule links. The Alerts page still shows the full alerts. |
+
+### First-load behaviour across devices
+
+The workspace layout (`src/app/(workspace)/layout.tsx`) reads the signed-in
+user's preferences on the server and passes them to `PreferencesProvider`
+before rendering. The server HTML already carries the saved `data-theme` and
+`data-reduce-motion` values, so a new device uses the stored theme on the first
+screen without waiting for a client request.
+
+Preference changes are saved through `PATCH /api/me/preferences`. The API is
+scoped to `session.user.id`; a user cannot read or change another account's
+preferences.
+
+Endpoints:
+
+- `GET /api/me/preferences` — return the current user's preferences.
+- `PATCH /api/me/preferences` — update one or more preference fields. Unknown
+  fields or invalid values return `400`.
+- `PATCH /api/me/password` — change the current user's password.
+
+All three require an authenticated session and work for every role.
+
+## Password management
+
+The Settings page has a password form with current password, new password and
+confirmation. The server verifies the current password, requires 12 to 128
+characters, rejects reuse of the current password and hashes the new password
+with bcrypt. It then increments `sessionVersion`, deletes outstanding password
+reset tokens and records an audit entry in one transaction. The session
+version bump signs out every device, including the current one; the page sends
+the user to the login screen with a confirmation notice.
+
+Users who do not know their current password can request a reset link from
+`/forgot-password`, which is linked from the Settings page.
+
+## Deployment configuration (environment)
+
+Configuration that affects the whole deployment is supplied through environment
+variables and read at process start or on the server:
 
 | Concern | Mechanism | Effect |
 | --- | --- | --- |
@@ -26,12 +70,12 @@ and read at process start or on the server:
 | Outbound email | `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_FROM` | Verification and reset mail |
 | Tests | `TEST_DATABASE_URL` | Isolated test database |
 
-See [Environment configuration](./22-Environment-Configuration.md) for details
-and the known stale `RESEND_API_KEY` example entry.
+See [Environment configuration](./22-Environment-Configuration.md) for details.
 
-There is no runtime settings API. Changing these requires a restart.
+There is no administrator form for these values; changing them requires a
+restart.
 
-### Operational state as configuration
+## Operational state as configuration
 
 Some "settings" are modelled as operational records rather than preferences:
 
@@ -49,43 +93,6 @@ Some "settings" are modelled as operational records rather than preferences:
 These are real records with real effects: a maintenance theatre cannot be
 booked, an inactive department cannot host a new case, an inactive doctor cannot
 be selected as surgeon.
-
-### Profile information
-
-A doctor's own profile (department, specialisation, licence, contact) is shown on
-the dashboard and detail page, but is **read-only** for the doctor. Only an
-administrator can change it through `PATCH /api/doctors/{id}`.
-
-A patient's profile is not editable in the portal. There is no self-service
-contact or password change; password reset is available through the
-forgot-password flow, which is not a settings screen.
-
-### Theme
-
-There is one theme. `src/app/globals.css` defines the Clinical Cobalt and
-Bio-Teal tokens and declares `color-scheme: light`. There is no dark mode, no
-theme selector and no per-user appearance preference. The public site and the
-authenticated workspace share the same token set.
-
-### Notifications
-
-There are no notification preferences. Alerts are records in the database, not
-emails or push messages. Reading or dismissing an alert changes only that alert.
-There is no digest, quiet hours or channel selection.
-
-## What a future settings module would need
-
-If settings were added, the minimum honest implementation would be:
-
-1. a `UserPreference` (or similar) model with a user relation and a migration;
-2. an authenticated `GET`/`PATCH /api/me/preferences` endpoint scoped to
-   `session.user.id`;
-3. Zod validation and defaults applied server-side;
-4. every consumer reading the stored value, not a local component state;
-5. tests for persistence, scope and defaulting;
-6. documentation of the effect of each setting.
-
-Until those exist, this chapter should continue to say "no settings module".
 
 ## Related chapters
 

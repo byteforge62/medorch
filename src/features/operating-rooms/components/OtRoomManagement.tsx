@@ -575,7 +575,7 @@ export function OTRoomManagement() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setSelectedRoomId(room.id)}
-                      className={`group relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border bg-white p-4 text-left shadow-xs transition-[box-shadow,border-color,transform] duration-200 ease-out motion-reduce:transition-none ${
+                      className={`group relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border bg-sheet p-4 text-left shadow-xs transition-[box-shadow,border-color,transform] duration-200 ease-out motion-reduce:transition-none ${
                         active
                           ? 'border-cobalt shadow-[var(--shadow-md)]'
                           : 'border-ice-border hover:-translate-y-0.5 hover:border-cobalt/35 hover:shadow-[var(--shadow-sm)]'

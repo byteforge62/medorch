@@ -359,7 +359,7 @@ export function ScheduleForm({
             type="button"
             onClick={onClose}
             aria-label="Close schedule form"
-            className="border-ice-border text-ink-subtle hover:border-cobalt/30 hover:text-cobalt focus-visible:outline-cobalt flex h-9 w-9 shrink-0 items-center justify-center rounded-full border bg-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="border-ice-border text-ink-subtle hover:border-cobalt/30 hover:text-cobalt focus-visible:outline-cobalt flex h-9 w-9 shrink-0 items-center justify-center rounded-full border bg-sheet transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <X size={16} weight="bold" aria-hidden="true" />
           </button>

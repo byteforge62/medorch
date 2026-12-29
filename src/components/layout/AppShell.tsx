@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation';
 import type { UserRole } from '@/generated/prisma/client';
 import { Header } from '@/components/layout/Header';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { usePreferences } from '@/providers/PreferencesProvider';
+import { themeAttribute } from '@/lib/preferences';
 
 
 export function AppShell({
@@ -18,9 +20,16 @@ export function AppShell({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
+  const { preferences } = usePreferences();
 
   return (
-    <div data-workspace="cobalt" data-app-shell="cobalt" className="text-ink min-h-screen">
+    <div
+      data-workspace="cobalt"
+      data-app-shell="cobalt"
+      data-theme={themeAttribute(preferences.theme)}
+      data-reduce-motion={preferences.reduceMotion ? 'true' : 'false'}
+      className="bg-paper text-ink min-h-screen"
+    >
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}

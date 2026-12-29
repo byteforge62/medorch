@@ -175,24 +175,24 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Design-brief names */
-  --color-cobalt: #1d4ed8;
-  --color-cobalt-hover: #1e40af;
-  --color-cobalt-soft: #dbeafe;
-  --color-teal: #0d9488;
-  --color-teal-soft: #ccfbf1;
-  --color-teal-ink: #0f766e;
-  --color-midnight: #0f172a;
-  --color-slate: #475569;
-  --color-ice-border: #e2e8f0;
-  --color-porcelain: #f4f7fa;
-  --color-status-active: #0f766e;
-  --color-status-active-soft: #ccfbf1;
-  --color-status-scheduled: #1d4ed8;
-  --color-status-scheduled-soft: #dbeafe;
-  --color-status-surgery: #b45309;
-  --color-status-surgery-soft: #fef3c7;
-  --color-status-urgent: #b91c1c;
-  --color-status-urgent-soft: #fee2e2;
+  --color-cobalt: var(--pine);
+  --color-cobalt-hover: var(--pine-deep);
+  --color-cobalt-soft: var(--pine-soft);
+  --color-teal: var(--secondary);
+  --color-teal-soft: var(--brass-soft);
+  --color-teal-ink: var(--brass);
+  --color-midnight: var(--ink);
+  --color-slate: var(--ink-secondary);
+  --color-ice-border: var(--rule);
+  --color-porcelain: var(--paper);
+  --color-status-active: var(--success);
+  --color-status-active-soft: var(--success-soft);
+  --color-status-scheduled: var(--pine);
+  --color-status-scheduled-soft: var(--pine-soft);
+  --color-status-surgery: var(--warning);
+  --color-status-surgery-soft: var(--warning-soft);
+  --color-status-urgent: var(--danger);
+  --color-status-urgent-soft: var(--danger-soft);
 
   /* New names */
   --color-paper: var(--paper);
@@ -291,6 +291,213 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
+}
+
+/*======================================================================
+  Account theme preferences
+  ----------------------------------------------------------------------
+  The workspace declares data-theme from the signed-in user's saved
+  preference. Dark tokens override the same semantic contract, so every
+  screen follows without a second component set. "system" follows the
+  device setting through the media query below.
+====================================================================== */
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #0b1220;
+  --paper-deep: #070d18;
+  --sheet: #111a2b;
+  --sheet-raised: #162135;
+  --chalk: #f8fbff;
+  --surface-subtle: #172236;
+  --surface-muted: #1e2c43;
+  --surface-inverse: #0f172a;
+
+  --mesh-a: #111c30;
+  --mesh-b: #0b1220;
+  --dot-grid: #334155;
+
+  --ink: #e8eef7;
+  --ink-secondary: #b3c1d4;
+  --ink-muted: #93a4bb;
+  --ink-subtle: #8294ad;
+
+  --rule: #22314a;
+  --rule-soft: #1a273c;
+  --rule-strong: #33465f;
+  --border-line: #22314a;
+  --surface-border: #1f2d44;
+
+  --pine: #3b82f6;
+  --pine-deep: #60a5fa;
+  --pine-bright: #93c5fd;
+  --pine-soft: #172f55;
+  --primary-active: #1d4ed8;
+  --primary-ink: #07111f;
+
+  --vermilion: #f87171;
+  --vermilion-deep: #fca5a5;
+  --vermilion-soft: #3a1a1d;
+
+  --brass: #2dd4bf;
+  --brass-soft: #113a38;
+
+  --secondary: #2dd4bf;
+  --secondary-hover: #5eead4;
+  --secondary-active: #99f6e4;
+
+  --success: #34d399;
+  --success-soft: #103429;
+  --warning: #fbbf24;
+  --warning-soft: #3a2c10;
+  --danger: #f87171;
+  --danger-soft: #3a1a1d;
+  --danger-border: #7f3a3a;
+  --info: #60a5fa;
+  --info-soft: #172f55;
+
+  --brand-mark: #60a5fa;
+  --brand-mark-soft: #172f55;
+  --brand-mark-lavender: #5eead4;
+  --brand-mark-deep: #93c5fd;
+  --brand-mark-secondary: #2dd4bf;
+  --brand-mark-accent: #1e3a8a;
+  --brand-mark-ink: #0b1220;
+
+  --success-bright: #6ee7b7;
+  --danger-bright: #fca5a5;
+
+  --rail: #060b14;
+  --rail-elevated: #0f1a2c;
+  --rail-line: #22314a;
+  --rail-muted: #8fa1ba;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.5);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --grain-dot: rgba(148, 163, 184, 0.05);
+  --scroll-thumb: #33465f;
+
+  --plate-ink: #ffffff;
+  --plate-ink-soft: rgba(255, 255, 255, 0.68);
+  --plate-line: rgba(255, 255, 255, 0.16);
+
+  --nav-active-bg: rgba(255, 255, 255, 0.1);
+  --nav-hover-bg: rgba(255, 255, 255, 0.06);
+  --rail-overlay: rgba(2, 6, 14, 0.7);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    color-scheme: dark;
+
+    --paper: #0b1220;
+    --paper-deep: #070d18;
+    --sheet: #111a2b;
+    --sheet-raised: #162135;
+    --chalk: #f8fbff;
+    --surface-subtle: #172236;
+    --surface-muted: #1e2c43;
+    --surface-inverse: #0f172a;
+
+    --mesh-a: #111c30;
+    --mesh-b: #0b1220;
+    --dot-grid: #334155;
+
+    --ink: #e8eef7;
+    --ink-secondary: #b3c1d4;
+    --ink-muted: #93a4bb;
+    --ink-subtle: #8294ad;
+
+    --rule: #22314a;
+    --rule-soft: #1a273c;
+    --rule-strong: #33465f;
+    --border-line: #22314a;
+    --surface-border: #1f2d44;
+
+    --pine: #3b82f6;
+    --pine-deep: #60a5fa;
+    --pine-bright: #93c5fd;
+    --pine-soft: #172f55;
+    --primary-active: #1d4ed8;
+    --primary-ink: #07111f;
+
+    --vermilion: #f87171;
+    --vermilion-deep: #fca5a5;
+    --vermilion-soft: #3a1a1d;
+
+    --brass: #2dd4bf;
+    --brass-soft: #113a38;
+
+    --secondary: #2dd4bf;
+    --secondary-hover: #5eead4;
+    --secondary-active: #99f6e4;
+
+    --success: #34d399;
+    --success-soft: #103429;
+    --warning: #fbbf24;
+    --warning-soft: #3a2c10;
+    --danger: #f87171;
+    --danger-soft: #3a1a1d;
+    --danger-border: #7f3a3a;
+    --info: #60a5fa;
+    --info-soft: #172f55;
+
+    --brand-mark: #60a5fa;
+    --brand-mark-soft: #172f55;
+    --brand-mark-lavender: #5eead4;
+    --brand-mark-deep: #93c5fd;
+    --brand-mark-secondary: #2dd4bf;
+    --brand-mark-accent: #1e3a8a;
+    --brand-mark-ink: #0b1220;
+
+    --success-bright: #6ee7b7;
+    --danger-bright: #fca5a5;
+
+    --rail: #060b14;
+    --rail-elevated: #0f1a2c;
+    --rail-line: #22314a;
+    --rail-muted: #8fa1ba;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+    --shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.5);
+    --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    --grain-dot: rgba(148, 163, 184, 0.05);
+    --scroll-thumb: #33465f;
+
+    --plate-ink: #ffffff;
+    --plate-ink-soft: rgba(255, 255, 255, 0.68);
+    --plate-line: rgba(255, 255, 255, 0.16);
+
+    --nav-active-bg: rgba(255, 255, 255, 0.1);
+    --nav-hover-bg: rgba(255, 255, 255, 0.06);
+    --rail-overlay: rgba(2, 6, 14, 0.7);
+  }
+}
+
+/* Status fills keep readable ink in the dark palette. Unlayered rules
+   override utility text colours on the same element. */
+[data-theme='dark'] .bg-primary {
+  color: var(--primary-ink);
+}
+
+[data-theme='dark'] .bg-danger {
+  color: #190b0b;
+}
+
+[data-theme='dark'] .bg-success {
+  color: #061a12;
+}
+
+[data-theme='dark'] .bg-warning {
+  color: #1d1505;
 }
 
 /*======================================================================
@@ -990,6 +1197,33 @@
     stroke-dasharray: none;
     animation: none;
   }
+}
+
+/* The account "Reduce motion" preference applies the same cut-off without
+   depending on the operating-system setting. */
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+[data-reduce-motion='true'] .reveal {
+  opacity: 1;
+}
+[data-reduce-motion='true'] .page-enter,
+[data-reduce-motion='true'] .stagger > * {
+  opacity: 1;
+  animation: none;
+}
+[data-reduce-motion='true'] .plate-line {
+  stroke-dasharray: none;
+  animation: none;
+}
+[data-reduce-motion='true'] .signal-dot,
+[data-reduce-motion='true'] .spark-bar {
+  animation: none;
 }
 
 /*======================================================================

@@ -54,7 +54,7 @@ function BriefMetric({
 }
 
 const dayControlClass =
-  'flex h-9 items-center justify-center gap-1.5 rounded-full border border-ice-border bg-white px-3 text-[11.5px] font-semibold text-ink-secondary shadow-xs transition-colors hover:border-cobalt/30 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
+  'flex h-9 items-center justify-center gap-1.5 rounded-full border border-ice-border bg-sheet px-3 text-[11.5px] font-semibold text-ink-secondary shadow-xs transition-colors hover:border-cobalt/30 hover:text-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
 
 export function ScheduleDayHeader({
   dateKey,

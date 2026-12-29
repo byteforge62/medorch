@@ -27,7 +27,7 @@ export const EMPTY_SCHEDULE_FILTERS: ScheduleWorkspaceFilters = {
 };
 
 const controlClass =
-  'block min-h-10 w-full min-w-0 rounded-[var(--radius-control)] border border-ice-border bg-white px-3 py-2 text-[12.5px] text-ink shadow-xs outline-none transition-colors placeholder:text-ink-subtle focus-visible:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
+  'block min-h-10 w-full min-w-0 rounded-[var(--radius-control)] border border-ice-border bg-sheet px-3 py-2 text-[12.5px] text-ink shadow-xs outline-none transition-colors placeholder:text-ink-subtle focus-visible:border-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
 
 export function ScheduleToolbar({
   filters,
@@ -90,7 +90,7 @@ export function ScheduleToolbar({
             onClick={() => setFiltersOpen((open) => !open)}
             aria-expanded={filtersOpen}
             aria-controls="schedule-filter-fields"
-            className="border-ice-border text-ink-secondary hover:border-cobalt/30 hover:text-cobalt inline-flex min-h-8 items-center gap-1.5 rounded-full border bg-white px-3 text-[11px] font-semibold shadow-xs transition-colors sm:hidden"
+            className="border-ice-border text-ink-secondary hover:border-cobalt/30 hover:text-cobalt inline-flex min-h-8 items-center gap-1.5 rounded-full border bg-sheet px-3 text-[11px] font-semibold shadow-xs transition-colors sm:hidden"
           >
             <Funnel size={12} weight="bold" aria-hidden="true" />
             {filtersOpen ? 'Hide filters' : 'Filters'}

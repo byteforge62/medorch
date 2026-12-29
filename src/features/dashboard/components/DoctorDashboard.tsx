@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/ToastProvider';
+import { usePreferences } from '@/providers/PreferencesProvider';
 import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import {
   Bell,
@@ -153,6 +154,8 @@ export function DoctorDashboard({ userName }: { userName: string }) {
   const [busyAlertId, setBusyAlertId] = useState<string | null>(null);
   const [alertActionError, setAlertActionError] = useState('');
   const toast = useToast();
+  const { preferences } = usePreferences();
+  const showPreviews = preferences.showAlertPreviews;
   const userId = session?.user?.id;
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -742,7 +745,7 @@ export function DoctorDashboard({ userName }: { userName: string }) {
                               : 'text-foreground font-semibold'
                           }`}
                         >
-                          {alert.title}
+                          {showPreviews ? alert.title : 'New notification'}
                         </p>
                         <span
                           className={`shrink-0 rounded px-1.5 py-0.5 text-[9.5px] font-semibold ${severity.chip}`}
@@ -751,13 +754,15 @@ export function DoctorDashboard({ userName }: { userName: string }) {
                         </span>
                       </div>
                       <p className="text-foreground-muted mt-0.5 text-[11.5px] leading-snug">
-                        {alert.message}
+                        {showPreviews
+                          ? alert.message
+                          : 'Open Alerts to view this notification.'}
                       </p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="text-ink-subtle text-[10.5px]">
                           {timeAgo(alert.createdAt)}
                         </span>
-                        {alert.schedule ? (
+                        {showPreviews && alert.schedule ? (
                           <Link
                             href={`/schedules/${alert.schedule.id}`}
                             className="text-primary text-[10.5px] font-semibold hover:underline"

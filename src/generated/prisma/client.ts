@@ -117,6 +117,12 @@ export type EmailVerificationToken = Prisma.EmailVerificationTokenModel
  */
 export type PasswordResetToken = Prisma.PasswordResetTokenModel
 /**
+ * Model UserPreference
+ * Per-user workspace preferences. One row per account; all devices read it on
+ * first render so theme, motion and privacy choices follow the user.
+ */
+export type UserPreference = Prisma.UserPreferenceModel
+/**
  * Model VerificationEmailRequest
  * 
  */
