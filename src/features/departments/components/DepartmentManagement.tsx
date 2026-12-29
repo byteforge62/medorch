@@ -11,7 +11,11 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
-import { departmentVisualFor } from '@/features/departments/lib/department-visual';
+import {
+  departmentBackgroundImage,
+  departmentVisualFor,
+  type DepartmentPhotoMap,
+} from '@/features/departments/lib/department-visual';
 
 interface DoctorOption {
   id: string;
@@ -88,7 +92,11 @@ function initials(value: string) {
     .join('');
 }
 
-export function DepartmentManagement() {
+export function DepartmentManagement({
+  photos = {},
+}: {
+  photos?: DepartmentPhotoMap;
+}) {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
 
@@ -186,7 +194,9 @@ export function DepartmentManagement() {
     filtered.find((department) => department.id === selectedId) ??
     filtered[0] ??
     null;
-  const selectedVisual = selected ? departmentVisualFor(selected.name) : null;
+  const selectedVisual = selected
+    ? departmentVisualFor(selected.name, photos)
+    : null;
 
   const counts = useMemo(
     () => ({
@@ -596,7 +606,7 @@ export function DepartmentManagement() {
               {filtered.map((department) => {
                 const active = selected?.id === department.id;
                 const head = department.headDoctor?.user.name;
-                const visual = departmentVisualFor(department.name);
+                const visual = departmentVisualFor(department.name, photos);
 
                 return (
                   <li key={department.id}>
@@ -613,7 +623,9 @@ export function DepartmentManagement() {
                       <span
                         aria-hidden="true"
                         className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-[1.04]"
-                        style={{ backgroundImage: `url(${visual.src})` }}
+                        style={{
+                          backgroundImage: departmentBackgroundImage(visual),
+                        }}
                       />
                       <span
                         aria-hidden="true"
@@ -692,7 +704,9 @@ export function DepartmentManagement() {
                   <span
                     aria-hidden="true"
                     className="absolute inset-0 bg-cover bg-center"
-                    style={{ backgroundImage: `url(${selectedVisual.src})` }}
+                    style={{
+                      backgroundImage: departmentBackgroundImage(selectedVisual),
+                    }}
                   />
                   <span
                     aria-hidden="true"
