@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
+  Cake,
   CalendarBlank,
   EnvelopeSimple,
   GenderFemale,
@@ -108,6 +109,24 @@ function initials(name: string) {
   );
 }
 
+function ageOf(value?: string | null) {
+  if (!value) return null;
+
+  const born = new Date(value);
+
+  if (Number.isNaN(born.getTime())) return null;
+
+  const now = new Date();
+  let age = now.getFullYear() - born.getFullYear();
+  const monthDelta = now.getMonth() - born.getMonth();
+
+  if (monthDelta < 0 || (monthDelta === 0 && now.getDate() < born.getDate())) {
+    age -= 1;
+  }
+
+  return age;
+}
+
 function DetailField({
   label,
   value,
@@ -190,6 +209,7 @@ export function PatientDetail({ patientId }: { patientId: string }) {
   const gender = patient.gender?.trim().toLowerCase();
   const isMale = gender === 'male' || gender === 'm';
   const isFemale = gender === 'female' || gender === 'f';
+  const age = ageOf(patient.dateOfBirth);
 
   return (
     <main className="space-y-6">
@@ -266,6 +286,18 @@ export function PatientDetail({ patientId }: { patientId: string }) {
                 }
               />
               <DetailField
+                label="Age"
+                value={age !== null ? `${age} yrs` : '—'}
+                icon={
+                  <Cake
+                    size={15}
+                    weight="fill"
+                    className="shrink-0 text-amber-500"
+                    aria-hidden="true"
+                  />
+                }
+              />
+              <DetailField
                 label="Date of birth"
                 value={formatDate(patient.dateOfBirth)}
                 icon={
@@ -310,6 +342,20 @@ export function PatientDetail({ patientId }: { patientId: string }) {
                   />
                 }
               />
+              <DetailField
+                label="Phone"
+                value={patient.phone}
+                icon={
+                  <Phone
+                    size={15}
+                    weight="duotone"
+                    className={`shrink-0 ${
+                      patient.phone ? 'text-teal-600' : 'text-ink-subtle'
+                    }`}
+                    aria-hidden="true"
+                  />
+                }
+              />
               <div className="col-span-2">
                 <DetailField
                   label="Email"
@@ -319,22 +365,6 @@ export function PatientDetail({ patientId }: { patientId: string }) {
                       size={15}
                       weight="duotone"
                       className="text-cobalt shrink-0"
-                      aria-hidden="true"
-                    />
-                  }
-                />
-              </div>
-              <div className="col-span-2">
-                <DetailField
-                  label="Phone"
-                  value={patient.phone}
-                  icon={
-                    <Phone
-                      size={15}
-                      weight="duotone"
-                      className={`shrink-0 ${
-                        patient.phone ? 'text-teal-600' : 'text-ink-subtle'
-                      }`}
                       aria-hidden="true"
                     />
                   }
