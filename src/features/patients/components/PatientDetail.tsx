@@ -1,8 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { ArrowLeft } from '@phosphor-icons/react';
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  ArrowLeft,
+  CalendarBlank,
+  EnvelopeSimple,
+  GenderFemale,
+  GenderMale,
+  Phone,
+  ShieldCheck,
+  User,
+} from '@phosphor-icons/react';
 
 import { apiClient, ApiClientError } from '@/lib/api/client';
 import { Badge } from '@/components/ui/Badge';
@@ -103,14 +112,19 @@ function DetailField({
   label,
   value,
   mono = false,
+  icon,
 }: {
   label: string;
   value: string | null | undefined;
   mono?: boolean;
+  icon?: ReactNode;
 }) {
   return (
     <div className="min-w-0">
-      <dt className="text-ink-muted text-[12px] font-medium">{label}</dt>
+      <dt className="text-ink-muted inline-flex items-center gap-2 text-[12px] font-medium">
+        {icon}
+        {label}
+      </dt>
       <dd
         className={`text-ink mt-1 text-[13px] font-medium break-words ${
           mono ? 'font-mono text-[12px]' : ''
@@ -172,6 +186,10 @@ export function PatientDetail({ patientId }: { patientId: string }) {
       </main>
     );
   }
+
+  const gender = patient.gender?.trim().toLowerCase();
+  const isMale = gender === 'male' || gender === 'm';
+  const isFemale = gender === 'female' || gender === 'f';
 
   return (
     <main className="space-y-6">
@@ -235,21 +253,92 @@ export function PatientDetail({ patientId }: { patientId: string }) {
             </div>
 
             <dl className="grid grid-cols-2 gap-x-4 gap-y-4 px-5 py-4">
-              <DetailField label="Full name" value={patient.name} />
+              <DetailField
+                label="Full name"
+                value={patient.name}
+                icon={
+                  <User
+                    size={15}
+                    weight="duotone"
+                    className="text-ink-subtle shrink-0"
+                    aria-hidden="true"
+                  />
+                }
+              />
               <DetailField
                 label="Date of birth"
                 value={formatDate(patient.dateOfBirth)}
+                icon={
+                  <CalendarBlank
+                    size={15}
+                    weight="duotone"
+                    className="text-ink-subtle shrink-0"
+                    aria-hidden="true"
+                  />
+                }
               />
-              <DetailField label="Gender" value={patient.gender} />
+              <DetailField
+                label="Gender"
+                value={patient.gender}
+                icon={
+                  isMale ? (
+                    <GenderMale
+                      size={15}
+                      weight="bold"
+                      className="shrink-0 text-blue-600"
+                      aria-hidden="true"
+                    />
+                  ) : isFemale ? (
+                    <GenderFemale
+                      size={15}
+                      weight="bold"
+                      className="shrink-0 text-pink-500"
+                      aria-hidden="true"
+                    />
+                  ) : null
+                }
+              />
               <DetailField
                 label="Registered"
                 value={formatDate(patient.createdAt)}
+                icon={
+                  <CalendarBlank
+                    size={15}
+                    weight="duotone"
+                    className="text-ink-subtle shrink-0"
+                    aria-hidden="true"
+                  />
+                }
               />
               <div className="col-span-2">
-                <DetailField label="Email" value={patient.email} />
+                <DetailField
+                  label="Email"
+                  value={patient.email}
+                  icon={
+                    <EnvelopeSimple
+                      size={15}
+                      weight="duotone"
+                      className="text-cobalt shrink-0"
+                      aria-hidden="true"
+                    />
+                  }
+                />
               </div>
               <div className="col-span-2">
-                <DetailField label="Phone" value={patient.phone} />
+                <DetailField
+                  label="Phone"
+                  value={patient.phone}
+                  icon={
+                    <Phone
+                      size={15}
+                      weight="duotone"
+                      className={`shrink-0 ${
+                        patient.phone ? 'text-teal-600' : 'text-ink-subtle'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  }
+                />
               </div>
             </dl>
 
@@ -278,16 +367,61 @@ export function PatientDetail({ patientId }: { patientId: string }) {
 
             {patient.user ? (
               <dl className="grid grid-cols-2 gap-x-4 gap-y-4 px-5 py-4">
-                <DetailField label="Account name" value={patient.user.name} />
+                <DetailField
+                  label="Account name"
+                  value={patient.user.name}
+                  icon={
+                    <User
+                      size={15}
+                      weight="duotone"
+                      className="text-ink-subtle shrink-0"
+                      aria-hidden="true"
+                    />
+                  }
+                />
                 <DetailField
                   label="Status"
                   value={patient.user.status.replaceAll('_', ' ')}
+                  icon={
+                    <ShieldCheck
+                      size={15}
+                      weight="duotone"
+                      className="text-ink-subtle shrink-0"
+                      aria-hidden="true"
+                    />
+                  }
                 />
                 <div className="col-span-2">
-                  <DetailField label="Email" value={patient.user.email} />
+                  <DetailField
+                    label="Email"
+                    value={patient.user.email}
+                    icon={
+                      <EnvelopeSimple
+                        size={15}
+                        weight="duotone"
+                        className="text-cobalt shrink-0"
+                        aria-hidden="true"
+                      />
+                    }
+                  />
                 </div>
                 <div className="col-span-2">
-                  <DetailField label="Phone" value={patient.user.phone} />
+                  <DetailField
+                    label="Phone"
+                    value={patient.user.phone}
+                    icon={
+                      <Phone
+                        size={15}
+                        weight="duotone"
+                        className={`shrink-0 ${
+                          patient.user.phone
+                            ? 'text-teal-600'
+                            : 'text-ink-subtle'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    }
+                  />
                 </div>
               </dl>
             ) : (
