@@ -54,7 +54,7 @@ export function RoleGrid() {
         return (
           <article
             key={role.name}
-            className="rounded-[var(--radius-panel)] border border-ice-border bg-white p-5 shadow-xs"
+            className="rounded-[var(--radius-panel)] border border-ice-border bg-sheet p-5 shadow-xs"
           >
             <span className="grid h-9 w-9 place-items-center rounded-full bg-teal-soft text-teal-ink">
               <Icon size={17} weight="duotone" aria-hidden="true" />

@@ -20,7 +20,9 @@ import {
 
 interface DoctorOption {
   id: string;
+  departmentId?: string | null;
   specialization?: string | null;
+  department?: { id: string; name: string } | null;
   user: {
     id: string;
     name: string;
@@ -100,6 +102,7 @@ export function DepartmentManagement({
 }) {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'ADMIN';
+  const isDoctor = session?.user?.role === 'DOCTOR';
 
   const [departments, setDepartments] = useState<Department[]>([]);
   const [doctors, setDoctors] = useState<DoctorOption[]>([]);
@@ -176,6 +179,24 @@ export function DepartmentManagement({
     };
   }, [loadDirectory]);
 
+  // A doctor's own department is found from their clinician profile
+  const currentUserId = session?.user?.id ?? null;
+  const ownDepartmentId =
+    isDoctor && currentUserId
+      ? (doctors.find((doctor) => doctor.user.id === currentUserId)?.departmentId ??
+        null)
+      : null;
+
+  const departmentDoctors = (departmentId: string) =>
+    doctors
+      .filter((doctor) => doctor.departmentId === departmentId)
+      .sort((left, right) => {
+        const leftSelf = left.user.id === currentUserId ? 0 : 1;
+        const rightSelf = right.user.id === currentUserId ? 0 : 1;
+        if (leftSelf !== rightSelf) return leftSelf - rightSelf;
+        return (left.user.name ?? '').localeCompare(right.user.name ?? '');
+      });
+
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -197,10 +218,13 @@ export function DepartmentManagement({
         return matchesSearch && matchesStatus;
       })
       .sort((a, b) => {
+        const aOwn = ownDepartmentId !== null && a.id === ownDepartmentId ? 0 : 1;
+        const bOwn = ownDepartmentId !== null && b.id === ownDepartmentId ? 0 : 1;
+        if (aOwn !== bOwn) return aOwn - bOwn;
         if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
         return a.name.localeCompare(b.name);
       });
-  }, [departments, search, status]);
+  }, [departments, ownDepartmentId, search, status]);
 
   const selected =
     filtered.find((department) => department.id === selectedId) ??
@@ -641,7 +665,7 @@ export function DepartmentManagement({
                       />
                       <span
                         aria-hidden="true"
-                        className="absolute inset-0 bg-linear-to-t from-[#04131F] via-[#04131F]/70 to-[#04131F]/10"
+                        className="absolute inset-0 bg-linear-to-t from-[var(--rail)] via-[var(--rail)]/70 to-[var(--rail)]/10"
                       />
 
                       <span className="relative flex min-h-[11.5rem] flex-col justify-between gap-6 p-5">
@@ -651,9 +675,11 @@ export function DepartmentManagement({
                           </span>
                           <span
                             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold backdrop-blur-sm ${
-                              department.isActive
-                                ? 'border-emerald-200/30 bg-emerald-400/15 text-emerald-50'
-                                : 'border-white/20 bg-white/10 text-white/75'
+                              department.id === ownDepartmentId
+                                ? 'border-sky-200/40 bg-sky-400/25 text-white'
+                                : department.isActive
+                                  ? 'border-emerald-200/30 bg-emerald-400/15 text-emerald-50'
+                                  : 'border-white/20 bg-white/10 text-white/75'
                             }`}
                           >
                             <span
@@ -664,7 +690,11 @@ export function DepartmentManagement({
                               }`}
                               aria-hidden="true"
                             />
-                            {department.isActive ? 'Operating' : 'Paused'}
+                            {department.id === ownDepartmentId
+                              ? 'Your department'
+                              : department.isActive
+                                ? 'Operating'
+                                : 'Paused'}
                           </span>
                         </span>
 
@@ -701,7 +731,9 @@ export function DepartmentManagement({
             <span>
               {filtered.length} of {departments.length} divisions
             </span>
-            <span>A–Z · active first</span>
+            <span>
+              {ownDepartmentId ? 'Your department first · ' : ''}A–Z · active first
+            </span>
           </div>
         </section>
 
@@ -722,7 +754,7 @@ export function DepartmentManagement({
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 bg-linear-to-r from-[#04131F]/95 via-[#04131F]/80 to-[#04131F]/40"
+                    className="absolute inset-0 bg-linear-to-r from-[var(--rail)]/95 via-[var(--rail)]/80 to-[var(--rail)]/40"
                   />
                 </>
               ) : null}
@@ -731,6 +763,7 @@ export function DepartmentManagement({
                 <div className="min-w-0">
                   <p className="text-[10px] font-medium tracking-[0.08em] text-white/65 uppercase">
                     Division record
+                    {selected.id === ownDepartmentId ? ' · Your department' : ''}
                     {selectedVisual ? ` · ${selectedVisual.label}` : ''}
                   </p>
                   <h2
@@ -885,6 +918,57 @@ export function DepartmentManagement({
                   </div>
                 ))}
               </dl>
+
+              <div className="mt-5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-ink text-[13px] font-semibold">
+                    Doctors in this department
+                  </h3>
+                  <p className="text-ink-subtle text-[10.5px]">
+                    {departmentDoctors(selected.id).length} listed
+                  </p>
+                </div>
+
+                {departmentDoctors(selected.id).length === 0 ? (
+                  <p className="text-ink-muted mt-2.5 text-[12px]">
+                    No doctors are assigned to this department.
+                  </p>
+                ) : (
+                  <ul className="border-rule divide-rule-soft mt-2.5 divide-y rounded-[var(--radius-control)] border">
+                    {departmentDoctors(selected.id).map((doctor) => {
+                      const isSelf = doctor.user.id === session?.user?.id;
+                      return (
+                        <li
+                          key={doctor.id}
+                          className={`flex items-center justify-between gap-3 px-3 py-2 ${
+                            isSelf ? 'bg-cobalt-soft/25' : ''
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="text-ink truncate text-[12px] font-semibold">
+                              {doctor.user.name}
+                              {isSelf ? (
+                                <span className="bg-cobalt-soft text-cobalt ml-1.5 rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold">
+                                  You
+                                </span>
+                              ) : null}
+                            </p>
+                            <p className="text-ink-muted truncate text-[11px]">
+                              {doctor.specialization || 'Specialty not recorded'}
+                            </p>
+                          </div>
+                          <Link
+                            href={`/doctors/${doctor.id}`}
+                            className="text-cobalt hover:text-cobalt-hover shrink-0 text-[11.5px] font-semibold"
+                          >
+                            View record
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
 
               {!selected.isActive ? (
                 <p className="border-warning/25 bg-warning-soft text-ink-secondary mt-4 rounded-[var(--radius-control)] border px-3 py-2 text-[11.5px] leading-relaxed">

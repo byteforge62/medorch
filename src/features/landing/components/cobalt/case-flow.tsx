@@ -33,7 +33,7 @@ export function CaseFlow() {
           return (
             <li
               key={step.title}
-              className="flex items-start gap-3.5 rounded-[var(--radius-panel)] border border-ice-border bg-white p-4 shadow-xs sm:p-5"
+              className="flex items-start gap-3.5 rounded-[var(--radius-panel)] border border-ice-border bg-sheet p-4 shadow-xs sm:p-5"
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cobalt-soft text-cobalt">
                 <Icon size={18} weight="duotone" aria-hidden="true" />

@@ -211,6 +211,11 @@ export function DoctorDirectory() {
     });
   }
 
+  const currentUserId = session?.user?.id ?? null;
+  const ownDepartmentId = currentUserId
+    ? (doctors.find((doctor) => doctor.user.id === currentUserId)?.departmentId ?? null)
+    : null;
+
   const filteredDoctors = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -233,8 +238,19 @@ export function DoctorDirectory() {
         (doctor.specialization?.trim() || 'Unspecified') === specialty;
 
       return matchesSearch && matchesStatus && matchesSpecialty;
+    }).sort((left, right) => {
+      // The signed-in doctor comes first, then their department colleagues
+      const leftSelf = left.user.id === currentUserId ? 0 : 1;
+      const rightSelf = right.user.id === currentUserId ? 0 : 1;
+      if (leftSelf !== rightSelf) return leftSelf - rightSelf;
+      const leftOwn =
+        ownDepartmentId !== null && left.departmentId === ownDepartmentId ? 0 : 1;
+      const rightOwn =
+        ownDepartmentId !== null && right.departmentId === ownDepartmentId ? 0 : 1;
+      if (leftOwn !== rightOwn) return leftOwn - rightOwn;
+      return (left.user.name ?? '').localeCompare(right.user.name ?? '');
     });
-  }, [doctors, search, status, specialty]);
+  }, [currentUserId, doctors, ownDepartmentId, search, status, specialty]);
 
   const eligibleDoctorUsers = useMemo(
     () =>
@@ -1008,27 +1024,57 @@ export function DoctorDirectory() {
         </section>
       ) : null}
 
-      {/* Discovery workspace: specialty rail · clinician index · profile */}
+      {/* Discovery workspace: filter bar · clinician cards · profile */}
       <section
         aria-label="Clinician directory"
         className="border-ice-border bg-sheet shadow-xs overflow-hidden rounded-[var(--radius-panel)] border"
       >
-        <div className="grid lg:grid-cols-[10.5rem_minmax(0,1fr)_18rem]">
-          <nav
-            aria-label="Filter by specialty"
-            className="border-rule-soft bg-porcelain/60 min-w-0 border-b px-2 py-2 lg:border-r lg:border-b-0 lg:py-3"
-          >
-            <p className="text-ink-subtle hidden px-2 pb-2 text-[10px] font-semibold tracking-[0.06em] uppercase lg:block">
-              Specialty
-            </p>
+        <div className="border-rule-soft bg-porcelain/60 space-y-3 border-b px-4 py-3.5 sm:px-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="control flex min-w-[14rem] flex-1 items-center rounded-full px-3.5 py-1.5">
+              <label htmlFor="doctor-search" className="sr-only">
+                Search clinicians
+              </label>
+              <input
+                id="doctor-search"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search name, email, licence or department"
+                className="text-ink placeholder:text-ink-subtle w-full min-w-0 border-0 bg-transparent text-[12.5px] outline-none"
+              />
+            </div>
 
-            <ul className="flex w-full min-w-0 items-stretch gap-1 overflow-x-auto pb-0.5 lg:flex-col lg:overflow-visible lg:pb-0">
+            <label htmlFor="doctor-status" className="sr-only">
+              Account status
+            </label>
+            <select
+              id="doctor-status"
+              value={status}
+              onChange={(event) => setStatus(event.target.value as DoctorStatus | 'ALL')}
+              className="control text-ink rounded-full px-3 py-1.5 text-[12px] outline-none"
+            >
+              <option value="ALL">All statuses</option>
+              {STATUS_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {statusMeta[option].label}
+                </option>
+              ))}
+            </select>
+
+            <span className="text-ink-subtle font-mono text-[10.5px] sm:pl-1">
+              {filteredDoctors.length}/{doctors.length} shown
+            </span>
+          </div>
+
+          <nav aria-label="Filter by specialty">
+            <ul className="flex min-w-0 items-stretch gap-1.5 overflow-x-auto pb-0.5">
               <li className="shrink-0">
                 <button
                   type="button"
                   onClick={() => setSpecialty('ALL')}
                   aria-pressed={specialty === 'ALL'}
-                  className={`w-full cursor-pointer rounded-full px-3 py-1.5 text-left text-[11.5px] whitespace-nowrap transition-colors duration-150 ${
+                  className={`cursor-pointer rounded-full px-3 py-1.5 text-[11.5px] whitespace-nowrap transition-colors duration-150 ${
                     specialty === 'ALL'
                       ? 'bg-cobalt-soft/50 text-cobalt font-semibold shadow-xs'
                       : 'text-ink-muted hover:bg-surface-subtle hover:text-ink'
@@ -1046,7 +1092,7 @@ export function DoctorDirectory() {
                       setSpecialty((current) => (current === group.name ? 'ALL' : group.name))
                     }
                     aria-pressed={specialty === group.name}
-                    className={`flex w-full cursor-pointer items-baseline justify-between gap-3 rounded-full px-3 py-1.5 text-left text-[11.5px] whitespace-nowrap transition-colors duration-150 ${
+                    className={`flex cursor-pointer items-baseline gap-2 rounded-full px-3 py-1.5 text-[11.5px] whitespace-nowrap transition-colors duration-150 ${
                       specialty === group.name
                         ? 'bg-cobalt-soft/50 text-cobalt font-semibold shadow-xs'
                         : 'text-ink-muted hover:bg-surface-subtle hover:text-ink'
@@ -1059,45 +1105,10 @@ export function DoctorDirectory() {
               ))}
             </ul>
           </nav>
+        </div>
 
-          <div className="min-w-0 border-rule-soft border-b lg:border-r lg:border-b-0">
-            <div className="border-rule-soft flex flex-wrap items-center gap-2 border-b px-3 py-2.5">
-              <div className="control flex min-w-0 flex-1 items-center rounded-full px-3.5 py-1.5">
-                <label htmlFor="doctor-search" className="sr-only">
-                  Search clinicians
-                </label>
-                <input
-                  id="doctor-search"
-                  type="search"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search name, email, licence or department"
-                  className="text-ink placeholder:text-ink-subtle w-full min-w-0 border-0 bg-transparent text-[12.5px] outline-none"
-                />
-              </div>
-
-              <label htmlFor="doctor-status" className="sr-only">
-                Account status
-              </label>
-              <select
-                id="doctor-status"
-                value={status}
-                onChange={(event) => setStatus(event.target.value as DoctorStatus | 'ALL')}
-                className="control text-ink rounded-full px-3 py-1.5 text-[12px] outline-none"
-              >
-                <option value="ALL">All statuses</option>
-                {STATUS_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {statusMeta[option].label}
-                  </option>
-                ))}
-              </select>
-
-              <span className="text-ink-subtle w-full font-mono text-[10.5px] sm:w-auto sm:pl-1">
-                {filteredDoctors.length}/{doctors.length} shown
-              </span>
-            </div>
-
+        <div className="grid items-start lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="min-w-0 p-4 sm:p-5">
             {filteredDoctors.length === 0 ? (
               <div className="px-4 py-12 text-center">
                 <p className="text-ink text-[13.5px] font-semibold">
@@ -1119,68 +1130,100 @@ export function DoctorDirectory() {
                 ) : null}
               </div>
             ) : (
-              <ul aria-label="Clinician index" className="divide-rule-soft divide-y">
+              <ul
+                aria-label="Clinician index"
+                className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3"
+              >
                 {filteredDoctors.map((doctor, index) => {
                   const name = doctor.user.name?.trim() || 'Unnamed doctor';
                   const meta = statusMeta[doctor.user.status];
                   const active = selectedDoctorId === doctor.id;
+                  const isSelf = doctor.user.id === currentUserId;
+                  const sameDepartment =
+                    ownDepartmentId !== null && doctor.departmentId === ownDepartmentId;
+                  const initialsOfDoctor =
+                    name
+                      .split(' ')
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((part) => part[0]?.toUpperCase() ?? '')
+                      .join('') || '—';
+                  const band = BAND_TONES[index % 4];
 
                   return (
-                    <li key={doctor.id}>
+                    <li key={doctor.id} className="min-w-0">
                       <button
                         type="button"
                         onClick={() => setSelectedDoctorId(doctor.id)}
                         aria-pressed={active}
-                        className={`group grid w-full cursor-pointer grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-3 border-l-2 px-3.5 py-3 text-left transition-colors duration-150 ${
+                        className={`group relative flex h-full min-h-[11.5rem] w-full cursor-pointer flex-col overflow-hidden rounded-[16px] border text-left shadow-[0_12px_30px_-24px_rgba(15,23,42,0.7)] transition-all duration-200 ${
                           active
-                            ? 'border-cobalt bg-cobalt-soft/35'
-                            : 'hover:bg-porcelain border-transparent'
+                            ? 'border-cobalt ring-cobalt/35 ring-2'
+                            : 'border-rule hover:border-cobalt/40 hover:shadow-[0_18px_36px_-24px_rgba(15,23,42,0.75)]'
                         }`}
                       >
-                        <span className="text-ink-subtle self-start pt-0.5 font-mono text-[10.5px] tabular-nums">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-
-                        <span className="min-w-0">
-                          <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <span className="text-ink truncate text-[13.5px] font-semibold">
-                              {name}
-                            </span>
-                            {doctor.user.status === 'PENDING' ? (
-                              <span className="text-warning text-[10px] font-medium">
-                                awaiting approval
-                              </span>
-                            ) : null}
-                          </span>
-
-                          <span className="text-ink-muted mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px]">
-                            <span>{doctor.specialization?.trim() || 'Specialty not recorded'}</span>
-                            <span className="text-rule-strong" aria-hidden="true">
-                              /
-                            </span>
-                            <span>{doctor.department?.name ?? 'Unassigned'}</span>
-                          </span>
-
-                          <span className="text-ink-subtle mt-1 block font-mono text-[10px]">
-                            {doctor.licenseNumber?.trim() || 'Licence not recorded'}
-                          </span>
-                        </span>
-
-                        <span className="flex shrink-0 flex-col items-end gap-1">
+                        <span
+                          aria-hidden="true"
+                          className={`relative block h-16 shrink-0 ${band}`}
+                        >
+                          <span className="absolute -right-6 -bottom-8 h-24 w-24 rounded-full bg-white/10" />
+                          <span className="absolute -right-2 -bottom-14 h-28 w-28 rounded-full bg-white/10" />
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ${meta.chip}`}
+                            className="absolute -bottom-5 left-4 grid h-12 w-12 place-items-center rounded-[14px] border-2 border-white/70 font-mono text-[13px] font-semibold text-white shadow-[0_10px_22px_-14px_rgba(15,23,42,0.85)]"
+                            style={{ backgroundColor: 'rgba(4,19,31,0.28)' }}
                           >
+                            {initialsOfDoctor}
+                          </span>
+                          <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-sm">
                             <span
                               className={`${meta.dot} h-1.5 w-1.5 rounded-full`}
                               aria-hidden="true"
                             />
                             {meta.short}
                           </span>
-                          <span
-                            aria-hidden="true"
-                            className="text-ink-subtle text-[11px] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-aria-pressed:opacity-100"
-                          >
-                            →
+                        </span>
+
+                        <span className="bg-sheet flex flex-1 flex-col px-4 pt-8 pb-4">
+                          <span className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-ink truncate text-[14px] leading-snug font-semibold">
+                              {name}
+                            </span>
+                            {isSelf ? (
+                              <span className="bg-cobalt-soft text-cobalt rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold">
+                                You
+                              </span>
+                            ) : null}
+                          </span>
+
+                          <span className="text-midnight mt-1 block truncate text-[12px] font-medium">
+                            {doctor.specialization?.trim() || 'Specialty not recorded'}
+                          </span>
+
+                          <span className="text-ink-muted mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <span className="truncate">
+                              {doctor.department?.name ?? 'Unassigned'}
+                            </span>
+                            {sameDepartment && !isSelf ? (
+                              <span className="bg-teal-soft text-teal-ink rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold">
+                                Your department
+                              </span>
+                            ) : null}
+                          </span>
+
+                          <span className="text-ink-subtle mt-2 block truncate font-mono text-[10px]">
+                            {doctor.licenseNumber?.trim() || 'Licence not recorded'}
+                          </span>
+
+                          <span className="border-rule-soft mt-3 flex items-center justify-between gap-2 border-t pt-2.5 text-[10.5px] font-semibold">
+                            <span className="text-cobalt">
+                              {active ? 'Selected' : 'Open profile'}
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className="text-ink-subtle transition-transform duration-150 group-hover:translate-x-0.5"
+                            >
+                              →
+                            </span>
                           </span>
                         </span>
                       </button>
@@ -1194,7 +1237,7 @@ export function DoctorDirectory() {
           {/* Desktop contextual profile */}
           <aside
             aria-label="Clinician profile"
-            className="hidden bg-[var(--sheet)] lg:sticky lg:top-16 lg:block lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto"
+            className="border-rule-soft hidden border-l bg-[var(--sheet)] lg:sticky lg:top-16 lg:block lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto"
           >
             {activeDoctor ? (
               <div key={activeDoctor.id} className="workforce-panel-enter">
@@ -1207,7 +1250,7 @@ export function DoctorDirectory() {
                 </p>
                 <p className="text-ink mt-2 text-[13px] font-semibold">No clinician selected</p>
                 <p className="text-ink-muted mt-1 text-[12px] leading-relaxed">
-                  Choose a name from the index to review credentials, department and account
+                  Choose a clinician from the cards to review credentials, department and account
                   standing.
                 </p>
                 <p className="text-ink-subtle mt-4 border-t border-rule-soft pt-3 font-mono text-[10.5px]">

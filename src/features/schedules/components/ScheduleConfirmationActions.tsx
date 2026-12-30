@@ -49,6 +49,8 @@ export function ScheduleConfirmationActions({
   onUpdated,
   onOptimisticChange,
   compact = false,
+  confirmDisabled = false,
+  conflictNote,
 }: {
   scheduleId: string;
   scheduleLabel?: string;
@@ -56,6 +58,8 @@ export function ScheduleConfirmationActions({
   onUpdated?: (status: ConfirmationStatus) => void;
   onOptimisticChange?: (status: ConfirmationStatus) => void;
   compact?: boolean;
+  confirmDisabled?: boolean;
+  conflictNote?: string;
 }) {
   const toast = useToast();
   const reasonId = useId();
@@ -140,7 +144,8 @@ export function ScheduleConfirmationActions({
           size="sm"
           variant={status === 'CONFIRMED' ? 'secondary' : 'primary'}
           isLoading={isSubmitting && !isDeclining}
-          disabled={status === 'CONFIRMED' || isSubmitting}
+          disabled={status === 'CONFIRMED' || isSubmitting || confirmDisabled}
+          title={confirmDisabled ? conflictNote : undefined}
           aria-label={
             scheduleLabel
               ? `Confirm availability for ${scheduleLabel}`
@@ -242,6 +247,20 @@ export function ScheduleConfirmationActions({
             </Button>
           </div>
         </form>
+      ) : null}
+
+      {conflictNote && status !== 'CONFIRMED' && status !== 'REJECTED' ? (
+        <div
+          role="alert"
+          className="border-warning/40 bg-warning-soft mt-2 max-w-sm rounded-[10px] border p-2.5"
+        >
+          <p className="text-ink text-[11.5px] font-semibold">
+            Overlapping confirmed case
+          </p>
+          <p className="text-ink-secondary mt-1 text-[11px] leading-snug">
+            {conflictNote}
+          </p>
+        </div>
       ) : null}
 
       {overlaps.length > 0 ? (

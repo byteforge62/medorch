@@ -20,8 +20,11 @@ export interface DocsSidebarProps {
   onNavigate?: () => void;
 }
 
-export function docHref(slug: string) {
-  return slug === 'introduction' ? '/docs' : `/docs/${slug}`;
+export function docHref(slug: string, basePath = '/docs') {
+  if (basePath === '/docs') {
+    return slug === 'introduction' ? '/docs' : `/docs/${slug}`;
+  }
+  return `${basePath}/${slug}`;
 }
 
 export function DocsSidebar({
@@ -31,7 +34,8 @@ export function DocsSidebar({
   query,
   onQueryChange,
   onNavigate,
-}: DocsSidebarProps) {
+  basePath = '/docs',
+}: DocsSidebarProps & { basePath?: string }) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const term = query.trim().toLowerCase();
   const searching = term.length > 0;
@@ -148,7 +152,7 @@ export function DocsSidebar({
                       return (
                         <li key={page.slug}>
                           <Link
-                            href={docHref(page.slug)}
+                            href={docHref(page.slug, basePath)}
                             onClick={onNavigate}
                             aria-current={active ? 'page' : undefined}
                             className={`relative flex items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] leading-snug transition-colors ${

@@ -28,6 +28,8 @@ export interface DocsPortalProps {
   next: DocLink | null;
   theme?: ThemePreference;
   highContrast?: boolean;
+  basePath?: string;
+  sectionLabel?: string;
 }
 
 export function DocsPortal({
@@ -38,6 +40,8 @@ export function DocsPortal({
   next,
   theme = 'SYSTEM',
   highContrast = false,
+  basePath = '/docs',
+  sectionLabel = 'Documentation',
 }: DocsPortalProps) {
   const [query, setQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -99,11 +103,11 @@ export function DocsPortal({
             />
 
             <Link
-              href="/docs"
+              href={basePath}
               className="text-ink-secondary hover:text-ink hidden items-center gap-1.5 text-[12.5px] font-semibold transition-colors sm:inline-flex"
             >
               <BookOpen size={15} aria-hidden="true" />
-              Documentation
+              {sectionLabel}
             </Link>
           </div>
 
@@ -132,6 +136,7 @@ export function DocsPortal({
           <div className="border-rule sticky top-16 flex h-[calc(100vh-4rem)] flex-col border-r pr-4 pt-6">
             <DocsSidebar
               id="docs-sidebar"
+              basePath={basePath}
               categories={navigation}
               currentSlug={page.slug}
               query={query}
@@ -158,10 +163,10 @@ export function DocsPortal({
                 </li>
                 <li>
                   <Link
-                    href="/docs"
+                    href={basePath}
                     className="hover:text-ink underline-offset-4 hover:underline"
                   >
-                    Docs
+                    {basePath === '/docs' ? 'Docs' : 'Guide'}
                   </Link>
                 </li>
                 <li aria-hidden="true">
@@ -202,7 +207,7 @@ export function DocsPortal({
             >
               {previous ? (
                 <Link
-                  href={docHref(previous.slug)}
+                  href={docHref(previous.slug, basePath)}
                   className="panel panel-hover group block p-4"
                 >
                   <span className="text-ink-muted inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase">
@@ -219,7 +224,7 @@ export function DocsPortal({
 
               {next ? (
                 <Link
-                  href={docHref(next.slug)}
+                  href={docHref(next.slug, basePath)}
                   className="panel panel-hover group block p-4 sm:text-right"
                 >
                   <span className="text-ink-muted inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase sm:flex-row-reverse">
@@ -274,6 +279,7 @@ export function DocsPortal({
             <div className="min-h-0 flex-1 p-4">
               <DocsSidebar
                 id="docs-mobile-sidebar"
+                basePath={basePath}
                 categories={navigation}
                 currentSlug={page.slug}
                 query={query}

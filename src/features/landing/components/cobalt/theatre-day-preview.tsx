@@ -94,8 +94,8 @@ const lanes: { room: string; department: string; state: 'In use' | 'Available'; 
 
 export function TheatreDayPreview() {
   return (
-    <div className="relative overflow-hidden rounded-[26px] border border-[#D7E3F4] bg-white/70 p-2.5 shadow-[0_36px_90px_-48px_rgba(15,23,42,0.45)] backdrop-blur sm:p-3.5">
-      <div className="cobalt-dots relative overflow-hidden rounded-[20px] border border-ice-border/80 bg-[#F8FBFF] px-3 py-4 sm:px-5 sm:py-5">
+    <div className="relative overflow-hidden rounded-[26px] border border-rule bg-sheet/70 p-2.5 shadow-[0_36px_90px_-48px_rgba(15,23,42,0.45)] backdrop-blur sm:p-3.5">
+      <div className="cobalt-dots relative overflow-hidden rounded-[20px] border border-ice-border/80 bg-surface-subtle px-3 py-4 sm:px-5 sm:py-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ice-border/80 pb-3">
           <div className="flex items-center gap-2">
             <span className="signal-dot h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true" />
@@ -113,7 +113,7 @@ export function TheatreDayPreview() {
             <section
               key={lane.room}
               aria-label={`${lane.room} ${lane.department}`}
-              className="rounded-[var(--radius-xl)] border border-ice-border bg-white p-3.5 shadow-[0_10px_26px_-22px_rgba(15,23,42,0.5)]"
+              className="rounded-[var(--radius-xl)] border border-ice-border bg-sheet p-3.5 shadow-[0_10px_26px_-22px_rgba(15,23,42,0.5)]"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>

@@ -59,7 +59,7 @@ export function CobaltLanding() {
 
           <div className="relative mx-auto w-full max-w-[84rem] px-4 pt-12 pb-10 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
             <div className="mx-auto max-w-[56rem] text-center">
-              <p className="inline-flex items-center gap-2 rounded-full border border-cobalt/15 bg-white/80 px-3.5 py-1.5 text-[11px] font-semibold text-ink-secondary shadow-xs backdrop-blur">
+              <p className="inline-flex items-center gap-2 rounded-full border border-cobalt/15 bg-sheet/80 px-3.5 py-1.5 text-[11px] font-semibold text-ink-secondary shadow-xs backdrop-blur">
                 <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-60" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-teal" />
@@ -143,7 +143,7 @@ export function CobaltLanding() {
         {/* ——— Modules ——— */}
         <section
           id="modules"
-          className="scroll-mt-24 border-t border-ice-border/70 bg-white/70"
+          className="scroll-mt-24 border-t border-ice-border/70 bg-sheet/70"
         >
           <div className="mx-auto w-full max-w-[84rem] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -186,7 +186,7 @@ export function CobaltLanding() {
         </section>
 
         {/* ——— Access ——— */}
-        <section id="access" className="scroll-mt-24 bg-white">
+        <section id="access" className="scroll-mt-24 bg-sheet">
           <div className="mx-auto w-full max-w-[84rem] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <SectionHeading
@@ -219,7 +219,7 @@ export function CobaltLanding() {
         </section>
 
         {/* ——— Close ——— */}
-        <section className="border-t border-ice-border/70 bg-white">
+        <section className="border-t border-ice-border/70 bg-sheet">
           <div className="mx-auto w-full max-w-[84rem] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
             <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-cobalt/15 bg-[#F4F8FF] px-5 py-8 sm:px-8 sm:py-10">
               <div

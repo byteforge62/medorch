@@ -23,7 +23,7 @@ import { Field, TextInput, Toggle } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/ToastProvider';
 import { usePreferences } from '@/providers/PreferencesProvider';
 import { apiClient } from '@/lib/api/client';
-import type { ThemePreference } from '@/lib/preferences';
+import type { ThemePreference, UserPreferences } from '@/lib/preferences';
 
 const THEME_OPTIONS: {
   value: ThemePreference;
@@ -64,7 +64,37 @@ export function SettingsWorkspace() {
   const router = useRouter();
   const toast = useToast();
   const { data: session } = useSession();
-  const { preferences, isSaving, updatePreferences } = usePreferences();
+  const { preferences, updatePreferences } = usePreferences();
+
+  // Edits stay local until the single Save changes button writes them
+  const [draft, setDraft] = useState<UserPreferences>(preferences);
+  const [savingPreferences, setSavingPreferences] = useState(false);
+  const hasChanges = JSON.stringify(draft) !== JSON.stringify(preferences);
+
+  function updateDraft<K extends keyof UserPreferences>(
+    key: K,
+    value: UserPreferences[K],
+  ) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  async function handleSavePreferences() {
+    if (!hasChanges || savingPreferences) return;
+    setSavingPreferences(true);
+
+    try {
+      await updatePreferences(draft);
+      toast.success('Settings saved.');
+    } catch (error) {
+      toast.error(
+        error instanceof Error && error.message
+          ? error.message
+          : 'Could not save your settings. Try again.',
+      );
+    } finally {
+      setSavingPreferences(false);
+    }
+  }
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -73,21 +103,6 @@ export function SettingsWorkspace() {
   const [passwordSaving, setPasswordSaving] = useState(false);
 
   const user = session?.user;
-
-  async function savePreference(
-    changes: Parameters<typeof updatePreferences>[0],
-    fallbackMessage: string,
-  ) {
-    try {
-      await updatePreferences(changes);
-    } catch (error) {
-      toast.error(
-        error instanceof Error && error.message
-          ? error.message
-          : fallbackMessage,
-      );
-    }
-  }
 
   async function handlePasswordSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -137,7 +152,18 @@ export function SettingsWorkspace() {
       <PageHeader
         eyebrow="Account"
         title="Settings"
-        description="Control how MedOrch looks and what it shows on your account. Your choices are saved to your profile and used on every device when you sign in."
+        description="Control how MedOrch looks and what it shows on your account. Change the options, then click Save changes to store them on your profile for every device."
+        actions={
+          <Button
+            type="button"
+            onClick={() => void handleSavePreferences()}
+            isLoading={savingPreferences}
+            loadingLabel="Saving settings"
+            disabled={!hasChanges || savingPreferences}
+          >
+            Save changes
+          </Button>
+        }
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
@@ -173,7 +199,7 @@ export function SettingsWorkspace() {
                 >
                   {THEME_OPTIONS.map((option) => {
                     const Icon = option.icon;
-                    const selected = preferences.theme === option.value;
+                    const selected = draft.theme === option.value;
 
                     return (
                       <button
@@ -181,14 +207,8 @@ export function SettingsWorkspace() {
                         type="button"
                         role="radio"
                         aria-checked={selected}
-                        disabled={isSaving}
-                        onClick={() => {
-                          if (selected) return;
-                          void savePreference(
-                            { theme: option.value },
-                            'Could not save your theme. Try again.',
-                          );
-                        }}
+                        disabled={savingPreferences}
+                        onClick={() => updateDraft('theme', option.value)}
                         className={`cursor-pointer rounded-[var(--radius-md)] border p-3.5 text-left transition-colors disabled:cursor-wait disabled:opacity-70 ${
                           selected
                             ? 'border-primary bg-primary-soft/60 ring-primary/25 ring-2'
@@ -230,14 +250,9 @@ export function SettingsWorkspace() {
                 <Toggle
                   label="Reduce motion"
                   description="Turn off entrance animations, transitions and moving accents across the workspace."
-                  checked={preferences.reduceMotion}
-                  disabled={isSaving}
-                  onChange={(next) =>
-                    void savePreference(
-                      { reduceMotion: next },
-                      'Could not save the motion setting. Try again.',
-                    )
-                  }
+                  checked={draft.reduceMotion}
+                  disabled={savingPreferences}
+                  onChange={(next) => updateDraft('reduceMotion', next)}
                 />
               </div>
             </div>
@@ -267,28 +282,18 @@ export function SettingsWorkspace() {
               <Toggle
                 label="Compact sidebar"
                 description="Show only icons in the desktop sidebar to free horizontal space for schedules and tables."
-                checked={preferences.compactSidebar}
-                disabled={isSaving}
-                onChange={(next) =>
-                  void savePreference(
-                    { compactSidebar: next },
-                    'Could not save the sidebar setting. Try again.',
-                  )
-                }
+                checked={draft.compactSidebar}
+                disabled={savingPreferences}
+                onChange={(next) => updateDraft('compactSidebar', next)}
               />
 
               <div className="border-rule border-t pt-4">
                 <Toggle
                   label="High contrast"
                   description="Use darker text and stronger borders across the workspace."
-                  checked={preferences.highContrast}
-                  disabled={isSaving}
-                  onChange={(next) =>
-                    void savePreference(
-                      { highContrast: next },
-                      'Could not save the contrast setting. Try again.',
-                    )
-                  }
+                  checked={draft.highContrast}
+                  disabled={savingPreferences}
+                  onChange={(next) => updateDraft('highContrast', next)}
                 />
               </div>
 
@@ -306,28 +311,18 @@ export function SettingsWorkspace() {
               <Toggle
                 label="24-hour clock"
                 description="Show the header clock in 24-hour time. Turn off for AM and PM."
-                checked={preferences.clock24Hour}
-                disabled={isSaving}
-                onChange={(next) =>
-                  void savePreference(
-                    { clock24Hour: next },
-                    'Could not save the clock setting. Try again.',
-                  )
-                }
+                checked={draft.clock24Hour}
+                disabled={savingPreferences}
+                onChange={(next) => updateDraft('clock24Hour', next)}
               />
 
               <div className="border-rule border-t pt-4">
                 <Toggle
                   label="Show seconds in clock"
                   description="Include seconds in the header clock. Turn off for a quieter display."
-                  checked={preferences.showClockSeconds}
-                  disabled={isSaving}
-                  onChange={(next) =>
-                    void savePreference(
-                      { showClockSeconds: next },
-                      'Could not save the clock setting. Try again.',
-                    )
-                  }
+                  checked={draft.showClockSeconds}
+                  disabled={savingPreferences}
+                  onChange={(next) => updateDraft('showClockSeconds', next)}
                 />
               </div>
             </div>
@@ -357,28 +352,18 @@ export function SettingsWorkspace() {
               <Toggle
                 label="Show my name in the header and sidebar"
                 description="Turn off on shared workstations to hide your name, role and initials. Sign out is always available."
-                checked={preferences.showIdentityInHeader}
-                disabled={isSaving}
-                onChange={(next) =>
-                  void savePreference(
-                    { showIdentityInHeader: next },
-                    'Could not save the privacy setting. Try again.',
-                  )
-                }
+                checked={draft.showIdentityInHeader}
+                disabled={savingPreferences}
+                onChange={(next) => updateDraft('showIdentityInHeader', next)}
               />
 
               <div className="border-rule border-t pt-4">
                 <Toggle
                   label="Show notification previews"
                   description="When off, the alert popup and dashboard feeds show a neutral message instead of alert titles and details. Open the Alerts page to read them."
-                  checked={preferences.showAlertPreviews}
-                  disabled={isSaving}
-                  onChange={(next) =>
-                    void savePreference(
-                      { showAlertPreviews: next },
-                      'Could not save the privacy setting. Try again.',
-                    )
-                  }
+                  checked={draft.showAlertPreviews}
+                  disabled={savingPreferences}
+                  onChange={(next) => updateDraft('showAlertPreviews', next)}
                 />
               </div>
             </div>

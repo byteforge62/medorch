@@ -78,7 +78,7 @@ export function ModuleGrid() {
         return (
           <article
             key={module.name}
-            className="group flex flex-col rounded-[var(--radius-panel)] border border-ice-border bg-white p-5 shadow-xs transition-[transform,border-color,box-shadow] duration-250 hover:-translate-y-0.5 hover:border-cobalt/30 hover:shadow-md motion-reduce:hover:translate-y-0"
+            className="group flex flex-col rounded-[var(--radius-panel)] border border-ice-border bg-sheet p-5 shadow-xs transition-[transform,border-color,box-shadow] duration-250 hover:-translate-y-0.5 hover:border-cobalt/30 hover:shadow-md motion-reduce:hover:translate-y-0"
           >
             <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-cobalt-soft text-cobalt">
               <Icon size={19} weight="duotone" aria-hidden="true" />

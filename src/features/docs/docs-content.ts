@@ -12,6 +12,7 @@ import { operationalPages } from './content/operational';
 import { recordPages } from './content/records';
 import { accountPages } from './content/account';
 import { helpPages } from './content/help';
+import { faqPages } from './content/faq';
 
 export const DOC_CATEGORIES: DocCategory[] = [
   { id: 'getting-started', label: 'Getting started' },
@@ -29,6 +30,7 @@ export const DOC_PAGES: DocPage[] = [
   ...recordPages,
   ...accountPages,
   ...helpPages,
+  ...faqPages,
 ];
 
 const PAGE_BY_SLUG = new Map(DOC_PAGES.map((page) => [page.slug, page]));

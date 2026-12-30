@@ -253,7 +253,7 @@ export function MyAppointments() {
           className="panel overflow-hidden"
         >
           <div className="grid md:grid-cols-[9.5rem_minmax(0,1fr)_auto]">
-            <div className="relative flex flex-col justify-between overflow-hidden bg-[linear-gradient(150deg,#2563EB_0%,#1D4ED8_48%,#1E3A8A_100%)] px-6 py-5 text-white md:px-5">
+            <div className="relative flex flex-col justify-between overflow-hidden bg-[linear-gradient(150deg,var(--pine)_0%,var(--pine-deep)_48%,var(--primary-active)_100%)] px-6 py-5 text-white md:px-5">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full border border-white/15"

@@ -702,7 +702,7 @@ export function OTRoomManagement() {
               </div>
             </div>
 
-            <div className="bg-[#F8FBFF] p-4 sm:p-5">
+            <div className="bg-surface-subtle p-4 sm:p-5">
               {doctorLegend.length > 0 ? (
                 <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <span className="text-ink-subtle text-[10px] font-semibold tracking-[0.09em] uppercase">

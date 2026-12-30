@@ -12,15 +12,8 @@ import type { EquipmentStatusValue } from '@/lib/operational-status';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
-import {
-  Bell,
-  CalendarCheck,
-  CheckCircle,
-  DoorOpen,
-  Heartbeat,
-  Warning,
-} from '@phosphor-icons/react';
-import { MetricCard, TheatreStatusCard } from '@/features/dashboard/components/cards';
+import { Bell, CheckCircle } from '@phosphor-icons/react';
+import { TheatreStatusCard } from '@/features/dashboard/components/cards';
 import {
   SchedulePriorityBadge,
   ScheduleStatusBadge,
@@ -312,6 +305,27 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
     [assignments, todayKey],
   );
 
+  // Another case this staff member already accepted in the same time slot
+  const confirmedConflictsFor = (assignment: StaffAssignment) =>
+    assignments.filter((other) => {
+      if (other.id === assignment.id) return false;
+      if (other.schedule.id === assignment.schedule.id) return false;
+      if (other.schedule.status === 'CANCELLED' || other.schedule.status === 'COMPLETED') {
+        return false;
+      }
+      const accepted =
+        other.confirmation?.status === 'CONFIRMED' ||
+        other.schedule.status === 'CONFIRMED' ||
+        other.schedule.status === 'IN_PROGRESS';
+      if (!accepted) return false;
+      const start = Date.parse(assignment.schedule.startTime);
+      const end = Date.parse(assignment.schedule.endTime);
+      return (
+        Date.parse(other.schedule.startTime) < end &&
+        start < Date.parse(other.schedule.endTime)
+      );
+    });
+
   // Equipment is allocated per case, so each of today's cases is read separately
   useEffect(() => {
     const caseIds = [...new Set(today.map((item) => item.schedule.id))].slice(
@@ -516,58 +530,101 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
 
   const hourMarks: number[] = [];
   for (let m = axis.from; m <= axis.to; m += 60) hourMarks.push(m);
+  const localNowLabel = clockMs
+    ? clock(new Date(clockMs).toISOString())
+    : '--:--';
 
   return (
     <main className="space-y-6">
-      <header className="dashboard-command bg-rail relative mb-6 overflow-hidden rounded-[var(--radius-panel)] px-5 pt-5 pb-6 text-white sm:px-7 sm:pt-7 sm:pb-8">
-        <div className="relative z-10">
-          <p className="text-[11px] font-medium tracking-[0.04em] text-white/50">
-            Theatre operations
-          </p>
-          <h1 className="font-display mt-2 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight font-semibold tracking-[-0.02em] text-white">
-            Theatre command
-          </h1>
-          <p className="mt-2 max-w-[58ch] text-[13px] leading-[1.6] text-white/65">
-            Room state first, then the day as one timeline. Every figure below is
-            derived from your assignments.
-          </p>
-          <p className="mt-3 text-[11px] text-white/45">{userName}</p>
+      <header className="relative overflow-hidden rounded-[var(--radius-panel)] border border-teal/25 bg-teal-soft px-5 py-6 sm:px-7 sm:py-7">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full border-[18px] border-teal/10"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -bottom-24 h-56 w-56 rounded-full border-[22px] border-teal/10"
+        />
+
+        <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-teal-ink/70 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.1em] uppercase">
+              <span className="bg-teal h-1.5 w-1.5 rounded-full" aria-hidden="true" />
+              Scrub station
+            </p>
+            <h1 className="font-display text-midnight mt-2 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight font-semibold tracking-[-0.02em]">
+              Theatre command
+            </h1>
+            <p className="text-ink-secondary mt-2 max-w-[58ch] text-[13px] leading-[1.6]">
+              Your room state first, then the theatre day as one clock strip.
+              Every figure comes from your own assignments.
+            </p>
+            <p className="text-ink-muted mt-3 text-[11px] font-medium">{userName}</p>
+          </div>
+
+          <div className="bg-sheet/80 relative shrink-0 rounded-[14px] border border-teal/20 px-4 py-3 shadow-xs backdrop-blur-sm">
+            <p className="text-teal-ink/70 text-[10px] font-semibold tracking-[0.1em] uppercase">
+              On the floor now
+            </p>
+            <p className="font-display text-midnight mt-1 flex items-baseline gap-2 text-[26px] leading-none font-extrabold tabular-nums">
+              {liveCount}
+              <span className="text-ink-muted font-sans text-[11px] font-medium">
+                live {liveCount === 1 ? 'theatre' : 'theatres'}
+              </span>
+            </p>
+            <p className="text-ink-muted mt-1 text-[10.5px] tabular-nums">
+              {localNowLabel} local time
+            </p>
+          </div>
         </div>
       </header>
 
-      <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          label="Live now"
-          value={liveCount}
-          unit={liveCount === 1 ? 'theatre' : 'theatres'}
-          tone="primary"
-          icon={<Heartbeat size={18} weight="duotone" aria-hidden="true" />}
-          support="Cases marked in progress"
-        />
-        <MetricCard
-          label="Open cases"
-          value={openCount}
-          unit="assigned"
-          icon={<CalendarCheck size={18} weight="duotone" aria-hidden="true" />}
-          support="Not yet completed or cancelled"
-        />
-        <MetricCard
-          label="Priority"
-          value={priorityCount}
-          unit="flagged"
-          tone="warning"
-          icon={<Warning size={18} weight="duotone" aria-hidden="true" />}
-          support="Urgent or emergency cases"
-        />
-        <MetricCard
-          label="Theatres"
-          value={theatres.length}
-          unit="on your list"
-          tone="success"
-          icon={<DoorOpen size={18} weight="duotone" aria-hidden="true" />}
-          support="Rooms holding your assignments"
-        />
-      </div>
+      <section
+        aria-label="Shift summary"
+        className="border-teal/20 bg-sheet shadow-xs overflow-hidden rounded-[14px] border"
+      >
+        <dl className="divide-rule-soft grid grid-cols-2 gap-px divide-y sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          {[
+            {
+              label: 'Live now',
+              value: liveCount,
+              note: liveCount === 1 ? 'theatre in progress' : 'theatres in progress',
+              dot: 'bg-primary',
+            },
+            {
+              label: 'Open cases',
+              value: openCount,
+              note: 'still on your list',
+              dot: 'bg-teal',
+            },
+            {
+              label: 'Priority',
+              value: priorityCount,
+              note: 'urgent or emergency',
+              dot: 'bg-warning',
+            },
+            {
+              label: 'Theatres',
+              value: theatres.length,
+              note: 'rooms with your cases',
+              dot: 'bg-success',
+            },
+          ].map((item) => (
+            <div key={item.label} className="bg-sheet px-4 py-3.5">
+              <dt className="text-ink-muted flex items-center gap-1.5 text-[11px] font-medium">
+                <span className={`${item.dot} h-1.5 w-1.5 rounded-full`} aria-hidden="true" />
+                {item.label}
+              </dt>
+              <dd className="font-display text-midnight mt-1.5 flex items-baseline gap-1.5 text-[23px] leading-none font-extrabold tabular-nums">
+                {item.value}
+                <span className="text-ink-subtle font-sans text-[10.5px] font-medium">
+                  {item.note}
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       {/* Theatre board — the room is the unit of operations */}
       {theatres.length === 0 ? (
@@ -580,8 +637,11 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
       ) : (
         <section aria-labelledby="theatre-board" className="space-y-3">
           <div className="flex items-end justify-between gap-4">
-            <h2 id="theatre-board" className="section-title text-ink">
-              Theatre board
+            <h2
+              id="theatre-board"
+              className="section-title text-ink border-teal border-l-3 pl-3"
+            >
+              Theatre floor board
             </h2>
             <p className="text-ink-muted text-xs">
               Today, {shortDate(new Date().toISOString())}
@@ -661,7 +721,10 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
         >
           <div className="border-rule-soft flex flex-wrap items-end justify-between gap-3 border-b px-5 py-4">
             <div>
-              <h2 id="theatre-equipment-title" className="section-title text-ink">
+              <h2
+                id="theatre-equipment-title"
+                className="section-title text-ink border-teal border-l-3 pl-3"
+              >
                 Equipment in your theatres
               </h2>
               <p className="text-ink-muted mt-1 text-[13px]">
@@ -755,8 +818,11 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
         <section aria-labelledby="timeline-title" className="panel overflow-hidden">
           <div className="border-rule-soft flex flex-wrap items-end justify-between gap-3 border-b px-5 py-4">
             <div>
-              <h2 id="timeline-title" className="section-title text-ink">
-                Today in theatre
+              <h2
+                id="timeline-title"
+                className="section-title text-ink border-teal border-l-3 pl-3"
+              >
+                Today&apos;s theatre clock
               </h2>
               <p className="text-ink-muted mt-1 text-[13px]">
                 One lane per theatre; block width is the scheduled duration.
@@ -888,8 +954,11 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
       <section aria-labelledby="run-sheet-title" className="panel-flush">
         <div className="border-rule-soft flex items-center justify-between gap-3 border-b px-5 py-4">
           <div>
-            <h2 id="run-sheet-title" className="section-title text-ink">
-              My assignments
+            <h2
+              id="run-sheet-title"
+              className="section-title text-ink border-teal border-l-3 pl-3"
+            >
+              Scrub run sheet
             </h2>
             <p className="text-ink-muted mt-1 text-[13px]">
               Your role on each case, newest first after today.
@@ -909,6 +978,9 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
           <ul className="divide-rule-soft divide-y">
             {[...today, ...later].map((assignment) => {
               const terminal = isTerminal(assignment.schedule.status);
+              const conflicts = terminal
+                ? []
+                : confirmedConflictsFor(assignment);
 
               return (
                 <li
@@ -961,6 +1033,19 @@ export function OTStaffDashboard({ userName }: { userName: string }) {
                             scheduleLabel={assignment.schedule.procedure}
                             status={
                               assignment.confirmation?.status ?? 'PENDING'
+                            }
+                            confirmDisabled={conflicts.length > 0}
+                            conflictNote={
+                              conflicts.length > 0
+                                ? `This case overlaps your confirmed schedule ${conflicts
+                                    .map(
+                                      (conflict) =>
+                                        `"${conflict.schedule.procedure}" (${clock(
+                                          conflict.schedule.startTime,
+                                        )}–${clock(conflict.schedule.endTime)})`,
+                                    )
+                                    .join(', ')}. You cannot confirm overlapping cases. Mark this case unavailable or ask the admin team to reschedule it.`
+                                : undefined
                             }
                             onUpdated={(status) =>
                               applyConfirmationStatus(assignment.id, status)

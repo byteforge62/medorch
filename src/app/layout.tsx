@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+import { auth } from '@/auth';
+import { getUserPreferences } from '@/server/services/preferences.service';
+import {
+  DEFAULT_PREFERENCES,
+  themeAttribute,
+} from '@/lib/preferences';
 
 
 const jakarta = Plus_Jakarta_Sans({
@@ -32,16 +38,32 @@ export const metadata: Metadata = {
 
 import { ToastProvider } from '@/components/ui/ToastProvider';
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // One saved theme follows the user across every page, including landing,
+  // auth screens and documentation.
+  let preferences = DEFAULT_PREFERENCES;
+  try {
+    const session = await auth();
+    if (session?.user?.id) {
+      preferences = await getUserPreferences(session.user.id);
+    }
+  } catch {
+    preferences = DEFAULT_PREFERENCES;
+  }
+
   return (
     <html
       lang="en"
       className={`${jakarta.variable} ${inter.variable}`}
       data-scroll-behavior="smooth"
+      data-theme={themeAttribute(preferences.theme)}
+      data-contrast={preferences.highContrast ? 'high' : 'standard'}
+      data-reduce-motion={preferences.reduceMotion ? 'true' : 'false'}
+      suppressHydrationWarning
     >
       <body className="bg-paper text-ink font-sans antialiased">
         <ToastProvider>{children}</ToastProvider>

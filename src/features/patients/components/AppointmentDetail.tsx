@@ -234,7 +234,7 @@ export function AppointmentDetail({
           aria-labelledby="visit-sheet-title"
         >
           <div className="grid sm:grid-cols-[8.5rem_minmax(0,1fr)]">
-            <div className="relative flex flex-col justify-between overflow-hidden bg-[linear-gradient(150deg,#2563EB_0%,#1D4ED8_48%,#1E3A8A_100%)] px-5 py-5 text-white">
+            <div className="relative flex flex-col justify-between overflow-hidden bg-[linear-gradient(150deg,var(--pine)_0%,var(--pine-deep)_48%,var(--primary-active)_100%)] px-5 py-5 text-white">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full border border-white/15"

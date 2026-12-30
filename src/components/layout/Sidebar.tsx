@@ -116,7 +116,7 @@ const navItems: NavItem[] = [
   },
   {
     name: 'Documentation',
-    href: '/docs',
+    href: '/docs/workspace',
     roles: ['ADMIN', 'DOCTOR', 'OT_STAFF', 'PATIENT'],
     icon: BookOpen,
     group: 'support',

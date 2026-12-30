@@ -8,6 +8,13 @@ import {
   getDocNavigation,
   getDocPage,
 } from '../docs-content';
+import {
+  getAdjacentRoleDocs,
+  getRoleDocNavigation,
+  getRoleDocPage,
+  getRoleDocSet,
+  normalizeDocRole,
+} from '../role-docs';
 import { DocsPortal } from './DocsPortal';
 
 export async function DocsPageView({ slug }: { slug: string }) {
@@ -33,6 +40,44 @@ export async function DocsPageView({ slug }: { slug: string }) {
       next={next}
       theme={preferences.theme}
       highContrast={preferences.highContrast}
+    />
+  );
+}
+
+export async function RoleDocsPageView({
+  role,
+  slug,
+}: {
+  role: string;
+  slug: string | null;
+}) {
+  const docRole = normalizeDocRole(role);
+  const set = getRoleDocSet(docRole);
+  const page = slug
+    ? getRoleDocPage(docRole, slug)
+    : (set.pages[0] ?? null);
+
+  if (!page) notFound();
+
+  const { previous, next } = getAdjacentRoleDocs(docRole, page.slug);
+
+  const session = await auth();
+  const preferences = session?.user?.id
+    ? await getUserPreferences(session.user.id)
+    : DEFAULT_PREFERENCES;
+
+  return (
+    <DocsPortal
+      key={`${docRole}-${page.slug}`}
+      page={page}
+      navigation={getRoleDocNavigation(docRole)}
+      categoryLabel={set.label}
+      previous={previous}
+      next={next}
+      theme={preferences.theme}
+      highContrast={preferences.highContrast}
+      basePath="/docs/workspace"
+      sectionLabel={`${set.label} guide`}
     />
   );
 }

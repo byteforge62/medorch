@@ -18,7 +18,7 @@ test('equipment status change is reflected in the register and the dashboard', a
 }) => {
   await page.goto('/equipment');
 
-  const monitorRow = page.locator('tr', { hasText: 'QA Monitor' });
+  const monitorRow = page.locator('[data-equipment-row]', { hasText: 'QA Monitor' });
   await expect(monitorRow).toBeVisible();
 
   const statusSelect = monitorRow.getByLabel('Status for QA Monitor');
@@ -32,7 +32,7 @@ test('equipment status change is reflected in the register and the dashboard', a
   await expect(page.getByText(/0\/3/).first()).toBeVisible();
 
   await page.goto('/equipment');
-  const refreshedRow = page.locator('tr', { hasText: 'QA Monitor' });
+  const refreshedRow = page.locator('[data-equipment-row]', { hasText: 'QA Monitor' });
   await refreshedRow.getByLabel('Status for QA Monitor').selectOption('AVAILABLE');
   await expect(refreshedRow.getByLabel('Status for QA Monitor')).toHaveValue(
     'AVAILABLE',
@@ -47,8 +47,8 @@ test('maintenance and in-use equipment are never presented as available', async 
 }) => {
   await page.goto('/equipment');
 
-  const ventilator = page.locator('tr', { hasText: 'QA Ventilator' });
-  const drill = page.locator('tr', { hasText: 'QA Drill' });
+  const ventilator = page.locator('[data-equipment-row]', { hasText: 'QA Ventilator' });
+  const drill = page.locator('[data-equipment-row]', { hasText: 'QA Drill' });
 
   await expect(ventilator.getByLabel('Status for QA Ventilator')).toHaveValue(
     'IN_USE',

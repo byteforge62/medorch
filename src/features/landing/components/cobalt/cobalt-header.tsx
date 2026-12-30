@@ -29,7 +29,7 @@ export function CobaltHeader() {
 
   return (
     <div className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
-      <header className="mx-auto max-w-[84rem] rounded-[var(--radius-pill)] border border-cobalt/12 bg-white/85 shadow-[0_14px_40px_-24px_rgba(15,23,42,0.45)] backdrop-blur-md">
+      <header className="mx-auto max-w-[84rem] rounded-[var(--radius-pill)] border border-cobalt/12 bg-sheet/85 shadow-[0_14px_40px_-24px_rgba(15,23,42,0.45)] backdrop-blur-md">
         <div className="flex h-[3.75rem] items-center justify-between gap-3 px-3 sm:h-16 sm:px-5">
           <Link
             href="/"

@@ -48,7 +48,7 @@ export function AuthShell({
   asideNote?: string;
 }) {
   return (
-    <main className="bg-white lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,1.04fr)_minmax(0,1fr)]">
+    <main className="bg-sheet lg:grid lg:min-h-screen lg:grid-cols-[minmax(0,1.04fr)_minmax(0,1fr)]">
       {/* — Identity panel — */}
       <aside className="bg-cobalt relative overflow-hidden text-white">
         <div
@@ -128,7 +128,7 @@ export function AuthShell({
       </aside>
 
       {/* — Working panel — */}
-      <section className="bg-white">
+      <section className="bg-sheet">
         <div className="mx-auto flex min-h-screen w-full max-w-[28rem] flex-col justify-center px-5 py-8 sm:px-8 lg:px-10">
           <div className="flex items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-full bg-cobalt-soft text-cobalt">
@@ -189,10 +189,10 @@ export function AccessBoundary({
   return (
     <main className="bg-paper text-ink relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-12">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] bg-[size:20px_20px] opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(var(--dot-grid)_1px,transparent_1px)] bg-[size:20px_20px] opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
       </div>
 
-      <section className="relative z-10 w-full max-w-lg rounded-[var(--radius-xl)] border border-ice-border bg-white p-6 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.35)] sm:p-8">
+      <section className="relative z-10 w-full max-w-lg rounded-[var(--radius-xl)] border border-ice-border bg-sheet p-6 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.35)] sm:p-8">
         <div className="flex items-center justify-between border-b border-rule pb-4">
           <Wordmark href="/" size="sm" />
           <span className="rounded-full border border-ice-border px-2.5 py-1 font-mono text-[9px] tracking-[0.08em] text-ink-muted">

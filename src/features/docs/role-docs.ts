@@ -1,0 +1,759 @@
+import type {
+  DocLink,
+  DocNavCategory,
+  DocPage,
+} from './docs-types';
+
+export type DocRole = 'ADMIN' | 'DOCTOR' | 'OT_STAFF' | 'PATIENT';
+
+export interface RoleDocSet {
+  role: DocRole;
+  label: string;
+  title: string;
+  description: string;
+  pages: DocPage[];
+}
+
+export function normalizeDocRole(role: string): DocRole {
+  if (role === 'ADMIN' || role === 'DOCTOR' || role === 'OT_STAFF') {
+    return role;
+  }
+  return 'PATIENT';
+}
+
+const adminPages: DocPage[] = [
+  {
+    slug: 'quickstart',
+    category: 'admin',
+    title: 'Administrator quickstart',
+    description:
+      'Start the theatre day as an administrator: read the dashboard, open the schedule, and move through the day safely.',
+    keywords: ['admin', 'dashboard', 'start', 'overview', 'theatre day'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'What you control' },
+      {
+        type: 'paragraph',
+        text: 'Administrators own the whole operating record. You book and edit cases, manage theatres, departments, equipment and accounts, handle staff availability, and review the audit trail. Every screen reads the same database, so a change on one page appears on the others without a manual reload.',
+      },
+      {
+        type: 'list',
+        items: [
+          '**Theatres** — create rooms, set capacity and department, and change the live room state (Ready, In use, Maintenance, Disabled).',
+          '**Departments** — create divisions, assign a head doctor, pause or reactivate a division, and read its footprint.',
+          '**Schedules** — book cases, edit details, assign staff and equipment, and move cases through their statuses.',
+          '**Accounts** — create staff accounts, approve pending patients, and suspend or reject access.',
+        ],
+      },
+      { type: 'heading', level: 2, text: 'First five minutes' },
+      {
+        type: 'steps',
+        items: [
+          { title: 'Read the dashboard', body: 'The control board shows theatre state, today\'s cases, alerts that need a decision, and recent activity.' },
+          { title: 'Open the schedule', body: 'Go to **Schedules** to see the theatre day as a timeline, one lane per theatre.' },
+          { title: 'Check the registers', body: 'Open **Theatres**, **Departments** and **Equipment** to confirm room, division and asset state.' },
+          { title: 'Check the accounts', body: 'Open **Accounts** and review pending approvals before staff arrive.' },
+          { title: 'Watch the audit trail', body: 'Open **Audit trail** to see every recorded change with the person who made it.' },
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'note',
+        title: 'Live data',
+        body: 'Pages refresh themselves when the underlying data changes. The "Last updated" time shows when the screen last read fresh data.',
+      },
+    ],
+  },
+  {
+    slug: 'run-the-theatre-day',
+    category: 'admin',
+    title: 'Run the theatre day',
+    description:
+      'Book cases, resolve conflicts, manage confirmations and close cases on the Schedules workspace.',
+    keywords: ['schedules', 'conflict', 'confirm', 'status', 'theatre day', 'book'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Reading the timeline' },
+      {
+        type: 'paragraph',
+        text: 'The Schedules workspace shows one horizontal lane per theatre. Each case block sits at its booked start and end time. Select a block to open the case brief with the patient, surgeon, team, equipment and status controls.',
+      },
+      { type: 'heading', level: 2, text: 'Booking a case' },
+      {
+        type: 'steps',
+        items: [
+          { title: 'Choose the date', body: 'Use the week strip or date control to pick the theatre day.' },
+          { title: 'Create the schedule', body: 'Click **New schedule**, then choose the patient, department, theatre, surgeon, date, start and end time, priority and clinical notes.' },
+          { title: 'Resolve conflicts', body: 'The server rejects room, surgeon and patient double bookings with a clear message. Move the time or change the resource, then save again.' },
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Confirmations and staff availability' },
+      {
+        type: 'paragraph',
+        text: 'Doctors and theatre staff confirm or decline their assigned cases. A declined case sends a warning alert to every active administrator. If a person already accepted another case that overlaps the same time, the server blocks a second confirmation and names the conflicting case.',
+      },
+      { type: 'heading', level: 2, text: 'Closing the day' },
+      {
+        type: 'list',
+        items: [
+          'Move each case through **Scheduled → Confirmed → In progress → Completed**.',
+          'Use **Delayed** or **Cancelled** when the plan changes. Cancelled and completed cases stop blocking new bookings.',
+          'A terminal case stays readable but can no longer be edited.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'people-and-resources',
+    category: 'admin',
+    title: 'Manage people and resources',
+    description:
+      'Maintain doctors, theatre staff, departments, operating theatres and equipment from one place.',
+    keywords: ['doctors', 'departments', 'theatres', 'equipment', 'staff', 'resources'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Theatres' },
+      {
+        type: 'paragraph',
+        text: 'The Theatres page shows a timeline of every room. Each lane lists the room code, name, status and booked cases with the doctor name. Select a lane to edit the room or change its live state. Room status and case timing refresh over time.',
+      },
+      { type: 'heading', level: 2, text: 'Departments' },
+      {
+        type: 'paragraph',
+        text: 'Departments hold doctors, theatres and equipment. Each department card shows its head doctor and counts. Only administrators can create, edit, pause or reactivate a division.',
+      },
+      { type: 'heading', level: 2, text: 'Doctors' },
+      {
+        type: 'list',
+        items: [
+          '**Create doctor profile** links an existing doctor account to a clinical profile with department, specialty and licence number.',
+          'Approve, suspend, reject or return a doctor account to pending from the profile panel.',
+          'Doctors see their own department first, their own card first, and colleagues in their department next.',
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Equipment' },
+      {
+        type: 'paragraph',
+        text: 'Equipment cards show the item, category, serial number, department, maintenance readiness and current state. Update the state from the card. In-use and maintenance items are never shown as available.',
+      },
+    ],
+  },
+  {
+    slug: 'accounts-and-audit',
+    category: 'admin',
+    title: 'Accounts, approvals and audit',
+    description:
+      'Approve patient accounts, create staff accounts, and read the audit trail for governance.',
+    keywords: ['accounts', 'users', 'approve', 'audit', 'security', 'access'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Patient approvals' },
+      {
+        type: 'paragraph',
+        text: 'A patient registers, verifies their email, and waits as **Pending**. Open **Accounts**, select the pending patient and click **Approve patient account**. The account becomes active and the patient can sign in.',
+      },
+      { type: 'heading', level: 2, text: 'Staff accounts' },
+      {
+        type: 'paragraph',
+        text: 'Click **Create account** to add an administrator, doctor, theatre staff member or patient. Staff accounts are granted by role at creation; patient accounts still need email verification and approval.',
+      },
+      { type: 'heading', level: 2, text: 'Audit trail' },
+      {
+        type: 'paragraph',
+        text: 'Every create, update, approval, rejection, cancellation and completion writes an audit record with the actor, entity, description and time. Filter by action, entity, user or date range, and open a record to read its details. The ledger reloads quietly when new entries arrive.',
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        title: 'Suspension takes effect at once',
+        body: 'Suspending an account bumps its session version, so the next request from that person is refused.',
+      },
+    ],
+  },
+  {
+    slug: 'faq',
+    category: 'admin',
+    title: 'Administrator FAQ',
+    description:
+      'Common administrator questions about schedules, approvals, conflicts and live data.',
+    keywords: ['faq', 'admin', 'questions', 'help'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Schedules and confirmations' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Why is a booking rejected?', 'The theatre, surgeon or patient has an overlapping open case, or a reference is inactive. Move the time or change the resource.'],
+          ['Why can a doctor or staff member not confirm a case?', 'They already accepted another case in the same time slot. The server returns an overlap warning naming the other case.'],
+          ['How do I clear a cancelled or completed case?', 'Closed cases stop blocking new bookings automatically. No extra step is needed.'],
+          ['Why did a case disappear from the timeline?', 'Check the date, the theatre and the status filter. Cancelled cases are hidden from the day timeline.'],
+        ],
+      },
+      { type: 'heading', level: 2, text: 'People and resources' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Why can I not create a theatre?', 'A department must exist first, and the room code must be unique.'],
+          ['Why does a doctor see an empty schedule?', 'The doctor profile has no department, or the case is not assigned to them inside their department.'],
+          ['Why can I not change equipment to In use?', 'In use comes from case allocation. You can set Available, Maintenance or Retired.'],
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Accounts, audit and live data' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Why can a pending patient not sign in?', 'The patient needs a verified email and your approval on Accounts.'],
+          ['Why does a page update without a refresh click?', 'Pages check the live data version and reload quietly when data changes.'],
+          ['Where can I see who changed a record?', 'Open Audit trail and filter by entity, user or date. Open a row to read its details.'],
+          ['Is the demo data real?', 'No. All names and medical details are synthetic. Do not enter real patient data.'],
+        ],
+      },
+    ],
+  },
+];
+
+const doctorPages: DocPage[] = [
+  {
+    slug: 'quickstart',
+    category: 'doctor',
+    title: 'Doctor quickstart',
+    description:
+      'Your clinical workspace: your assigned department, your procedures, and the actions you can take.',
+    keywords: ['doctor', 'surgeon', 'dashboard', 'day plan', 'department'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'What you see' },
+      {
+        type: 'paragraph',
+        text: 'Your workspace is scoped to your department and your own assigned procedures. You see schedules where you are the surgeon or a member of the staff team, inside your own department only. Other departments do not appear in your lists.',
+      },
+      { type: 'heading', level: 2, text: 'The Day plan' },
+      {
+        type: 'list',
+        items: [
+          '**My clinical profile** — your name, specialty, department, licence and contact details with a link to your full profile.',
+          '**Summary cards** — open cases, cases in theatre now, urgent or emergency cases, and completed cases.',
+          '**Next case** — the earliest open case with confirm or decline controls and a link to the full schedule.',
+          '**My surgical schedule** — every assigned case in time order, finished cases at the foot.',
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'note',
+        title: 'No department yet?',
+        body: 'If your profile has no department, your schedule lists stay empty. Ask an administrator to assign your department.',
+      },
+    ],
+  },
+  {
+    slug: 'your-schedule',
+    category: 'doctor',
+    title: 'Review and edit your schedule',
+    description:
+      'Read the theatre day, edit case details and move a case through its status.',
+    keywords: ['schedule', 'timeline', 'edit', 'status', 'theatre'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Reading the theatre day' },
+      {
+        type: 'paragraph',
+        text: 'Open **Schedules** to see one lane per theatre in your department. Your cases sit at their booked start and end times. Select a case to open its brief with patient, theatre, team, equipment and notes.',
+      },
+      { type: 'heading', level: 2, text: 'Editing a case' },
+      {
+        type: 'steps',
+        items: [
+          { title: 'Select the case', body: 'Choose a block on the timeline or open it from your day plan.' },
+          { title: 'Open the editor', body: 'Click **Edit schedule**, change the details, and save. The server rechecks room, surgeon and patient conflicts.' },
+          { title: 'Update the status', body: 'Use the status control to move the case forward. Completed and cancelled cases cannot be edited.' },
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Patients and notes' },
+      {
+        type: 'paragraph',
+        text: 'You can open patient records in your scope to read contact details, history and linked procedures. Add authored case notes from the case file; every note records who wrote it and when.',
+      },
+    ],
+  },
+  {
+    slug: 'confirmations-and-overlaps',
+    category: 'doctor',
+    title: 'Confirmations and overlap warnings',
+    description:
+      'How to confirm or decline a case, and what happens when a case overlaps one you already accepted.',
+    keywords: ['confirm', 'decline', 'overlap', 'conflict', 'availability'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Confirm or decline' },
+      {
+        type: 'paragraph',
+        text: 'Each non-closed case assigned to you offers **Confirm availability** and **Not available** on your day plan, the schedule page and the case file. A decline needs a short reason. The reason appears in the alert sent to administrators.',
+      },
+      { type: 'heading', level: 2, text: 'Overlap protection' },
+      {
+        type: 'paragraph',
+        text: 'Before a confirmation is saved, the server checks every other case you already accepted. A case counts as accepted when you confirmed it, or when the schedule itself is Confirmed or In progress. If the time windows overlap, the confirmation is blocked and you see an amber warning that names the overlapping case and its time slot.',
+      },
+      {
+        type: 'steps',
+        items: [
+          { title: 'Read the warning', body: 'The panel lists each accepted case that shares the slot.' },
+          { title: 'Choose one', body: 'Mark this case unavailable, or ask the administrator to move it to a free slot.' },
+          { title: 'Try again', body: 'Once the clash is removed, confirm the case you can attend.' },
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        title: 'Changing an answer has a short cooldown',
+        body: 'If you change a submitted answer, wait for the cooldown message to pass before changing it again.',
+      },
+    ],
+  },
+  {
+    slug: 'faq',
+    category: 'doctor',
+    title: 'Doctor FAQ',
+    description:
+      'Common doctor questions about visibility, confirmations, conflicts and editing cases.',
+    keywords: ['faq', 'doctor', 'questions', 'help'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Your schedule' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Why do I see no cases?', 'Your profile may have no department, or no cases are assigned to you in that department. Ask an administrator.'],
+          ['Why can I not see another department?', 'Doctor schedules, theatres and rooms are scoped to your department.'],
+          ['Why can I not edit a case?', 'Completed and cancelled cases are closed. Open cases inside your department can be edited.'],
+          ['Why is someone else listed as the surgeon?', 'The case is assigned to another doctor. Only the assigned surgeon or department scope gives you access.'],
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Confirmations' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Why is Confirm blocked with a warning?', 'You already accepted another case in the same time slot. Decline one case or ask for a new time.'],
+          ['What does the overlap check include?', 'Any case you confirmed, plus any case with schedule status Confirmed or In progress.'],
+          ['Why can I not change my answer right away?', 'A short cooldown stops repeated changes. Try again after the message clears.'],
+          ['Does a decline need a reason?', 'Yes. The reason goes to the administrators in an alert.'],
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Patients and notes' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Can I read patient records?', 'Yes, for patients in your scope. Use the case file or the Patients page.'],
+          ['Who can see my case notes?', 'Administrators and doctors in scope. Theatre staff do not see clinical or case notes.'],
+        ],
+      },
+    ],
+  },
+];
+
+const otStaffPages: DocPage[] = [
+  {
+    slug: 'quickstart',
+    category: 'ot-staff',
+    title: 'Theatre staff quickstart',
+    description:
+      'Your scrub station: the theatres you work in, the cases you hold, and the equipment on today\'s list.',
+    keywords: ['ot staff', 'nurse', 'theatre', 'dashboard', 'assignments'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'What you see' },
+      {
+        type: 'paragraph',
+        text: 'Your dashboard shows only the cases where you are on the staff team. It opens with your room state, then today\'s clock strip, equipment on today\'s cases, your scrub run sheet and your notifications.',
+      },
+      {
+        type: 'list',
+        items: [
+          '**Theatre floor board** — one card per theatre holding your cases, with the live or next procedure and today\'s load.',
+          '**Shift summary** — live theatres, open cases, priority cases and theatres on your list.',
+          '**Equipment in your theatres** — items allocated to today\'s cases with their register status.',
+          '**Scrub run sheet** — every assignment with its role and confirm controls.',
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'note',
+        title: 'Limited patient details',
+        body: 'Theatre staff see the patient name and code, but not email, phone, date of birth, gender, clinical notes or case notes.',
+      },
+    ],
+  },
+  {
+    slug: 'confirming-cases',
+    category: 'ot-staff',
+    title: 'Confirming your cases',
+    description:
+      'Confirm or decline an assignment, and understand the overlap block.',
+    keywords: ['confirm', 'decline', 'availability', 'overlap', 'unavailable'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Confirm or mark unavailable' },
+      {
+        type: 'paragraph',
+        text: 'Use **Confirm** on a case to accept it, or **Unavailable** to decline with a short reason. A decline notifies the administrators. Your answer is saved on the case and shown as Pending, Confirmed or Unavailable.',
+      },
+      { type: 'heading', level: 2, text: 'Overlapping confirmed cases' },
+      {
+        type: 'paragraph',
+        text: 'If you already confirmed a case in the same time slot, the dashboard shows an amber warning on the overlapping case and disables its **Confirm** button. The warning names the confirmed case and its time range. The server also blocks the confirmation if it is sent directly.',
+      },
+      {
+        type: 'steps',
+        items: [
+          { title: 'Read the warning', body: 'Check which confirmed case holds the slot.' },
+          { title: 'Pick the case you will attend', body: 'Mark the other case unavailable with a reason so the admin team can find a replacement.' },
+          { title: 'Keep one confirmation', body: 'Only one case per time slot can stay confirmed.' },
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'theatres-and-equipment',
+    category: 'ot-staff',
+    title: 'Theatres and equipment',
+    description:
+      'Read room state, open your assigned cases and check equipment allocated to today\'s list.',
+    keywords: ['theatre', 'room', 'equipment', 'assigned case', 'timeline'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Theatre state' },
+      {
+        type: 'paragraph',
+        text: 'Room state comes from the live theatre register: In theatre, Next up, Booked or Free. Select an assigned case from the run sheet or equipment list to open the case file. The case file shows the theatre, time, team and equipment, with clinical notes hidden for your role.',
+      },
+      { type: 'heading', level: 2, text: 'Equipment on your cases' },
+      {
+        type: 'paragraph',
+        text: 'Equipment is allocated per case by an administrator. The dashboard lists each allocated unit with its current register state. Use **Case** on an equipment row to open the case it belongs to, or **Equipment register** to open the full equipment page.',
+      },
+      { type: 'heading', level: 2, text: 'Theatres page' },
+      {
+        type: 'paragraph',
+        text: 'Open **Theatres** to see the timeline of rooms in your department. Each lane positions cases by their booked times and colours them by doctor.',
+      },
+    ],
+  },
+  {
+    slug: 'alerts-and-help',
+    category: 'ot-staff',
+    title: 'Alerts and availability help',
+    description:
+      'Read notifications, mark them read, and raise or answer availability questions.',
+    keywords: ['alerts', 'notifications', 'availability', 'help'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Notifications' },
+      {
+        type: 'paragraph',
+        text: 'Reminders and case updates appear in **Notifications** on your dashboard and in **Alerts**. Open the alert list to filter by unread, mark an item read or dismiss it. New alerts appear when the page refreshes.',
+      },
+      { type: 'heading', level: 2, text: 'Common questions' },
+      {
+        type: 'table',
+        headers: ['Question', 'What to do'],
+        rows: [
+          ['I cannot see a case I expected', 'Check that an administrator assigned your staff account to it.'],
+          ['The Confirm button is disabled', 'Another accepted case overlaps that slot. Decline one case or ask the admin team to move it.'],
+          ['I cannot open a patient record', 'Theatre staff see limited patient identity only. Open the case file instead.'],
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'tip',
+        title: 'Need a change to your assignment?',
+        body: 'Use **Unavailable** with a clear reason. Every active administrator receives an alert and can reassign the case.',
+      },
+    ],
+  },
+  {
+    slug: 'faq',
+    category: 'ot-staff',
+    title: 'Theatre staff FAQ',
+    description:
+      'Common theatre staff questions about assignments, confirmations, overlap blocks and data limits.',
+    keywords: ['faq', 'ot staff', 'questions', 'help'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Assignments and confirmations' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Why is a case missing from my dashboard?', 'An administrator has not assigned your staff account to it yet.'],
+          ['Why is the Confirm button disabled?', 'You already confirmed another case in the same time slot. The warning names that case.'],
+          ['What should I do about an overlapping case?', 'Mark the case you cannot attend as Unavailable with a reason so the admin team can find cover.'],
+          ['Can I confirm through another page?', 'The server blocks the same overlap from every page and from direct API calls.'],
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Theatres, equipment and data' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Why can I not open a patient record?', 'Theatre staff see limited patient identity only. Open the case file instead.'],
+          ['Why do I not see clinical notes?', 'Clinical notes and case notes are hidden for the theatre staff role.'],
+          ['Why is equipment missing from today\'s list?', 'The item is not allocated to today\'s cases, or it belongs to a case that is not on your list.'],
+          ['Why does a room say Maintenance?', 'The room register marks it unavailable. Contact the administrator if you expect it to run.'],
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Alerts' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['How do I mark an alert read?', 'Open Notifications on the dashboard or the Alerts page and mark the item read.'],
+          ['Do I get emails for reminders?', 'No. Reminders are in-app alert records.'],
+        ],
+      },
+    ],
+  },
+];
+
+const patientPages: DocPage[] = [
+  {
+    slug: 'quickstart',
+    category: 'patient',
+    title: 'Patient quickstart',
+    description:
+      'Your theatre visits: what you can see, how to read an appointment, and how to get your account approved.',
+    keywords: ['patient', 'appointment', 'portal', 'visit'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Your portal' },
+      {
+        type: 'paragraph',
+        text: 'Your account shows only your own appointments and alerts. Open **My appointments** from the sidebar or your dashboard to see upcoming and past theatre visits.',
+      },
+      {
+        type: 'list',
+        items: [
+          '**Upcoming visits** — date, start and end time, procedure, doctor, theatre and department.',
+          '**Past visits** — earlier procedures with their recorded outcome.',
+          '**Alerts** — messages sent to your account.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'your-appointments',
+    category: 'patient',
+    title: 'Read your appointments',
+    description:
+      'Understand each visit record and what to check before the day.',
+    keywords: ['appointment', 'visit', 'time', 'theatre', 'schedule'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Open a visit' },
+      {
+        type: 'paragraph',
+        text: 'Select **Open visit** on an appointment to read the full record: procedure, doctor, theatre, department, time range, priority and current status.',
+      },
+      { type: 'heading', level: 2, text: 'Status meanings' },
+      {
+        type: 'table',
+        headers: ['Status', 'What it means for you'],
+        rows: [
+          ['Scheduled', 'The case is booked and waiting for team confirmation.'],
+          ['Confirmed', 'The team has confirmed the booking.'],
+          ['In progress', 'The procedure is running now.'],
+          ['Delayed', 'The planned time has moved. Check the record for the latest time.'],
+          ['Completed', 'The procedure is finished.'],
+          ['Cancelled', 'The booking was cancelled. Contact the theatre team for a new date.'],
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'note',
+        title: 'Times update automatically',
+        body: 'If the theatre team changes your case, the page refreshes with the new details. Reopen the record before you travel.',
+      },
+    ],
+  },
+  {
+    slug: 'account-access',
+    category: 'patient',
+    title: 'Registration, verification and sign-in',
+    description:
+      'Create your account, verify your email, wait for approval, and recover your password.',
+    keywords: ['register', 'verify', 'approval', 'password', 'sign in'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Create your account' },
+      {
+        type: 'steps',
+        items: [
+          { title: 'Register', body: 'Open **Request access**, enter your name, email, optional phone and a password of 12–128 characters.' },
+          { title: 'Verify your email', body: 'Open the verification link sent to your email. The link expires after 30 minutes.' },
+          { title: 'Wait for approval', body: 'An administrator approves the account. Until then, sign-in stays closed.' },
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Forgot your password?' },
+      {
+        type: 'paragraph',
+        text: 'Open **Forgot password**, enter your email and request a code. Enter the 6-digit code and your new password on the reset page. The code expires after 15 minutes.',
+      },
+    ],
+  },
+  {
+    slug: 'privacy-and-help',
+    category: 'patient',
+    title: 'Your data and help',
+    description:
+      'How MedOrch protects your record and what to do when something looks wrong.',
+    keywords: ['privacy', 'data', 'help', 'alerts', 'contact'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'What you can access' },
+      {
+        type: 'paragraph',
+        text: 'You can read only your own appointments and alerts. Other patients, staff lists, theatre schedules and audit records are not available to your account.',
+      },
+      { type: 'heading', level: 2, text: 'When something looks wrong' },
+      {
+        type: 'list',
+        items: [
+          '**Wrong time or theatre** — contact the theatre team and ask them to update the case.',
+          '**Cannot sign in** — check that your email is verified and your account is approved. Use password reset if needed.',
+          '**No appointments shown** — your account may not be linked to a patient record yet. Ask the administrator to check.',
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        title: 'Demo data only',
+        body: 'This workspace is a demonstration. Do not rely on it for real medical decisions.',
+      },
+    ],
+  },
+  {
+    slug: 'faq',
+    category: 'patient',
+    title: 'Patient FAQ',
+    description:
+      'Common patient questions about accounts, appointments, status changes and privacy.',
+    keywords: ['faq', 'patient', 'questions', 'help'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Account access' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Why can I not sign in after registering?', 'Your account needs a verified email and administrator approval first.'],
+          ['I lost the verification email.', 'Open `/resend-verification` and request a new link.'],
+          ['I forgot my password.', 'Use `/forgot-password`, then enter the 6-digit code and a new password. The code expires after 15 minutes.'],
+          ['Can I change my email or phone myself?', 'No. Ask the administrator to update your account or patient record.'],
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Appointments' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Why does my appointment show a new time?', 'The theatre team updated the case. The record refreshes with the new details.'],
+          ['What does Delayed mean?', 'The planned time moved. Check the latest time on the visit record.'],
+          ['Why is my appointment Cancelled?', 'The booking was cancelled. Contact the theatre team for a new date.'],
+          ['Why do I see no appointments?', 'Your account may not be linked to a patient record yet. Ask the administrator to check.'],
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Privacy' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Can I see other patients?', 'No. Your account shows only your own appointments and alerts.'],
+          ['Is my data used for real care?', 'No. This workspace is a demonstration with synthetic data.'],
+        ],
+      },
+    ],
+  },
+];
+
+const ROLE_DOC_SETS: Record<DocRole, RoleDocSet> = {
+  ADMIN: {
+    role: 'ADMIN',
+    label: 'Administrator',
+    title: 'Administrator documentation',
+    description:
+      'Guides for running the theatre day, managing resources, accounts and audit as an administrator.',
+    pages: adminPages,
+  },
+  DOCTOR: {
+    role: 'DOCTOR',
+    label: 'Doctor',
+    title: 'Doctor documentation',
+    description:
+      'Guides for your day plan, department schedule, confirmations and overlap warnings.',
+    pages: doctorPages,
+  },
+  OT_STAFF: {
+    role: 'OT_STAFF',
+    label: 'Theatre staff',
+    title: 'Theatre staff documentation',
+    description:
+      'Guides for your scrub station, assigned cases, confirmations and equipment.',
+    pages: otStaffPages,
+  },
+  PATIENT: {
+    role: 'PATIENT',
+    label: 'Patient',
+    title: 'Patient documentation',
+    description:
+      'Guides for your theatre visits, account access and privacy.',
+    pages: patientPages,
+  },
+};
+
+const ROLE_CATEGORY_LABEL: Record<DocRole, string> = {
+  ADMIN: 'Administrator guide',
+  DOCTOR: 'Doctor guide',
+  OT_STAFF: 'Theatre staff guide',
+  PATIENT: 'Patient guide',
+};
+
+export function getRoleDocSet(role: DocRole): RoleDocSet {
+  return ROLE_DOC_SETS[role];
+}
+
+export function getRoleDocPage(role: DocRole, slug: string): DocPage | null {
+  return ROLE_DOC_SETS[role].pages.find((page) => page.slug === slug) ?? null;
+}
+
+export function getRoleDocNavigation(role: DocRole): DocNavCategory[] {
+  const pages = ROLE_DOC_SETS[role].pages;
+  return [
+    {
+      id: role.toLowerCase(),
+      label: ROLE_CATEGORY_LABEL[role],
+      pages: pages.map((page) => {
+        const headings = page.blocks.flatMap((block) =>
+          block.type === 'heading' ? [block.text] : [],
+        );
+
+        return {
+          slug: page.slug,
+          title: page.title,
+          description: page.description,
+          searchText: [
+            page.title,
+            page.description,
+            ...(page.keywords ?? []),
+            ...headings,
+          ]
+            .join(' ')
+            .toLowerCase(),
+        };
+      }),
+    },
+  ];
+}
+
+export function getAdjacentRoleDocs(
+  role: DocRole,
+  slug: string,
+): { previous: DocLink | null; next: DocLink | null } {
+  const pages = ROLE_DOC_SETS[role].pages;
+  const index = pages.findIndex((page) => page.slug === slug);
+
+  if (index === -1) return { previous: null, next: null };
+
+  const previous = pages[index - 1];
+  const next = pages[index + 1];
+
+  return {
+    previous: previous ? { slug: previous.slug, title: previous.title } : null,
+    next: next ? { slug: next.slug, title: next.title } : null,
+  };
+}

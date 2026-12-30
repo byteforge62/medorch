@@ -565,8 +565,8 @@ export function EquipmentManagement() {
           description="Try changing the search or status filter."
         />
       ) : (
-        <section className="panel-flush">
-          <header className="border-rule-soft bg-porcelain/60 flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3">
+        <section aria-label="Equipment cards">
+          <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="ui-kicker">Inventory register</h2>
 
             <p className="text-ink-subtle text-[11px] tabular-nums">
@@ -574,185 +574,21 @@ export function EquipmentManagement() {
             </p>
           </header>
 
-          <ul className="divide-rule-soft divide-y md:hidden">
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filteredEquipment.map((item) => {
               const readiness = readinessFor(item.maintenanceDueAt);
 
               return (
-                <li key={item.id} className="px-4 py-4">
-                  <div className="border-rule bg-surface-subtle mb-3 overflow-hidden rounded-[12px] border">
-                    <EquipmentVisual
-                      name={item.name}
-                      category={item.category}
-                      className="h-32 w-full"
-                    />
-                  </div>
+                <li key={item.id} data-equipment-row className="min-w-0">
+                  <article className="border-rule bg-sheet shadow-xs flex h-full flex-col overflow-hidden rounded-[16px] border transition-shadow hover:shadow-[0_18px_36px_-26px_rgba(15,23,42,0.55)]">
+                    <div className="bg-surface-subtle relative h-36 shrink-0 overflow-hidden border-b border-rule-soft">
+                      <EquipmentVisual
+                        name={item.name}
+                        category={item.category}
+                        className="h-full w-full"
+                      />
 
-                  <div className="flex items-start gap-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-ink text-[13.5px] leading-tight font-semibold">
-                        {item.name}
-                      </p>
-                      <p className="text-ink-muted mt-0.5 truncate text-[11px]">
-                        {item.category}
-                      </p>
-                    </div>
-
-                    <div className="shrink-0">
-                      {isAdmin ? (
-                        <select
-                          aria-label={`Status for ${item.name}`}
-                          value={item.status}
-                          disabled={updatingEquipmentId === item.id}
-                          onChange={(event) =>
-                            void handleStatusChange(
-                              item.id,
-                              event.target.value as EquipmentStatus,
-                            )
-                          }
-                          className={`h-8 max-w-[7.5rem] rounded-full border px-2 text-[9.5px] font-semibold tracking-[0.04em] uppercase transition-colors outline-none disabled:opacity-50 ${STATUS_TONE[item.status]}`}
-                        >
-                          {STATUS_OPTIONS.map((option) => (
-                            <option
-                              key={option}
-                              value={option}
-                              disabled={option === 'IN_USE'}
-                            >
-                              {formatStatus(option)}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <span
-                          className={`inline-flex h-8 items-center rounded-full border px-2 text-[9.5px] font-semibold tracking-[0.04em] uppercase ${STATUS_TONE[item.status]}`}
-                        >
-                          {formatStatus(item.status)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <dl className="border-rule-soft mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t pt-2.5">
-                    <div className="min-w-0">
-                      <dt className="text-ink-subtle text-[9px] font-semibold tracking-[0.08em] uppercase">
-                        Serial
-                      </dt>
-                      <dd className="text-ink-muted mt-0.5 truncate font-mono text-[10.5px] tabular-nums">
-                        {item.serialNumber ?? '—'}
-                      </dd>
-                    </div>
-
-                    <div className="min-w-0">
-                      <dt className="text-ink-subtle text-[9px] font-semibold tracking-[0.08em] uppercase">
-                        Location
-                      </dt>
-                      <dd className="text-ink-muted mt-0.5 truncate font-mono text-[9.5px] tracking-[0.1em] uppercase">
-                        {item.department?.name ?? 'Unassigned'}
-                      </dd>
-                    </div>
-
-                    <div>
-                      <dt className="text-ink-subtle text-[9px] font-semibold tracking-[0.08em] uppercase">
-                        Readiness
-                      </dt>
-                      <dd
-                        className={`mt-0.5 font-mono text-[10.5px] tabular-nums ${readiness.className}`}
-                      >
-                        {readiness.label}
-                      </dd>
-                      <dd className="text-ink-subtle font-mono text-[9.5px] tabular-nums">
-                        {formatDate(item.maintenanceDueAt)}
-                      </dd>
-                    </div>
-                  </dl>
-
-                  {isAdmin ? (
-                    <button
-                      type="button"
-                      onClick={() => openEditForm(item)}
-                      className="text-cobalt hover:text-cobalt-hover mt-3 inline-flex min-h-8 items-center text-[12px] font-semibold"
-                    >
-                      Edit record
-                    </button>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[840px] text-left">
-              <thead>
-                <tr className="border-rule-soft bg-porcelain border-b">
-                  <th className="text-ink-subtle px-4 py-3 text-[10.5px] font-semibold">Item</th>
-                  <th className="text-ink-subtle px-4 py-3 text-[10.5px] font-semibold">Category</th>
-                  <th className="text-ink-subtle px-4 py-3 text-[10.5px] font-semibold whitespace-nowrap">
-                    Serial
-                  </th>
-                  <th className="text-ink-subtle px-4 py-3 text-[10.5px] font-semibold">Location</th>
-                  <th className="text-ink-subtle px-4 py-3 text-[10.5px] font-semibold whitespace-nowrap">
-                    Readiness
-                  </th>
-                  <th className="text-ink-subtle px-4 py-3 text-[10.5px] font-semibold">State</th>
-                  <th className="text-ink-subtle px-4 py-3 text-right text-[10.5px] font-semibold">
-                    Manage
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-rule-soft divide-y">
-                {filteredEquipment.map((item) => {
-                  const readiness = readinessFor(item.maintenanceDueAt);
-
-                  return (
-                    <tr
-                      key={item.id}
-                      className="hover:bg-cobalt-soft/20 transition-colors"
-                    >
-                      <td className="px-4 py-3.5 align-baseline">
-                        <div className="flex items-center gap-3">
-                          <EquipmentVisual
-                            name={item.name}
-                            category={item.category}
-                            variant="thumb"
-                            className="border-rule h-12 w-16 shrink-0 rounded-[9px] border"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-midnight text-[13px] leading-tight font-semibold">
-                              {item.name}
-                            </p>
-                            <p className="text-ink-subtle mt-0.5 text-[10.5px]">
-                              {item.category}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="text-foreground-secondary px-4 py-3.5 align-baseline text-[13px]">
-                        {item.category}
-                      </td>
-
-                      <td className="text-foreground-muted px-4 py-3.5 align-baseline font-mono text-[11px] whitespace-nowrap tabular-nums">
-                        {item.serialNumber ?? '—'}
-                      </td>
-
-                      <td className="text-ink-secondary px-4 py-3.5 align-baseline text-[12px]">
-                        {item.department?.name ?? 'Unassigned'}
-                      </td>
-
-                      <td className="px-4 py-3.5 align-baseline whitespace-nowrap">
-                        <p
-                          className={`font-mono text-[11px] tabular-nums ${readiness.className}`}
-                        >
-                          {readiness.label}
-                        </p>
-
-                        <p className="text-foreground-subtle mt-0.5 font-mono text-[10px] tabular-nums">
-                          {formatDate(item.maintenanceDueAt)}
-                        </p>
-                      </td>
-
-                      <td className="px-4 py-3.5 align-baseline">
+                      <div className="absolute top-2.5 right-2.5">
                         {isAdmin ? (
                           <select
                             aria-label={`Status for ${item.name}`}
@@ -764,7 +600,7 @@ export function EquipmentManagement() {
                                 event.target.value as EquipmentStatus,
                               )
                             }
-                            className={`h-8 rounded-full border px-2.5 text-[10px] font-semibold tracking-[0.04em] uppercase transition-colors outline-none disabled:opacity-50 ${STATUS_TONE[item.status]}`}
+                            className={`h-8 max-w-[8.5rem] rounded-full border px-2.5 text-[10px] font-semibold tracking-[0.04em] uppercase shadow-xs backdrop-blur-sm transition-colors outline-none disabled:opacity-50 ${STATUS_TONE[item.status]}`}
                           >
                             {STATUS_OPTIONS.map((option) => (
                               <option
@@ -777,29 +613,74 @@ export function EquipmentManagement() {
                             ))}
                           </select>
                         ) : (
-                          <span className="text-[11px] tracking-[0.14em] uppercase">
+                          <span
+                            className={`inline-flex h-8 items-center rounded-full border px-2.5 text-[10px] font-semibold tracking-[0.04em] uppercase ${STATUS_TONE[item.status]}`}
+                          >
                             {formatStatus(item.status)}
                           </span>
                         )}
-                      </td>
+                      </div>
+                    </div>
 
-                      <td className="px-4 py-3.5 text-right align-baseline whitespace-nowrap">
-                        {isAdmin ? (
+                    <div className="flex flex-1 flex-col p-4">
+                      <p className="text-midnight text-[14.5px] leading-tight font-semibold">
+                        {item.name}
+                      </p>
+                      <p className="text-ink-muted mt-1 text-[11.5px]">
+                        {item.category}
+                      </p>
+
+                      <dl className="border-rule-soft mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t pt-3">
+                        <div className="min-w-0">
+                          <dt className="text-ink-subtle text-[9.5px] font-semibold tracking-[0.08em] uppercase">
+                            Serial
+                          </dt>
+                          <dd className="text-ink-secondary mt-0.5 truncate font-mono text-[10.5px] tabular-nums">
+                            {item.serialNumber ?? '—'}
+                          </dd>
+                        </div>
+
+                        <div className="min-w-0">
+                          <dt className="text-ink-subtle text-[9.5px] font-semibold tracking-[0.08em] uppercase">
+                            Department
+                          </dt>
+                          <dd className="text-ink-secondary mt-0.5 truncate text-[11.5px]">
+                            {item.department?.name ?? 'Unassigned'}
+                          </dd>
+                        </div>
+
+                        <div className="col-span-2">
+                          <dt className="text-ink-subtle text-[9.5px] font-semibold tracking-[0.08em] uppercase">
+                            Maintenance
+                          </dt>
+                          <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                            <span className={`font-mono text-[11px] tabular-nums ${readiness.className}`}>
+                              {readiness.label}
+                            </span>
+                            <span className="text-ink-subtle font-mono text-[10px] tabular-nums">
+                              {formatDate(item.maintenanceDueAt)}
+                            </span>
+                          </dd>
+                        </div>
+                      </dl>
+
+                      {isAdmin ? (
+                        <div className="border-rule-soft mt-3 flex items-center justify-end border-t pt-3">
                           <button
                             type="button"
                             onClick={() => openEditForm(item)}
-                            className="text-cobalt hover:text-cobalt-hover text-[12.5px] font-semibold"
+                            className="border-ice-border bg-sheet text-ink-secondary hover:border-cobalt/35 hover:text-cobalt cursor-pointer rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors"
                           >
-                            Edit
+                            Edit record
                           </button>
-                        ) : null}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
     </main>

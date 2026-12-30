@@ -34,7 +34,7 @@ const columns = [
 
 export function CobaltFooter() {
   return (
-    <footer className="border-t border-ice-border bg-white">
+    <footer className="border-t border-ice-border bg-sheet">
       <div className="mx-auto w-full max-w-[84rem] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,0.7fr))]">
           <div>

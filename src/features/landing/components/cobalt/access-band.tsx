@@ -42,7 +42,7 @@ export function AccessBand() {
           return (
             <li
               key={item.title}
-              className="rounded-[var(--radius-panel)] border border-ice-border bg-white p-4 shadow-xs"
+              className="rounded-[var(--radius-panel)] border border-ice-border bg-sheet p-4 shadow-xs"
             >
               <span className="grid h-8 w-8 place-items-center rounded-full bg-cobalt-soft text-cobalt">
                 <Icon size={15} weight="duotone" aria-hidden="true" />
@@ -73,7 +73,7 @@ export function AccessBand() {
                   className="absolute top-6 left-[11px] h-[calc(100%-1rem)] w-px border-l border-dashed border-cobalt/30"
                 />
               ) : null}
-              <span className="relative z-10 grid h-[23px] w-[23px] shrink-0 place-items-center rounded-full border border-cobalt/25 bg-white font-mono text-[9px] font-semibold text-cobalt tabular-nums">
+              <span className="relative z-10 grid h-[23px] w-[23px] shrink-0 place-items-center rounded-full border border-cobalt/25 bg-sheet font-mono text-[9px] font-semibold text-cobalt tabular-nums">
                 {index + 1}
               </span>
               <span className="pt-0.5 text-[12px] font-medium text-ink-secondary">
