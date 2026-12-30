@@ -15,6 +15,8 @@ import { buttonClasses } from '@/components/ui/Button';
 import { DocBlocks } from './DocBlocks';
 import { DocToc } from './DocToc';
 import { DocsSidebar, docHref } from './DocsSidebar';
+import { themeAttribute } from '@/lib/preferences';
+import type { ThemePreference } from '@/lib/preferences';
 import { buildOutline } from '../docs-utils';
 import type { DocLink, DocNavCategory, DocPage } from '../docs-types';
 
@@ -24,6 +26,8 @@ export interface DocsPortalProps {
   categoryLabel: string;
   previous: DocLink | null;
   next: DocLink | null;
+  theme?: ThemePreference;
+  highContrast?: boolean;
 }
 
 export function DocsPortal({
@@ -32,6 +36,8 @@ export function DocsPortal({
   categoryLabel,
   previous,
   next,
+  theme = 'SYSTEM',
+  highContrast = false,
 }: DocsPortalProps) {
   const [query, setQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -60,7 +66,11 @@ export function DocsPortal({
   }, [mobileOpen]);
 
   return (
-    <div className="bg-paper text-ink min-h-screen">
+    <div
+      data-theme={themeAttribute(theme)}
+      data-contrast={highContrast ? 'high' : 'standard'}
+      className="bg-paper text-ink min-h-screen"
+    >
       <header className="border-rule bg-paper/95 sticky top-0 z-40 border-b backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[100rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">

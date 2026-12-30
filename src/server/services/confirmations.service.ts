@@ -5,6 +5,7 @@ import {
 } from "@/lib/schedules/confirmation";
 import {
   ensureConfirmation,
+  findAcceptedOverlappingSchedules,
   findConfirmationForUser,
   findScheduleForConfirmation,
   findSchedulesDueForConfirmationReminder,
@@ -12,6 +13,24 @@ import {
   writeConfirmationResponse,
 } from "@/server/repositories/confirmations.repository";
 import { findUserById } from "@/server/repositories/user.repository";
+import { getDoctorDepartmentId } from "@/server/services/doctor.service";
+
+export type ConfirmationOverlap = {
+  id: string;
+  procedure: string;
+  startTime: Date;
+  endTime: Date;
+};
+
+export class ConfirmationOverlapError extends Error {
+  conflicts: ConfirmationOverlap[];
+
+  constructor(conflicts: ConfirmationOverlap[]) {
+    super("CONFIRMATION_OVERLAP");
+    this.name = "ConfirmationOverlapError";
+    this.conflicts = conflicts;
+  }
+}
 
 export class ConfirmationCooldownError extends Error {
   retryAfterMinutes: number;
@@ -54,6 +73,13 @@ export async function respondToScheduleConfirmation(input: {
     throw new Error("NOT_ASSIGNED_TO_SCHEDULE");
   }
 
+  // A doctor only responds to cases inside their own department
+  const doctorDepartmentId = await getDoctorDepartmentId(input.userId);
+
+  if (doctorDepartmentId && schedule.departmentId !== doctorDepartmentId) {
+    throw new Error("NOT_ASSIGNED_TO_SCHEDULE");
+  }
+
   if (isTerminalScheduleStatus(schedule.status)) {
     throw new Error("SCHEDULE_CLOSED");
   }
@@ -63,6 +89,20 @@ export async function respondToScheduleConfirmation(input: {
   // Repeating the same answer is a no-op: no write, no audit, no alert
   if (existing && existing.status === input.status) {
     return { confirmation: existing, changed: false };
+  }
+
+  // Accepting a case that overlaps an already accepted case is not allowed
+  if (input.status === "CONFIRMED") {
+    const overlapping = await findAcceptedOverlappingSchedules({
+      scheduleId: schedule.id,
+      userId: input.userId,
+      startTime: schedule.startTime,
+      endTime: schedule.endTime,
+    });
+
+    if (overlapping.length > 0) {
+      throw new ConfirmationOverlapError(overlapping);
+    }
   }
 
   const now = new Date();

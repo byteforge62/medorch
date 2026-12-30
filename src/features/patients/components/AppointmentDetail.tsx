@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { apiClient, ApiClientError } from '@/lib/api/client';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 
 type AppointmentStatus =
   | 'SCHEDULED'
@@ -113,6 +114,18 @@ export function AppointmentDetail({
   const [patientName, setPatientName] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  useAutoRefresh(() => {
+    void apiClient
+      .get<PatientAppointmentsResponse>('/api/me/appointments')
+      .then((patient) => {
+        setAppointment(patient.schedules.find((item) => item.id === appointmentId) ?? null);
+        setPatientName(patient.name);
+      })
+      .catch(() => {
+        // Keep the last good visit record on screen
+      });
+  });
 
   useEffect(() => {
     let cancelled = false;

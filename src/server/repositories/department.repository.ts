@@ -1,7 +1,8 @@
 import {prisma} from "@/server/db/prisma";
 
-export async function findDepartments(){
+export async function findDepartments(departmentId?: string){
     return prisma.department.findMany({
+        where: departmentId ? { id: departmentId } : undefined,
         orderBy:{
             name: "asc"
         },

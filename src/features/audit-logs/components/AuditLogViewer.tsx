@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Funnel } from '@phosphor-icons/react';
 import { apiClient, ApiClientError } from '@/lib/api/client';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Button } from '@/components/ui/Button';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 
 type AuditAction =
   | 'CREATE'
@@ -154,9 +155,18 @@ export function AuditLogViewer() {
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [offset, setOffset] = useState(0);
+  const silentReloadRef = useRef(false);
+
+  // New ledger entries arrive from other users; reload without blanking the list
+  useAutoRefresh(() => {
+    silentReloadRef.current = true;
+    setRetryCount((count) => count + 1);
+  });
 
   useEffect(() => {
     let cancelled = false;
+    const silent = silentReloadRef.current;
+    silentReloadRef.current = false;
 
     async function loadAuditLogs() {
       const params = new URLSearchParams({
@@ -173,7 +183,7 @@ export function AuditLogViewer() {
       }
 
       try {
-        setLoading(true);
+        if (!silent) setLoading(true);
         setError(null);
 
         const result = await apiClient.get<AuditLogsResponse>(

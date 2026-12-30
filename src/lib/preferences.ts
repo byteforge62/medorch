@@ -7,6 +7,10 @@ export type UserPreferences = {
   reduceMotion: boolean;
   showIdentityInHeader: boolean;
   showAlertPreviews: boolean;
+  compactSidebar: boolean;
+  highContrast: boolean;
+  clock24Hour: boolean;
+  showClockSeconds: boolean;
 };
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
@@ -14,6 +18,10 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   reduceMotion: false,
   showIdentityInHeader: true,
   showAlertPreviews: true,
+  compactSidebar: false,
+  highContrast: false,
+  clock24Hour: true,
+  showClockSeconds: true,
 };
 
 export function themeAttribute(theme: ThemePreference) {

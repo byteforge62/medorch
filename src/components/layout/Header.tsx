@@ -59,23 +59,31 @@ const clockStore = {
     return () => window.clearInterval(timer);
   },
   getSnapshot() {
-    return new Date().toLocaleTimeString('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
+    return Date.now();
   },
   getServerSnapshot() {
-    return '--:--:--';
+    return 0;
   },
 };
 
 function LiveClock() {
-  const time = useSyncExternalStore(
+  const { preferences } = usePreferences();
+  const now = useSyncExternalStore(
     clockStore.subscribe,
     clockStore.getSnapshot,
     clockStore.getServerSnapshot,
   );
+
+  const time = now
+    ? new Date(now).toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        ...(preferences.showClockSeconds ? { second: '2-digit' as const } : {}),
+        hour12: !preferences.clock24Hour,
+      })
+    : preferences.showClockSeconds
+      ? '--:--:--'
+      : '--:--';
 
   return (
     <span

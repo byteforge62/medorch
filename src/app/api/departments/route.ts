@@ -3,6 +3,7 @@ import { getRequestId } from "@/server/api/request-id";
 import { apiError, apiSuccess } from "@/server/api/response";
 import { readJsonBody } from "@/server/api/validation";
 import { createNewDepartment, getDepartments } from "@/server/services/department.service";
+import { getDoctorDepartmentId } from "@/server/services/doctor.service";
 import { createDepartmentSchema } from "@/server/validation/department.validation";
 
 export async function GET(request: Request) {
@@ -12,6 +13,17 @@ export async function GET(request: Request) {
     const { session, response } = await authorizeApiPermission("departments:read",requestId);
     if (!session) {
       return response;
+    }
+
+    if (session.user.role === "DOCTOR") {
+      const departmentId = await getDoctorDepartmentId(session.user.id);
+
+      if (!departmentId) {
+        return apiSuccess([], 200);
+      }
+
+      const departments = await getDepartments(departmentId);
+      return apiSuccess(departments, 200);
     }
 
     const departments = await getDepartments();

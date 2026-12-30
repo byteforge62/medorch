@@ -15,6 +15,7 @@ import {
   type ScheduleStatus,
 } from '@/features/schedules/components/ScheduleStatusBadge';
 import { apiClient, ApiClientError } from '@/lib/api/client';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 
 interface DoctorSchedule {
   id: string;
@@ -132,6 +133,15 @@ export function DoctorDetail({ doctorId }: { doctorId: string }) {
   const [doctor, setDoctor] = useState<DoctorDetailRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  useAutoRefresh(() => {
+    void apiClient
+      .get<DoctorDetailRecord>(`/api/doctors/${doctorId}`)
+      .then((response) => setDoctor(response))
+      .catch(() => {
+        // Keep the last good record on screen
+      });
+  });
 
   useEffect(() => {
     let cancelled = false;

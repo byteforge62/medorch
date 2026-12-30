@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
     return apiSuccess(
       {
         message:
-          "If an eligible account exists, a password reset email will be sent.",
+          "If an eligible account exists, a 6-digit password reset code will be sent to that email.",
       },
       202,
     );

@@ -1,8 +1,9 @@
 import { prisma } from "@/server/db/prisma";
 import type { OTRoomStatus } from "@/generated/prisma/client";
 
-export async function findOTRooms() {
+export async function findOTRooms(departmentId?: string) {
   return prisma.oTRoom.findMany({
+    where: departmentId ? { departmentId } : undefined,
     orderBy: {
       createdAt: "desc",
     },

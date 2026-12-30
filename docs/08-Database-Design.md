@@ -253,7 +253,9 @@ Indexes on user, `(entity, entityId)`, action and creation time.
 
 ### EmailVerificationToken / PasswordResetToken
 
-Both store `tokenHash` (unique), `userId`, `expiresAt`, `createdAt`, and cascade
+`PasswordResetToken.tokenHash` now stores a bcrypt hash of the 6-digit reset code
+and is matched together with the user's email address. Both models store
+`tokenHash` (unique), `userId`, `expiresAt`, `createdAt`, and cascade
 with the user. Only hashes are persisted; the raw token exists only in the
 outbound link.
 

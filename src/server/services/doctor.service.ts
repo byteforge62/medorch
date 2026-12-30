@@ -1,5 +1,6 @@
 import {
   findDoctorById,
+  findDoctorDepartmentIdByUserId,
   findDoctors,
   createDoctorProfile,
   findUserForDoctorCreation,
@@ -12,6 +13,11 @@ import { recordAudit } from "@/server/services/audit.service";
 
 export async function getDoctors() {
   return findDoctors();
+}
+
+// A doctor occupies one department; null means no department is assigned
+export async function getDoctorDepartmentId(userId: string) {
+  return findDoctorDepartmentIdByUserId(userId);
 }
 
 export async function getDoctorById(id: string) {

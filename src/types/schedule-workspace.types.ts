@@ -95,6 +95,7 @@ export interface WorkspaceSchedule {
   status: WorkspaceScheduleStatus;
   priority: WorkspaceSchedulePriority;
   clinicalNotes: string | null;
+  updatedAt?: string;
   patient: WorkspacePatientRef | null;
   department: WorkspaceDepartmentRef | null;
   otRoom: {

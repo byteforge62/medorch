@@ -61,6 +61,9 @@ export function ScheduleConfirmationActions({
   const reasonId = useId();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [overlaps, setOverlaps] = useState<
+    Array<{ id: string; procedure: string; slot: string }>
+  >([]);
   const [isDeclining, setIsDeclining] = useState(false);
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState('');
@@ -72,6 +75,7 @@ export function ScheduleConfirmationActions({
     onOptimisticChange?.(next);
     setIsSubmitting(true);
     setError('');
+    setOverlaps([]);
 
     try {
       await apiClient.post(`/api/schedules/${scheduleId}/confirmations`, {
@@ -97,6 +101,17 @@ export function ScheduleConfirmationActions({
         caught instanceof ApiClientError
           ? caught.message
           : 'Could not save your response.';
+
+      if (caught instanceof ApiClientError && caught.status === 409) {
+        const details = caught.details as
+          | { conflicts?: Array<{ id: string; procedure: string; slot: string }> }
+          | undefined;
+
+        if (Array.isArray(details?.conflicts) && details.conflicts.length > 0) {
+          setOverlaps(details.conflicts);
+        }
+      }
+
       setError(message);
       toast.error(message);
     } finally {
@@ -229,7 +244,27 @@ export function ScheduleConfirmationActions({
         </form>
       ) : null}
 
-      {error ? (
+      {overlaps.length > 0 ? (
+        <div
+          role="alert"
+          className="border-warning/40 bg-warning-soft mt-2 max-w-sm rounded-[10px] border p-2.5"
+        >
+          <p className="text-ink text-[11.5px] font-semibold">
+            This case overlaps your accepted schedule:
+          </p>
+          <ul className="text-ink-secondary mt-1 list-disc pl-4 text-[11px] leading-snug">
+            {overlaps.map((overlap) => (
+              <li key={overlap.id}>
+                {overlap.procedure} — {overlap.slot}
+              </li>
+            ))}
+          </ul>
+          <p className="text-ink-muted mt-1 text-[10.5px] leading-snug">
+            You cannot confirm overlapping cases. Mark this case unavailable or
+            ask the admin team to reschedule it.
+          </p>
+        </div>
+      ) : error ? (
         <p role="alert" className="text-danger mt-1.5 text-[11px]">
           {error}
         </p>

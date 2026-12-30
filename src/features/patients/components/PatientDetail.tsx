@@ -15,6 +15,7 @@ import {
 } from '@phosphor-icons/react';
 
 import { apiClient, ApiClientError } from '@/lib/api/client';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import { Badge } from '@/components/ui/Badge';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
@@ -159,6 +160,15 @@ export function PatientDetail({ patientId }: { patientId: string }) {
   const [patient, setPatient] = useState<PatientDetailRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  useAutoRefresh(() => {
+    void apiClient
+      .get<PatientDetailRecord>(`/api/patients/${patientId}`)
+      .then((response) => setPatient(response))
+      .catch(() => {
+        // Keep the last good record on screen
+      });
+  });
 
   useEffect(() => {
     let cancelled = false;

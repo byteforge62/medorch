@@ -39,6 +39,7 @@ import {
   SCHEDULE_STATUS_LABEL,
   STAFF_ROLE_LABEL,
   durationMinutes,
+  formatClock,
   formatDateLong,
   formatDuration,
   formatTimeRange,
@@ -304,6 +305,13 @@ export function ScheduleInspector({
               </span>
             </Fact>
           </dl>
+
+          {schedule.updatedAt ? (
+            <p className="text-ink-subtle mt-3 border-t border-rule pt-2.5 font-mono text-[10.5px] tabular-nums">
+              Last updated {formatDateLong(localDateKey(schedule.updatedAt))} ·{' '}
+              {formatClock(schedule.updatedAt)}
+            </p>
+          ) : null}
 
           <div className="mt-3.5 border-t border-rule pt-3">
             <CaseConflictNotice conflicts={conflicts} />

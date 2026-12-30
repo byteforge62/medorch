@@ -1,0 +1,6 @@
+-- AlterTable
+ALTER TABLE "UserPreference"
+ADD COLUMN "compactSidebar" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "highContrast" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "clock24Hour" BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN "showClockSeconds" BOOLEAN NOT NULL DEFAULT true;

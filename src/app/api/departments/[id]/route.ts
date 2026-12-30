@@ -3,6 +3,7 @@ import { getRequestId } from "@/server/api/request-id";
 import { apiError, apiSuccess } from "@/server/api/response";
 import { readJsonBody } from "@/server/api/validation";
 import { deactivateDepartment, getDepartmentById, updateExistingDepartment} from "@/server/services/department.service";
+import { getDoctorDepartmentId } from "@/server/services/doctor.service";
 import { departmentIdSchema, updateDepartmentSchema } from "@/server/validation/department.validation";
 
 type RouteContext = {
@@ -33,6 +34,14 @@ export async function GET(
     const department = await getDepartmentById(validation.data.id);
     if (!department) {
       return apiError("Department not found.",404,undefined,requestId);
+    }
+
+    if (session.user.role === "DOCTOR") {
+      const departmentId = await getDoctorDepartmentId(session.user.id);
+
+      if (!departmentId || department.id !== departmentId) {
+        return apiError("Department not found.",404,undefined,requestId);
+      }
     }
 
     return apiSuccess(department, 200);

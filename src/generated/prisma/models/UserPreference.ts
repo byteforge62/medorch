@@ -32,6 +32,10 @@ export type UserPreferenceMinAggregateOutputType = {
   reduceMotion: boolean | null
   showIdentityInHeader: boolean | null
   showAlertPreviews: boolean | null
+  compactSidebar: boolean | null
+  highContrast: boolean | null
+  clock24Hour: boolean | null
+  showClockSeconds: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -43,6 +47,10 @@ export type UserPreferenceMaxAggregateOutputType = {
   reduceMotion: boolean | null
   showIdentityInHeader: boolean | null
   showAlertPreviews: boolean | null
+  compactSidebar: boolean | null
+  highContrast: boolean | null
+  clock24Hour: boolean | null
+  showClockSeconds: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +62,10 @@ export type UserPreferenceCountAggregateOutputType = {
   reduceMotion: number
   showIdentityInHeader: number
   showAlertPreviews: number
+  compactSidebar: number
+  highContrast: number
+  clock24Hour: number
+  showClockSeconds: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -67,6 +79,10 @@ export type UserPreferenceMinAggregateInputType = {
   reduceMotion?: true
   showIdentityInHeader?: true
   showAlertPreviews?: true
+  compactSidebar?: true
+  highContrast?: true
+  clock24Hour?: true
+  showClockSeconds?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -78,6 +94,10 @@ export type UserPreferenceMaxAggregateInputType = {
   reduceMotion?: true
   showIdentityInHeader?: true
   showAlertPreviews?: true
+  compactSidebar?: true
+  highContrast?: true
+  clock24Hour?: true
+  showClockSeconds?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -89,6 +109,10 @@ export type UserPreferenceCountAggregateInputType = {
   reduceMotion?: true
   showIdentityInHeader?: true
   showAlertPreviews?: true
+  compactSidebar?: true
+  highContrast?: true
+  clock24Hour?: true
+  showClockSeconds?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -173,6 +197,10 @@ export type UserPreferenceGroupByOutputType = {
   reduceMotion: boolean
   showIdentityInHeader: boolean
   showAlertPreviews: boolean
+  compactSidebar: boolean
+  highContrast: boolean
+  clock24Hour: boolean
+  showClockSeconds: boolean
   createdAt: Date
   updatedAt: Date
   _count: UserPreferenceCountAggregateOutputType | null
@@ -205,6 +233,10 @@ export type UserPreferenceWhereInput = {
   reduceMotion?: Prisma.BoolFilter<"UserPreference"> | boolean
   showIdentityInHeader?: Prisma.BoolFilter<"UserPreference"> | boolean
   showAlertPreviews?: Prisma.BoolFilter<"UserPreference"> | boolean
+  compactSidebar?: Prisma.BoolFilter<"UserPreference"> | boolean
+  highContrast?: Prisma.BoolFilter<"UserPreference"> | boolean
+  clock24Hour?: Prisma.BoolFilter<"UserPreference"> | boolean
+  showClockSeconds?: Prisma.BoolFilter<"UserPreference"> | boolean
   createdAt?: Prisma.DateTimeFilter<"UserPreference"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserPreference"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -217,6 +249,10 @@ export type UserPreferenceOrderByWithRelationInput = {
   reduceMotion?: Prisma.SortOrder
   showIdentityInHeader?: Prisma.SortOrder
   showAlertPreviews?: Prisma.SortOrder
+  compactSidebar?: Prisma.SortOrder
+  highContrast?: Prisma.SortOrder
+  clock24Hour?: Prisma.SortOrder
+  showClockSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -232,6 +268,10 @@ export type UserPreferenceWhereUniqueInput = Prisma.AtLeast<{
   reduceMotion?: Prisma.BoolFilter<"UserPreference"> | boolean
   showIdentityInHeader?: Prisma.BoolFilter<"UserPreference"> | boolean
   showAlertPreviews?: Prisma.BoolFilter<"UserPreference"> | boolean
+  compactSidebar?: Prisma.BoolFilter<"UserPreference"> | boolean
+  highContrast?: Prisma.BoolFilter<"UserPreference"> | boolean
+  clock24Hour?: Prisma.BoolFilter<"UserPreference"> | boolean
+  showClockSeconds?: Prisma.BoolFilter<"UserPreference"> | boolean
   createdAt?: Prisma.DateTimeFilter<"UserPreference"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserPreference"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -244,6 +284,10 @@ export type UserPreferenceOrderByWithAggregationInput = {
   reduceMotion?: Prisma.SortOrder
   showIdentityInHeader?: Prisma.SortOrder
   showAlertPreviews?: Prisma.SortOrder
+  compactSidebar?: Prisma.SortOrder
+  highContrast?: Prisma.SortOrder
+  clock24Hour?: Prisma.SortOrder
+  showClockSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserPreferenceCountOrderByAggregateInput
@@ -261,6 +305,10 @@ export type UserPreferenceScalarWhereWithAggregatesInput = {
   reduceMotion?: Prisma.BoolWithAggregatesFilter<"UserPreference"> | boolean
   showIdentityInHeader?: Prisma.BoolWithAggregatesFilter<"UserPreference"> | boolean
   showAlertPreviews?: Prisma.BoolWithAggregatesFilter<"UserPreference"> | boolean
+  compactSidebar?: Prisma.BoolWithAggregatesFilter<"UserPreference"> | boolean
+  highContrast?: Prisma.BoolWithAggregatesFilter<"UserPreference"> | boolean
+  clock24Hour?: Prisma.BoolWithAggregatesFilter<"UserPreference"> | boolean
+  showClockSeconds?: Prisma.BoolWithAggregatesFilter<"UserPreference"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserPreference"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserPreference"> | Date | string
 }
@@ -271,6 +319,10 @@ export type UserPreferenceCreateInput = {
   reduceMotion?: boolean
   showIdentityInHeader?: boolean
   showAlertPreviews?: boolean
+  compactSidebar?: boolean
+  highContrast?: boolean
+  clock24Hour?: boolean
+  showClockSeconds?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPreferencesInput
@@ -283,6 +335,10 @@ export type UserPreferenceUncheckedCreateInput = {
   reduceMotion?: boolean
   showIdentityInHeader?: boolean
   showAlertPreviews?: boolean
+  compactSidebar?: boolean
+  highContrast?: boolean
+  clock24Hour?: boolean
+  showClockSeconds?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -293,6 +349,10 @@ export type UserPreferenceUpdateInput = {
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showIdentityInHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showAlertPreviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  compactSidebar?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  highContrast?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clock24Hour?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showClockSeconds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPreferencesNestedInput
@@ -305,6 +365,10 @@ export type UserPreferenceUncheckedUpdateInput = {
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showIdentityInHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showAlertPreviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  compactSidebar?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  highContrast?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clock24Hour?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showClockSeconds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -316,6 +380,10 @@ export type UserPreferenceCreateManyInput = {
   reduceMotion?: boolean
   showIdentityInHeader?: boolean
   showAlertPreviews?: boolean
+  compactSidebar?: boolean
+  highContrast?: boolean
+  clock24Hour?: boolean
+  showClockSeconds?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -326,6 +394,10 @@ export type UserPreferenceUpdateManyMutationInput = {
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showIdentityInHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showAlertPreviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  compactSidebar?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  highContrast?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clock24Hour?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showClockSeconds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -337,6 +409,10 @@ export type UserPreferenceUncheckedUpdateManyInput = {
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showIdentityInHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showAlertPreviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  compactSidebar?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  highContrast?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clock24Hour?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showClockSeconds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -353,6 +429,10 @@ export type UserPreferenceCountOrderByAggregateInput = {
   reduceMotion?: Prisma.SortOrder
   showIdentityInHeader?: Prisma.SortOrder
   showAlertPreviews?: Prisma.SortOrder
+  compactSidebar?: Prisma.SortOrder
+  highContrast?: Prisma.SortOrder
+  clock24Hour?: Prisma.SortOrder
+  showClockSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -364,6 +444,10 @@ export type UserPreferenceMaxOrderByAggregateInput = {
   reduceMotion?: Prisma.SortOrder
   showIdentityInHeader?: Prisma.SortOrder
   showAlertPreviews?: Prisma.SortOrder
+  compactSidebar?: Prisma.SortOrder
+  highContrast?: Prisma.SortOrder
+  clock24Hour?: Prisma.SortOrder
+  showClockSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -375,6 +459,10 @@ export type UserPreferenceMinOrderByAggregateInput = {
   reduceMotion?: Prisma.SortOrder
   showIdentityInHeader?: Prisma.SortOrder
   showAlertPreviews?: Prisma.SortOrder
+  compactSidebar?: Prisma.SortOrder
+  highContrast?: Prisma.SortOrder
+  clock24Hour?: Prisma.SortOrder
+  showClockSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -421,6 +509,10 @@ export type UserPreferenceCreateWithoutUserInput = {
   reduceMotion?: boolean
   showIdentityInHeader?: boolean
   showAlertPreviews?: boolean
+  compactSidebar?: boolean
+  highContrast?: boolean
+  clock24Hour?: boolean
+  showClockSeconds?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -431,6 +523,10 @@ export type UserPreferenceUncheckedCreateWithoutUserInput = {
   reduceMotion?: boolean
   showIdentityInHeader?: boolean
   showAlertPreviews?: boolean
+  compactSidebar?: boolean
+  highContrast?: boolean
+  clock24Hour?: boolean
+  showClockSeconds?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -457,6 +553,10 @@ export type UserPreferenceUpdateWithoutUserInput = {
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showIdentityInHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showAlertPreviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  compactSidebar?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  highContrast?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clock24Hour?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showClockSeconds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -467,6 +567,10 @@ export type UserPreferenceUncheckedUpdateWithoutUserInput = {
   reduceMotion?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showIdentityInHeader?: Prisma.BoolFieldUpdateOperationsInput | boolean
   showAlertPreviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  compactSidebar?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  highContrast?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  clock24Hour?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showClockSeconds?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -480,6 +584,10 @@ export type UserPreferenceSelect<ExtArgs extends runtime.Types.Extensions.Intern
   reduceMotion?: boolean
   showIdentityInHeader?: boolean
   showAlertPreviews?: boolean
+  compactSidebar?: boolean
+  highContrast?: boolean
+  clock24Hour?: boolean
+  showClockSeconds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -492,6 +600,10 @@ export type UserPreferenceSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   reduceMotion?: boolean
   showIdentityInHeader?: boolean
   showAlertPreviews?: boolean
+  compactSidebar?: boolean
+  highContrast?: boolean
+  clock24Hour?: boolean
+  showClockSeconds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -504,6 +616,10 @@ export type UserPreferenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   reduceMotion?: boolean
   showIdentityInHeader?: boolean
   showAlertPreviews?: boolean
+  compactSidebar?: boolean
+  highContrast?: boolean
+  clock24Hour?: boolean
+  showClockSeconds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -516,11 +632,15 @@ export type UserPreferenceSelectScalar = {
   reduceMotion?: boolean
   showIdentityInHeader?: boolean
   showAlertPreviews?: boolean
+  compactSidebar?: boolean
+  highContrast?: boolean
+  clock24Hour?: boolean
+  showClockSeconds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserPreferenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "theme" | "reduceMotion" | "showIdentityInHeader" | "showAlertPreviews" | "createdAt" | "updatedAt", ExtArgs["result"]["userPreference"]>
+export type UserPreferenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "theme" | "reduceMotion" | "showIdentityInHeader" | "showAlertPreviews" | "compactSidebar" | "highContrast" | "clock24Hour" | "showClockSeconds" | "createdAt" | "updatedAt", ExtArgs["result"]["userPreference"]>
 export type UserPreferenceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -543,6 +663,10 @@ export type $UserPreferencePayload<ExtArgs extends runtime.Types.Extensions.Inte
     reduceMotion: boolean
     showIdentityInHeader: boolean
     showAlertPreviews: boolean
+    compactSidebar: boolean
+    highContrast: boolean
+    clock24Hour: boolean
+    showClockSeconds: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["userPreference"]>
@@ -975,6 +1099,10 @@ export interface UserPreferenceFieldRefs {
   readonly reduceMotion: Prisma.FieldRef<"UserPreference", 'Boolean'>
   readonly showIdentityInHeader: Prisma.FieldRef<"UserPreference", 'Boolean'>
   readonly showAlertPreviews: Prisma.FieldRef<"UserPreference", 'Boolean'>
+  readonly compactSidebar: Prisma.FieldRef<"UserPreference", 'Boolean'>
+  readonly highContrast: Prisma.FieldRef<"UserPreference", 'Boolean'>
+  readonly clock24Hour: Prisma.FieldRef<"UserPreference", 'Boolean'>
+  readonly showClockSeconds: Prisma.FieldRef<"UserPreference", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"UserPreference", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"UserPreference", 'DateTime'>
 }

@@ -49,7 +49,7 @@ export default function ForgotPasswordPage() {
 
       setMessage(
         result?.data?.message ||
-          'If an account exists for this email, password reset instructions will be sent.',
+          'If an account exists for this email, a 6-digit password reset code will be sent.',
       );
     } catch (err) {
       setError(
@@ -70,8 +70,8 @@ export default function ForgotPasswordPage() {
           Recover your <em className="text-pine italic">access</em>.
         </>
       }
-      description="Enter the email registered to your MedOrch account. If it is eligible, a reset link will be sent to that address."
-      asideNote="Recovery is deliberately quiet: the response does not reveal whether an account exists, and the reset link carries a single-use token."
+      description="Enter the email registered to your MedOrch account. If it is eligible, a 6-digit reset code and a link to the reset page will be sent to that address."
+      asideNote="Recovery is deliberately quiet: the response does not reveal whether an account exists. The emailed code proves you own the account and must be entered before the password changes."
       footer={
         <>
           Remembered your password?{' '}
@@ -111,6 +111,15 @@ export default function ForgotPasswordPage() {
           </p>
         ) : null}
 
+        {message ? (
+          <Link
+            href={`/reset-password?email=${encodeURIComponent(email.trim())}`}
+            className={authLinkClass}
+          >
+            Enter your reset code
+          </Link>
+        ) : null}
+
         {error ? (
           <p
             role="alert"
@@ -125,7 +134,7 @@ export default function ForgotPasswordPage() {
           disabled={loading || !email.trim()}
           className={authButtonClass}
         >
-          {loading ? 'Sending reset link…' : 'Send reset link'}
+          {loading ? 'Sending reset code…' : 'Send reset code'}
         </button>
       </form>
 

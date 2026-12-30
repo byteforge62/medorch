@@ -1,4 +1,5 @@
 import { prisma } from "@/server/db/prisma";
+import { verifyPassword } from "@/server/auth/password";
 import { UserRole, UserStatus } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 import { randomUUID } from "node:crypto";
@@ -445,40 +446,59 @@ export async function createPasswordResetToken(
 }
 
 
-export async function resetPasswordWithToken(
-  tokenHash: string,
+export async function resetPasswordWithOtp(
+  email: string,
+  code: string,
   passwordHash: string,
 ): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
-    const resetTokens = await tx.$queryRaw<
-      Array<{
-        id: string;
-        userId: string;
-        expiresAt: Date;
-      }>
-    >`
-      SELECT "id", "userId", "expiresAt"
-      FROM "PasswordResetToken"
-      WHERE "tokenHash" = ${tokenHash}
-      FOR UPDATE
-    `;
+    const user = await tx.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
 
-    const resetToken = resetTokens[0];
-
-    if (!resetToken) {
+    if (!user) {
       return false;
     }
 
-    if (resetToken.expiresAt <= new Date()) {
-      await tx.passwordResetToken.delete({
-        where: { id: resetToken.id },
+    const resetTokens = await tx.$queryRaw<
+      Array<{
+        id: string;
+        tokenHash: string;
+        expiresAt: Date;
+      }>
+    >`
+      SELECT "id", "tokenHash", "expiresAt"
+      FROM "PasswordResetToken"
+      WHERE "userId" = ${user.id}
+      FOR UPDATE
+    `;
+
+    const now = new Date();
+    let matched = false;
+
+    for (const resetToken of resetTokens) {
+      if (resetToken.expiresAt <= now) {
+        continue;
+      }
+
+      if (await verifyPassword(code, resetToken.tokenHash)) {
+        matched = true;
+        break;
+      }
+    }
+
+    if (!matched) {
+      // Remove codes that can no longer succeed, then refuse the attempt.
+      await tx.passwordResetToken.deleteMany({
+        where: { userId: user.id, expiresAt: { lte: now } },
       });
 
       return false;
     }
 
     await tx.user.update({
-      where: { id: resetToken.userId },
+      where: { id: user.id },
       data: {
         passwordHash,
         sessionVersion: {
@@ -488,7 +508,7 @@ export async function resetPasswordWithToken(
     });
 
     await tx.passwordResetToken.deleteMany({
-      where: { userId: resetToken.userId },
+      where: { userId: user.id },
     });
 
     return true;

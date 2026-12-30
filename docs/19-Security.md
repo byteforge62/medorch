@@ -32,8 +32,10 @@ no claim of HIPAA, GDPR, ISO 27001 or clinical-grade security.
 
 ### Registration and recovery
 
-- Verification and reset tokens are random, stored only as SHA-256 hashes,
-  single-use and time-limited (30 and 15 minutes respectively).
+- Verification tokens are random and stored only as SHA-256 hashes. Password
+  reset codes are random 6-digit values stored only as bcrypt hashes. Both are
+  single-use and time-limited (30 and 15 minutes respectively). Reset attempts
+  are limited to 3 per email and 10 per IP per 15 minutes.
 - The password-reset request always returns an accepted response, so it cannot
   enumerate accounts.
 - Approval requires role `PATIENT`, status `PENDING` and a verified email, and

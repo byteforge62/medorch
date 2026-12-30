@@ -34,6 +34,15 @@ export async function findDoctors() {
   });
 }
 
+export async function findDoctorDepartmentIdByUserId(userId: string) {
+  const profile = await prisma.doctorProfile.findUnique({
+    where: { userId },
+    select: { departmentId: true },
+  });
+
+  return profile?.departmentId ?? null;
+}
+
 export async function findDoctorById(id: string) {
   return prisma.doctorProfile.findUnique({
     where: {

@@ -90,9 +90,11 @@ flowchart LR
   the verification mail with consistent branding.
 - Approval requires `role = PATIENT`, `status = PENDING` and a verified email.
   It uses a conditional `updateMany` so concurrent approvals cannot both succeed.
-- Password reset tokens are hashed, expire after 15 minutes, and are consumed
-  atomically. The request endpoint always returns an accepted response, so it
-  cannot be used to enumerate accounts.
+- Password reset uses a 6-digit code sent to the account email. Only a bcrypt
+  hash of the code is stored. The code expires after 15 minutes, is consumed
+  atomically on success, and requires the matching email address on
+  `/reset-password`. The request endpoint always returns an accepted response,
+  so it cannot be used to enumerate accounts.
 - Resend-verification and password-reset requests are rate limited to **3 per
   email** and **10 per IP** per 15 minutes, using the same
   `VerificationEmailRequest` mechanism as login throttling.
@@ -105,7 +107,7 @@ Auth endpoints and their permissions:
 | `POST /api/auth/verify-email` | Public, requires token |
 | `POST /api/auth/resend-verification` | Public, rate limited |
 | `POST /api/auth/forgot-password` | Public, rate limited |
-| `POST /api/auth/reset-password` | Public, requires token |
+| `POST /api/auth/reset-password` | Public, requires email and 6-digit code |
 | `GET/POST /api/auth/[...nextauth]` | Public (Auth.js) |
 
 ## Page protection

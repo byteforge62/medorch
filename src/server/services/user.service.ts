@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 
 import {
   createUserRecord,
@@ -12,12 +12,12 @@ import {
   createPatientResendVerificationToken,
   recordVerificationEmailRequest,
   createPasswordResetToken,
-  resetPasswordWithToken,
+  resetPasswordWithOtp,
 } from "@/server/repositories/user.repository";
 import type { UserRole, UserStatus } from "@/generated/prisma/enums";
 import { hashPassword } from "@/server/auth/password";
 import { recordAudit } from "@/server/services/audit.service";
-import { buildActionUrl, resolveMailConfig } from "@/server/email/mail-config";
+import { resolveMailConfig } from "@/server/email/mail-config";
 import { passwordResetEmail } from "@/server/email/email-templates";
 import {
   EMAIL_VERIFICATION_EXPIRY_MINUTES,
@@ -46,12 +46,9 @@ function getEmailVerificationExpiry(): Date {
   );
 }
 
-function generatePasswordResetToken(): string {
-  return randomBytes(32).toString("hex");
-}
-
-function hashPasswordResetToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
+// Six digits: short enough to type, hard enough to guess under the attempt limit
+function generatePasswordResetCode(): string {
+  return randomInt(0, 1_000_000).toString().padStart(6, "0");
 }
 
 function getPasswordResetExpiry(): Date {
@@ -80,15 +77,17 @@ async function sendPasswordResetEmail(
   flow: string,
   email: string,
   name: string,
-  token: string,
+  code: string,
 ): Promise<void> {
   const config = resolveMailConfig();
   const transporter = createSmtpTransport(config);
-  const resetUrl = buildActionUrl(config.appUrl, "/reset-password", token);
+  const resetUrl = new URL("/reset-password", `${config.appUrl}/`);
+  resetUrl.searchParams.set("email", email);
 
   const message = passwordResetEmail({
     name,
-    url: resetUrl,
+    code,
+    url: resetUrl.toString(),
     expiryMinutes: PASSWORD_RESET_EXPIRY_MINUTES,
   });
 
@@ -309,8 +308,8 @@ export async function requestPasswordReset(
     return { accepted: true, rateLimited: true };
   }
 
-  const token = generatePasswordResetToken();
-  const tokenHash = hashPasswordResetToken(token);
+  const code = generatePasswordResetCode();
+  const tokenHash = await hashPassword(code);
   const expiresAt = getPasswordResetExpiry();
 
   const user = await createPasswordResetToken(
@@ -323,7 +322,7 @@ export async function requestPasswordReset(
     const flow = "password reset email";
 
     try {
-      await sendPasswordResetEmail(flow, user.email, user.name, token);
+      await sendPasswordResetEmail(flow, user.email, user.name, code);
     } catch (error) {
       logMailFailure(flow, user.email, error);
     }
@@ -333,17 +332,21 @@ export async function requestPasswordReset(
 }
 
 export async function completePasswordReset(
-  token: string,
+  email: string,
+  code: string,
   newPassword: string,
 ) {
-  if (!/^[a-f0-9]{64}$/i.test(token)) {
+  if (!/^\d{6}$/.test(code)) {
     return { reset: false };
   }
 
   const passwordHash = await hashPassword(newPassword);
-  const tokenHash = hashPasswordResetToken(token);
 
-  const reset = await resetPasswordWithToken(tokenHash, passwordHash);
+  const reset = await resetPasswordWithOtp(
+    email.trim().toLowerCase(),
+    code,
+    passwordHash,
+  );
 
   return { reset };
 }

@@ -36,13 +36,23 @@ import { ScheduleForm } from '@/features/schedules/components/ScheduleForm';
 import {
   SCHEDULE_STATUS_LABEL,
   addDaysLocal,
-  formatClock,
   formatDateShort,
   localDateKey,
   parseLocalDateKey,
   scheduleIntersectsDate,
   weekDatesFor,
 } from '@/features/schedules/components/schedule-workspace-format';
+
+function formatStamp(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(date);
+}
 
 function briefFor(
   daySchedules: WorkspaceSchedule[],
@@ -627,8 +637,8 @@ export function SchedulesWorkspace({
           · local browser time · {formatDateShort(selectedDateKey)}
         </p>
         <p className="tabular-nums">
-          Read {formatClock(data.generatedAt)} · {schedules.length}{' '}
-          cases loaded in range
+          Last updated <time dateTime={data.generatedAt}>{formatStamp(data.generatedAt)}</time>
+          {' '}· auto-refresh · {schedules.length} cases loaded in range
         </p>
       </footer>
 

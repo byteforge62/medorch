@@ -60,7 +60,7 @@ not sent to the client.
 | POST | `/api/auth/verify-email` | Public | Single-use token |
 | POST | `/api/auth/resend-verification` | Public | Rate limited |
 | POST | `/api/auth/forgot-password` | Public | Rate limited, non-enumerating |
-| POST | `/api/auth/reset-password` | Public | Single-use token |
+| POST | `/api/auth/reset-password` | Public | Email plus single-use 6-digit code |
 | GET | `/api/users` | `users:read` | Account list |
 | POST | `/api/users` | `users:manage` | Create account |
 | GET | `/api/users/{id}` | `users:read` | One account |
@@ -131,7 +131,7 @@ chapter 13.
 | `schedule-workspace.service.ts` | Server read boundary for the workspace; role scoping and redaction |
 | `alerts.service.ts` | Scoping, ownership, recipient restriction, read-state |
 | `user.service.ts` | Account creation, registration, verification, approval, reset |
-  * Imports `passwordResetEmail` from `src/server/email/email-templates.ts` for password reset emails| `doctor.service.ts` | Profile creation, update, status, schedule history |
+  * Imports `passwordResetEmail` from `src/server/email/email-templates.ts` for password reset code emails| `doctor.service.ts` | Profile creation, update, status, schedule history |
 | `patient.service.ts` | Registry, clinical detail, patient portal projection |
 | `department.service.ts` | Create, update, deactivate |
 | `ot-room.service.ts` | Create, update, status, active flag |

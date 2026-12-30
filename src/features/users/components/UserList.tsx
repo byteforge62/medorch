@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
 import { UserStatusBadge } from '@/features/users/components/UserStatusBadge';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 
 type UserRole = 'ADMIN' | 'DOCTOR' | 'OT_STAFF' | 'PATIENT';
 type UserStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'REJECTED';
@@ -149,6 +150,12 @@ export function UserList() {
       throw err;
     }
   }, []);
+
+  useAutoRefresh(() => {
+    void fetchUsers().catch(() => {
+      // Keep the last good roster on screen
+    });
+  });
 
   useEffect(() => {
     let cancelled = false;

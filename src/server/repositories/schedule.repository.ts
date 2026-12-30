@@ -1,8 +1,15 @@
 import { prisma } from "@/server/db/prisma";
 import { createAuditLog } from "@/server/repositories/audit.repository";
 
-export async function findSchedules() {
+export async function findSchedules(options?: {
+  surgeonId?: string;
+  departmentId?: string;
+}) {
   return prisma.schedule.findMany({
+    where: {
+      ...(options?.surgeonId ? { surgeonId: options.surgeonId } : {}),
+      ...(options?.departmentId ? { departmentId: options.departmentId } : {}),
+    },
     orderBy: {
       scheduledDate: "desc",
     },
@@ -59,10 +66,14 @@ export async function findSchedules() {
   });
 }
 
-export async function findSchedulesForSurgeon(userId: string) {
+export async function findSchedulesForSurgeon(
+  userId: string,
+  departmentId?: string,
+) {
   return prisma.schedule.findMany({
     where: {
       surgeonId: userId,
+      ...(departmentId ? { departmentId } : {}),
     },
     orderBy: [
       { scheduledDate: "asc" },
@@ -110,6 +121,8 @@ export async function findSchedulesForSurgeon(userId: string) {
 // Separate from findSchedules() to keep the /api/schedules shape unchanged
 export async function findSchedulesForWorkspace(options?: {
   assignedUserId?: string;
+  surgeonId?: string;
+  departmentId?: string;
   from?: Date;
   to?: Date;
 }) {
@@ -132,6 +145,10 @@ export async function findSchedulesForWorkspace(options?: {
           },
         }
         : {}),
+      ...(options?.surgeonId ? { surgeonId: options.surgeonId } : {}),
+      ...(options?.departmentId
+        ? { departmentId: options.departmentId }
+        : {}),
       ...range,
     },
     orderBy: [
@@ -151,6 +168,7 @@ export async function findSchedulesForWorkspace(options?: {
       status: true,
       priority: true,
       clinicalNotes: true,
+      updatedAt: true,
 
       patient: {
         select: {

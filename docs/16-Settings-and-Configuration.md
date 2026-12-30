@@ -21,6 +21,10 @@ by `userId` with cascade delete. A user with no row receives the defaults.
 | Reduce motion | `reduceMotion` | `false` | Sets `data-reduce-motion="true"` on the workspace shell. Global CSS cuts animations, transitions and moving accents. |
 | Show my name in the header and sidebar | `showIdentityInHeader` | `true` | When off, the header and sidebar hide the user's name, role and initials. Sign out stays available. |
 | Show notification previews | `showAlertPreviews` | `true` | When off, the header alert popup and the doctor, OT staff and patient dashboard feeds show a neutral message instead of alert titles, details and schedule links. The Alerts page still shows the full alerts. |
+| Compact sidebar | `compactSidebar` | `false` | On desktop, the sidebar narrows to an icon rail (5rem) and the workspace content takes the free width. Mobile keeps the full drawer. |
+| High contrast | `highContrast` | `false` | Strengthens text, borders and focus rings through the shared CSS token contract in light and dark themes. |
+| 24-hour clock | `clock24Hour` | `true` | Sets the header clock to 24-hour time. Turn off for 12-hour AM/PM. |
+| Show seconds in clock | `showClockSeconds` | `true` | Adds or removes seconds in the header clock. |
 
 ### First-load behaviour across devices
 

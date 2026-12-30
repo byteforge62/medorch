@@ -2,7 +2,7 @@ import "server-only";
 
 import type { UserRole } from "@/generated/prisma/client";
 import { getDepartments } from "@/server/services/department.service";
-import { getDoctors } from "@/server/services/doctor.service";
+import { getDoctorDepartmentId, getDoctors } from "@/server/services/doctor.service";
 import { getOTRooms } from "@/server/services/ot-room.service";
 import { getPatients } from "@/server/services/patient.service";
 import { findSchedulesForWorkspace } from "@/server/repositories/schedule.repository";
@@ -40,6 +40,7 @@ function serializeSchedule(
     // Notes are withheld for OT staff here as well as in the query select
     clinicalNotes:
       role === "OT_STAFF" ? null : schedule.clinicalNotes,
+    updatedAt: iso(schedule.updatedAt),
     patient: schedule.patient
       ? {
           id: schedule.patient.id,
@@ -123,15 +124,37 @@ export async function getScheduleWorkspace(
   const canEdit = role === "ADMIN" || role === "DOCTOR";
   const scope = role === "OT_STAFF" ? "ASSIGNED" : "ALL";
 
-  const [scheduleRows, roomRows, departmentRows] = await Promise.all([
-    findSchedulesForWorkspace({
-      assignedUserId: role === "OT_STAFF" ? user.id : undefined,
-      from: range?.from,
-      to: range?.to,
-    }),
-    getOTRooms(),
-    getDepartments(),
-  ]);
+  let scheduleRows: Awaited<ReturnType<typeof findSchedulesForWorkspace>> = [];
+  let roomRows: Awaited<ReturnType<typeof getOTRooms>> = [];
+  let departmentRows: Awaited<ReturnType<typeof getDepartments>> = [];
+
+  // A doctor's workspace stays inside their own department
+  if (role === "DOCTOR") {
+    const doctorDepartmentId = await getDoctorDepartmentId(user.id);
+
+    if (doctorDepartmentId) {
+      [scheduleRows, roomRows, departmentRows] = await Promise.all([
+        findSchedulesForWorkspace({
+          surgeonId: user.id,
+          departmentId: doctorDepartmentId,
+          from: range?.from,
+          to: range?.to,
+        }),
+        getOTRooms(doctorDepartmentId),
+        getDepartments(doctorDepartmentId),
+      ]);
+    }
+  } else {
+    [scheduleRows, roomRows, departmentRows] = await Promise.all([
+      findSchedulesForWorkspace({
+        assignedUserId: role === "OT_STAFF" ? user.id : undefined,
+        from: range?.from,
+        to: range?.to,
+      }),
+      getOTRooms(),
+      getDepartments(),
+    ]);
+  }
 
   const [patientRows, doctorRows] = canEdit
     ? await Promise.all([getPatients(), getDoctors()])

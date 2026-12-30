@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
 import { usePreferences } from '@/providers/PreferencesProvider';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 
 export type AlertItem = {
   id: string;
@@ -66,22 +67,20 @@ export function AlertCenter() {
         }
       });
 
-    const interval = setInterval(() => {
-      apiClient
-        .get<AlertItem[]>('/api/alerts')
-        .then((data) => {
-          if (isMounted) {
-            setAlerts(data || []);
-          }
-        })
-        .catch(console.error);
-    }, 30000);
-
     return () => {
       isMounted = false;
-      clearInterval(interval);
     };
   }, []);
+
+  // Read the alert list when server data changes, without a toast on failure
+  useAutoRefresh(() => {
+    void apiClient
+      .get<AlertItem[]>('/api/alerts')
+      .then((data) => setAlerts(data || []))
+      .catch(() => {
+        // Keep the last good alert list on screen
+      });
+  });
 
   const unreadCount = alerts.filter((a) => !a.isRead).length;
 

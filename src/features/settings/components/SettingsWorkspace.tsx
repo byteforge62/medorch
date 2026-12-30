@@ -6,11 +6,13 @@ import { useRouter } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import {
   CheckCircle,
+  Clock,
   LockKey,
   Monitor,
   Moon,
   Palette,
   ShieldCheck,
+  SidebarSimple,
   Sun,
   type IconProps,
 } from '@phosphor-icons/react';
@@ -234,6 +236,96 @@ export function SettingsWorkspace() {
                     void savePreference(
                       { reduceMotion: next },
                       'Could not save the motion setting. Try again.',
+                    )
+                  }
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className="panel" aria-labelledby="workspace-heading">
+            <div className="border-rule flex items-center gap-2 border-b px-5 py-4">
+              <SidebarSimple
+                size={17}
+                className="text-primary"
+                aria-hidden="true"
+              />
+              <div>
+                <h2
+                  id="workspace-heading"
+                  className="text-foreground text-[14px] font-semibold"
+                >
+                  Workspace & display
+                </h2>
+                <p className="text-ink-muted text-[12px]">
+                  Layout, contrast and clock choices for your workspace.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-5 p-5">
+              <Toggle
+                label="Compact sidebar"
+                description="Show only icons in the desktop sidebar to free horizontal space for schedules and tables."
+                checked={preferences.compactSidebar}
+                disabled={isSaving}
+                onChange={(next) =>
+                  void savePreference(
+                    { compactSidebar: next },
+                    'Could not save the sidebar setting. Try again.',
+                  )
+                }
+              />
+
+              <div className="border-rule border-t pt-4">
+                <Toggle
+                  label="High contrast"
+                  description="Use darker text and stronger borders across the workspace."
+                  checked={preferences.highContrast}
+                  disabled={isSaving}
+                  onChange={(next) =>
+                    void savePreference(
+                      { highContrast: next },
+                      'Could not save the contrast setting. Try again.',
+                    )
+                  }
+                />
+              </div>
+
+              <div className="border-rule flex items-center gap-2 border-t pt-4">
+                <Clock
+                  size={15}
+                  className="text-ink-subtle"
+                  aria-hidden="true"
+                />
+                <p className="text-ink-secondary text-[12px] font-semibold">
+                  Header clock
+                </p>
+              </div>
+
+              <Toggle
+                label="24-hour clock"
+                description="Show the header clock in 24-hour time. Turn off for AM and PM."
+                checked={preferences.clock24Hour}
+                disabled={isSaving}
+                onChange={(next) =>
+                  void savePreference(
+                    { clock24Hour: next },
+                    'Could not save the clock setting. Try again.',
+                  )
+                }
+              />
+
+              <div className="border-rule border-t pt-4">
+                <Toggle
+                  label="Show seconds in clock"
+                  description="Include seconds in the header clock. Turn off for a quieter display."
+                  checked={preferences.showClockSeconds}
+                  disabled={isSaving}
+                  onChange={(next) =>
+                    void savePreference(
+                      { showClockSeconds: next },
+                      'Could not save the clock setting. Try again.',
                     )
                   }
                 />

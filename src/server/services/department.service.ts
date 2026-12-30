@@ -7,8 +7,8 @@ import {
 
 import { recordAudit } from "@/server/services/audit.service";
 
-export async function getDepartments() {
-  return findDepartments();
+export async function getDepartments(departmentId?: string) {
+  return findDepartments(departmentId);
 }
 
 export async function getDepartmentById(id: string) {

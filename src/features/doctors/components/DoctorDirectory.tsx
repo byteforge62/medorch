@@ -7,6 +7,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 
 type DoctorStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'REJECTED';
 
@@ -109,6 +110,16 @@ export function DoctorDirectory() {
   });
 
   const [savingEdit, setSavingEdit] = useState(false);
+
+  // Other staff can change doctor status or department while this page is open
+  useAutoRefresh(() => {
+    void apiClient
+      .get<Doctor[]>('/api/doctors')
+      .then((response) => setDoctors(response ?? []))
+      .catch(() => {
+        // Keep the last good directory on screen
+      });
+  });
 
   useEffect(() => {
     if (!selectedDoctorId) return;

@@ -26,6 +26,25 @@ export function canReadIndividualSchedule(
   return role !== "OT_STAFF" || isAssignedToUser;
 }
 
+// A doctor only sees cases in their own department
+export function doctorCanAccessSchedule(
+  schedule: {
+    surgeonId: string;
+    departmentId: string;
+    staff: { userId: string }[];
+  },
+  userId: string,
+  departmentId: string | null,
+) {
+  if (!departmentId) return false;
+  if (schedule.departmentId !== departmentId) return false;
+
+  return (
+    schedule.surgeonId === userId ||
+    schedule.staff.some((assignment) => assignment.userId === userId)
+  );
+}
+
 export function redactScheduleClinicalNotes<
   T extends { clinicalNotes: unknown },
 >(schedule: T) {

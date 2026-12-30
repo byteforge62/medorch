@@ -8,6 +8,10 @@ export const updatePreferencesSchema = z
     reduceMotion: z.boolean().optional(),
     showIdentityInHeader: z.boolean().optional(),
     showAlertPreviews: z.boolean().optional(),
+    compactSidebar: z.boolean().optional(),
+    highContrast: z.boolean().optional(),
+    clock24Hour: z.boolean().optional(),
+    showClockSeconds: z.boolean().optional(),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {

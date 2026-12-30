@@ -35,8 +35,8 @@ Error responses use this shape:
 | `POST` | `/api/auth/register` | Register a patient account. |
 | `POST` | `/api/auth/verify-email` | Verify a patient email address. |
 | `POST` | `/api/auth/resend-verification` | Request another verification email. |
-| `POST` | `/api/auth/forgot-password` | Request password-reset instructions. |
-| `POST` | `/api/auth/reset-password` | Reset a password using a one-time token. |
+| `POST` | `/api/auth/forgot-password` | Request a 6-digit password-reset code by email. |
+| `POST` | `/api/auth/reset-password` | Reset a password using email and the one-time 6-digit code. |
 | `GET`, `POST` | `/api/users` | List users or create a user. |
 | `GET` | `/api/users/{id}` | Get one user. |
 | `POST` | `/api/users/{id}/approve` | Approve a verified pending patient account. |

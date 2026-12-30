@@ -14,8 +14,10 @@ import {
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
-  const token = searchParams.get('token') ?? '';
+  const initialEmail = searchParams.get('email') ?? '';
 
+  const [email, setEmail] = useState(initialEmail);
+  const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -28,8 +30,13 @@ function ResetPasswordForm() {
     setMessage('');
     setError('');
 
-    if (!/^[a-f0-9]{64}$/i.test(token)) {
-      setError('This password reset link is invalid or incomplete.');
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setError('Enter the email address that received the reset code.');
+      return;
+    }
+
+    if (!/^\d{6}$/.test(code.trim())) {
+      setError('Enter the 6-digit code from your email.');
       return;
     }
 
@@ -49,7 +56,11 @@ function ResetPasswordForm() {
       const response = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, password }),
+        body: JSON.stringify({
+          email: email.trim(),
+          code: code.trim(),
+          password,
+        }),
       });
 
       const result = await response.json().catch(() => null);
@@ -64,6 +75,7 @@ function ResetPasswordForm() {
         result?.data?.message || 'Your password has been reset successfully.',
       );
       setCompleted(true);
+      setCode('');
       setPassword('');
       setConfirmPassword('');
     } catch (err) {
@@ -82,14 +94,14 @@ function ResetPasswordForm() {
       plate="Credential recovery · 02"
       title={
         <>
-          Set a new <em className="text-pine italic">password</em>.
+          Confirm and set a new <em className="text-pine italic">password</em>.
         </>
       }
-      description="Choose a password between 12 and 128 characters. Completing this step replaces the previous credential immediately."
-      asideNote="A reset link is single-use and expires. The new credential is verified on the next request and never shown again."
+      description="Enter the 6-digit code sent to your email, then choose a password between 12 and 128 characters. Completing this step replaces the previous credential immediately."
+      asideNote="The code proves you own the email address on this account. It is single-use, expires after 15 minutes and is never shown again."
       footer={
         <>
-          Need a fresh link?{' '}
+          Need a fresh code?{' '}
           <Link href="/forgot-password" className={authLinkClass}>
             Request another
           </Link>
@@ -97,18 +109,50 @@ function ResetPasswordForm() {
         </>
       }
     >
-      {!token ? (
-        <p
-          role="alert"
-          className={`${authNoticeClass} border-danger-border bg-danger-soft text-danger mb-5`}
-        >
-          No reset token was found in this link. Open the latest reset email or
-          request another link.
-        </p>
-      ) : null}
-
       {!completed ? (
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          <div>
+            <label htmlFor="email" className={authLabelClass}>
+              Email address
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              disabled={loading}
+              placeholder="you@example.com"
+              className={authFieldClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="code" className={authLabelClass}>
+              6-digit reset code
+            </label>
+            <input
+              id="code"
+              name="code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              pattern="\d{6}"
+              maxLength={6}
+              value={code}
+              onChange={(event) =>
+                setCode(event.target.value.replace(/\D/g, '').slice(0, 6))
+              }
+              disabled={loading}
+              placeholder="000000"
+              className={`${authFieldClass} tracking-[0.32em]`}
+            />
+          </div>
+
           <div>
             <label htmlFor="password" className={authLabelClass}>
               New password
@@ -122,7 +166,7 @@ function ResetPasswordForm() {
               maxLength={128}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              disabled={loading || !token}
+              disabled={loading}
               placeholder="12 characters minimum"
               className={authFieldClass}
             />
@@ -140,7 +184,7 @@ function ResetPasswordForm() {
               maxLength={128}
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              disabled={loading || !token}
+              disabled={loading}
               placeholder="Re-enter your new password"
               className={authFieldClass}
             />
@@ -155,11 +199,7 @@ function ResetPasswordForm() {
             </p>
           ) : null}
 
-          <button
-            type="submit"
-            disabled={loading || !token}
-            className={authButtonClass}
-          >
+          <button type="submit" disabled={loading} className={authButtonClass}>
             {loading ? 'Updating credential…' : 'Reset password'}
           </button>
         </form>

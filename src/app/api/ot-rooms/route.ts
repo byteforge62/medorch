@@ -3,6 +3,7 @@ import { getRequestId } from "@/server/api/request-id";
 import { apiError, apiSuccess } from "@/server/api/response";
 import { readJsonBody } from "@/server/api/validation";
 import { getOTRooms, createOTRoom } from "@/server/services/ot-room.service";
+import { getDoctorDepartmentId } from "@/server/services/doctor.service";
 import { createOTRoomSchema } from "@/server/validation/ot-room.validation";
 
 export async function GET(request: Request) {
@@ -16,6 +17,18 @@ export async function GET(request: Request) {
 
     if (!session) {
       return response;
+    }
+
+    if (session.user.role === "DOCTOR") {
+      const departmentId = await getDoctorDepartmentId(session.user.id);
+
+      if (!departmentId) {
+        return apiSuccess([], 200);
+      }
+
+      const otRooms = await getOTRooms(departmentId);
+
+      return apiSuccess(otRooms, 200);
     }
 
     const otRooms = await getOTRooms();

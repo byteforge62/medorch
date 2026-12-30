@@ -49,11 +49,11 @@ export const helpPages: DocPage[] = [
       {
         type: 'heading',
         level: 3,
-        text: 'My password reset link is invalid or expired',
+        text: 'My password reset code is invalid or expired',
       },
       {
         type: 'paragraph',
-        text: 'Reset tokens are single-use and expire after 15 minutes. Request a new link at `/forgot-password`. The page always gives the same neutral response, so the message alone does not confirm whether an account exists.',
+        text: 'Reset codes are single-use and expire after 15 minutes. Request a new code at `/forgot-password`. The page always gives the same neutral response, so the message alone does not confirm whether an account exists. Enter the newest 6-digit code from your email together with your email address on `/reset-password`.',
       },
       {
         type: 'heading',

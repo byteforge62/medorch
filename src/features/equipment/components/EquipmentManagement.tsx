@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EQUIPMENT_STATUS } from '@/lib/operational-status';
 
@@ -129,6 +130,15 @@ export function EquipmentManagement() {
   const [form, setForm] = useState<EquipmentForm>(EMPTY_FORM);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useAutoRefresh(() => {
+    void apiClient
+      .get<Equipment[]>('/api/equipment')
+      .then((response) => setEquipment(response ?? []))
+      .catch(() => {
+        // Keep the last good register on screen
+      });
+  });
 
   useEffect(() => {
     if (!isAdmin) return;

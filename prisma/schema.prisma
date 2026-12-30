@@ -405,6 +405,10 @@ model UserPreference {
   reduceMotion         Boolean         @default(false)
   showIdentityInHeader Boolean         @default(true)
   showAlertPreviews    Boolean         @default(true)
+  compactSidebar       Boolean         @default(false)
+  highContrast         Boolean         @default(false)
+  clock24Hour          Boolean         @default(true)
+  showClockSeconds     Boolean         @default(true)
   createdAt            DateTime        @default(now())
   updatedAt            DateTime        @updatedAt
 

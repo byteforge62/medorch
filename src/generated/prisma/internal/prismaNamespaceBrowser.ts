@@ -307,6 +307,10 @@ export const UserPreferenceScalarFieldEnum = {
   reduceMotion: 'reduceMotion',
   showIdentityInHeader: 'showIdentityInHeader',
   showAlertPreviews: 'showAlertPreviews',
+  compactSidebar: 'compactSidebar',
+  highContrast: 'highContrast',
+  clock24Hour: 'clock24Hour',
+  showClockSeconds: 'showClockSeconds',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

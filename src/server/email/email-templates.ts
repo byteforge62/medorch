@@ -61,6 +61,8 @@ type LayoutInput = {
   paragraphs: readonly string[];
   ctaLabel: string;
   ctaUrl: string;
+  code?: string;
+  codeLabel?: string;
   expiryMinutes: number;
   expiryNote: string;
   securityNote: string;
@@ -75,6 +77,8 @@ function layout({
   paragraphs,
   ctaLabel,
   ctaUrl,
+  code,
+  codeLabel = "Verification code",
   expiryMinutes,
   expiryNote,
   securityNote,
@@ -86,6 +90,18 @@ function layout({
         `<p style="margin:14px 0 0;font-family:${font};font-size:14px;line-height:1.7;color:${palette.inkSecondary};">${escapeHtml(paragraph)}</p>`,
     )
     .join("");
+
+  const codeBlock = code
+    ? `
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 0;">
+                <tr>
+                  <td align="center" style="background-color:${palette.paper};border:1px solid ${palette.rule};border-radius:14px;padding:20px 16px;">
+                    <p style="margin:0;font-family:${font};font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:${palette.inkMuted};">${escapeHtml(codeLabel)}</p>
+                    <p style="margin:10px 0 0;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:34px;font-weight:700;letter-spacing:0.32em;color:${palette.ink};">${escapeHtml(code)}</p>
+                  </td>
+                </tr>
+              </table>`
+    : "";
 
   return `<!doctype html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
@@ -152,6 +168,7 @@ function layout({
               <h1 class="email-heading" style="margin:12px 0 0;font-family:${font};font-size:28px;line-height:1.14;font-weight:800;letter-spacing:-0.035em;color:${palette.ink};">${escapeHtml(heading)}</h1>
               <p style="margin:22px 0 0;font-family:${font};font-size:15px;line-height:1.7;color:${palette.ink};">${escapeHtml(greeting)}</p>
               ${bodyCopy}
+              ${codeBlock}
 
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;">
                 <tr>
@@ -167,7 +184,7 @@ function layout({
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 0;background-color:${palette.paper};border-left:3px solid ${palette.teal};border-radius:0 10px 10px 0;">
                 <tr>
                   <td style="padding:15px 16px;">
-                    <p style="margin:0;font-family:${font};font-size:12px;font-weight:700;line-height:1.5;color:${palette.ink};">This link expires in ${expiryMinutes} minutes.</p>
+                    <p style="margin:0;font-family:${font};font-size:12px;font-weight:700;line-height:1.5;color:${palette.ink};">This ${code ? "code" : "link"} expires in ${expiryMinutes} minutes.</p>
                     <p style="margin:6px 0 0;font-family:${font};font-size:12px;line-height:1.6;color:${palette.inkSecondary};">${escapeHtml(expiryNote)}</p>
                   </td>
                 </tr>
@@ -246,27 +263,31 @@ export function verificationEmail({
 
 export function passwordResetEmail({
   name,
+  code,
   url,
   expiryMinutes,
 }: {
   name: string;
+  code: string;
   url: string;
   expiryMinutes: number;
 }): BrandedEmail {
-  const subject = "Reset your MedOrch password";
+  const subject = "Your MedOrch password reset code";
 
   return {
     subject,
     html: layout({
-      preheader: `Reset your MedOrch password. This link expires in ${expiryMinutes} minutes.`,
+      preheader: `Your MedOrch password reset code is ${code}. It expires in ${expiryMinutes} minutes.`,
       title: subject,
       eyebrow: "Password reset",
       heading: "Reset your password",
       greeting: `Hello ${name},`,
       paragraphs: [
-        "We received a request to reset the password for your MedOrch account. Choose a new password using the button below.",
+        "We received a request to reset the password for your MedOrch account. Enter the code below on the reset page, then choose a new password. Only someone with access to this mailbox can read this code.",
       ],
-      ctaLabel: "Reset password",
+      code,
+      codeLabel: "Password reset code",
+      ctaLabel: "Enter reset code",
       ctaUrl: url,
       expiryMinutes,
       expiryNote:
@@ -278,9 +299,11 @@ export function passwordResetEmail({
       `Hello ${name},`,
       "",
       "We received a request to reset your MedOrch password.",
-      `Reset your password using this link: ${url}`,
+      `Your password reset code is: ${code}`,
       "",
-      `This link expires in ${expiryMinutes} minutes.`,
+      `Enter the code at: ${url}`,
+      "",
+      `This code expires in ${expiryMinutes} minutes.`,
       "If you did not request this reset, you can ignore this email.",
       "",
       "MedOrch Team",

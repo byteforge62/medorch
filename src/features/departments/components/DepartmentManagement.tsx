@@ -11,6 +11,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import {
   departmentBackgroundImage,
   departmentVisualFor,
@@ -139,6 +140,17 @@ export function DepartmentManagement({
       setLoading(false);
     }
   }, [loadDirectory]);
+
+  useAutoRefresh(() => {
+    void loadDirectory()
+      .then(({ departmentData, doctorData }) => {
+        setDepartments(departmentData);
+        setDoctors(doctorData);
+      })
+      .catch(() => {
+        // Keep the last good directory on screen
+      });
+  });
 
   useEffect(() => {
     let cancelled = false;

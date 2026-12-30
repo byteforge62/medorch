@@ -9,7 +9,13 @@ import { readJsonBody } from "@/server/api/validation";
 import { completePasswordReset } from "@/server/services/user.service";
 
 const resetPasswordSchema = z.object({
-  token: z.string().regex(/^[a-f0-9]{64}$/i),
+  email: z
+    .string()
+    .trim()
+    .email()
+    .max(254)
+    .transform((value) => value.toLowerCase()),
+  code: z.string().trim().regex(/^\d{6}$/),
   password: z.string().min(12).max(128),
 });
 
@@ -26,7 +32,7 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return apiError(
-        "Invalid reset link or password. Use a password between 12 and 128 characters.",
+        "Enter the 6-digit reset code from your email and a password between 12 and 128 characters.",
         400,
         undefined,
         requestId,
@@ -43,12 +49,12 @@ export async function POST(request: NextRequest) {
       .update(ipAddress)
       .digest("hex");
 
-    const tokenHash = createHash("sha256")
-      .update(parsed.data.token)
+    const emailHash = createHash("sha256")
+      .update(parsed.data.email)
       .digest("hex");
 
     const allowed = await recordVerificationEmailRequest(
-      tokenHash,
+      emailHash,
       ipHash,
       "PASSWORD_RESET_ATTEMPT",
     );
@@ -63,13 +69,14 @@ export async function POST(request: NextRequest) {
     }
 
     const result = await completePasswordReset(
-      parsed.data.token,
+      parsed.data.email,
+      parsed.data.code,
       parsed.data.password,
     );
 
     if (!result.reset) {
       return apiError(
-        "This password reset link is invalid, expired, or already used.",
+        "This password reset code is invalid, expired, or already used.",
         400,
         undefined,
         requestId,

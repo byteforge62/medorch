@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { apiClient, ApiClientError } from '@/lib/api/client';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -141,6 +142,15 @@ export function MyAppointments() {
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  useAutoRefresh(() => {
+    void apiClient
+      .get<PatientAppointmentsResponse>('/api/me/appointments')
+      .then((response) => setPatient(response))
+      .catch(() => {
+        // Keep the last good appointment list on screen
+      });
+  });
 
   useEffect(() => {
     let cancelled = false;

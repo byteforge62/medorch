@@ -3,9 +3,11 @@ import { authorizeApiPermission } from "@/server/api/auth";
 import { getRequestId } from "@/server/api/request-id";
 import { apiError, apiSuccess } from "@/server/api/response";
 import { getScheduleById, updateScheduleWithValidation, isScheduleAssignedToUser } from "@/server/services/schedule.service";
+import { getDoctorDepartmentId } from "@/server/services/doctor.service";
 import { scheduleIdSchema, updateScheduleSchema } from "@/server/validation/schedule.validation";
 import {
   canReadIndividualSchedule,
+  doctorCanAccessSchedule,
   redactScheduleDetailsForOT,
 } from "@/server/auth/schedule-access";
 type RouteContext = {
@@ -54,6 +56,21 @@ export async function GET(
         undefined,
         requestId,
       );
+    }
+
+    if (session.user.role === "DOCTOR") {
+      const departmentId = await getDoctorDepartmentId(session.user.id);
+
+      if (
+        !doctorCanAccessSchedule(schedule, session.user.id, departmentId)
+      ) {
+        return apiError(
+          "Schedule not found.",
+          404,
+          undefined,
+          requestId,
+        );
+      }
     }
 
     const isAssigned =
@@ -143,6 +160,23 @@ export async function PATCH(
         validation.error.flatten(),
         requestId,
       );
+    }
+
+    if (session.user.role === "DOCTOR") {
+      const existing = await getScheduleById(idValidation.data.id);
+      const departmentId = await getDoctorDepartmentId(session.user.id);
+
+      if (
+        !existing ||
+        !doctorCanAccessSchedule(existing, session.user.id, departmentId)
+      ) {
+        return apiError(
+          "Schedule not found.",
+          404,
+          undefined,
+          requestId,
+        );
+      }
     }
 
     const schedule = await updateScheduleWithValidation(

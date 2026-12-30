@@ -22,7 +22,7 @@ import {
   type IconProps,
 } from '@phosphor-icons/react';
 import type { UserRole } from '@/generated/prisma/client';
-import { Wordmark } from '@/components/shared/Brand';
+import { BrandMark, Wordmark } from '@/components/shared/Brand';
 import { usePreferences } from '@/providers/PreferencesProvider';
 
 /** Stable id shared with the Header toggle so `aria-controls` resolves. */
@@ -159,6 +159,7 @@ export function Sidebar({
   const pathname = usePathname();
   const { data: session } = useSession();
   const { preferences } = usePreferences();
+  const compact = preferences.compactSidebar;
   const role = roleOverride ?? ((session?.user?.role || 'PATIENT') as UserRole);
 
   const allowed = navItems.filter((item) => item.roles.includes(role));
@@ -181,22 +182,37 @@ export function Sidebar({
         id={PRIMARY_NAVIGATION_ID}
         data-app-sidebar
         aria-label="Primary navigation"
-        className={`fixed top-0 bottom-0 left-0 z-50 flex w-[17rem] flex-col overflow-hidden bg-rail text-white transition-transform duration-300 ease-[cubic-bezier(0.22,0.75,0.2,1)] lg:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed top-0 bottom-0 left-0 z-50 flex w-[17rem] flex-col overflow-hidden bg-rail text-white transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,0.75,0.2,1)] lg:translate-x-0 ${
+          compact ? 'lg:w-[5rem]' : 'lg:w-[17rem]'
+        } ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 right-0 w-px bg-white/10"
         />
 
-        <div className="relative flex h-[5.6rem] shrink-0 items-center justify-between px-5">
-          <Wordmark
-            href="/dashboard"
-            tone="chalk"
-            size="lg"
-            subtitle="Theatre operations"
-          />
+        <div
+          className={`relative flex h-[5.6rem] shrink-0 items-center justify-between px-5 ${
+            compact ? 'lg:justify-center lg:px-2' : ''
+          }`}
+        >
+          <span className={compact ? 'lg:hidden' : undefined}>
+            <Wordmark
+              href="/dashboard"
+              tone="chalk"
+              size="lg"
+              subtitle="Theatre operations"
+            />
+          </span>
+          {compact ? (
+            <Link
+              href="/dashboard"
+              aria-label="MedOrch dashboard"
+              className="hidden lg:inline-flex"
+            >
+              <BrandMark className="h-9 w-9" />
+            </Link>
+          ) : null}
 
                       <button
               type="button"
@@ -215,7 +231,11 @@ export function Sidebar({
 
             return (
               <div key={group} className="mb-5">
-                <p className="mb-2 px-3 text-[11px] font-medium text-white/45">
+                <p
+                  className={`mb-2 px-3 text-[11px] font-medium text-white/45 ${
+                    compact ? 'lg:hidden' : ''
+                  }`}
+                >
                   {groupLabels[group]}
                 </p>
 
@@ -229,8 +249,12 @@ export function Sidebar({
                         <Link
                           href={item.href}
                           onClick={onClose}
+                          title={item.name}
+                          aria-label={item.name}
                           aria-current={active ? 'page' : undefined}
                           className={`group relative flex h-10 items-center gap-3 rounded-[11px] px-3 transition-colors duration-200 ${
+                            compact ? 'lg:justify-center lg:gap-0 lg:px-0' : ''
+                          } ${
                             active
                               ? 'bg-white/[0.08] text-white ring-1 ring-inset ring-white/10'
                               : 'text-white/62 hover:bg-[var(--nav-hover-bg)] hover:text-white'
@@ -239,7 +263,9 @@ export function Sidebar({
                           {active ? (
                             <span
                               aria-hidden="true"
-                              className="bg-brand-lavender absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-full"
+                              className={`bg-brand-lavender absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-full ${
+                                compact ? 'lg:hidden' : ''
+                              }`}
                             />
                           ) : null}
                           <IconComponent
@@ -252,11 +278,20 @@ export function Sidebar({
                             }
                             aria-hidden="true"
                           />
-                          <span className={`min-w-0 flex-1 truncate text-[13px] ${active ? 'font-semibold' : 'font-medium'}`}>
+                          <span
+                            className={`min-w-0 flex-1 truncate text-[13px] ${
+                              active ? 'font-semibold' : 'font-medium'
+                            } ${compact ? 'lg:hidden' : ''}`}
+                          >
                             {item.name}
                           </span>
                           {active ? (
-                            <span className="bg-[#5EEAD4] h-1 w-1 rounded-full" aria-hidden="true" />
+                            <span
+                              className={`bg-[#5EEAD4] h-1 w-1 rounded-full ${
+                                compact ? 'lg:hidden' : ''
+                              }`}
+                              aria-hidden="true"
+                            />
                           ) : null}
                         </Link>
                       </li>
@@ -270,14 +305,18 @@ export function Sidebar({
 
         <div className="relative shrink-0 border-t border-white/10 px-4 py-4">
           {preferences.showIdentityInHeader ? (
-            <div className="flex items-center gap-3">
+            <div
+              className={`flex items-center gap-3 ${
+                compact ? 'lg:justify-center' : ''
+              }`}
+            >
               <span
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-[11px] font-semibold text-white/85"
                 aria-hidden="true"
               >
                 {initialsOf(session?.user?.name)}
               </span>
-              <span className="min-w-0">
+              <span className={`min-w-0 ${compact ? 'lg:hidden' : ''}`}>
                 <span className="block truncate text-[12.5px] font-semibold text-white/90">
                   {session?.user?.name ?? 'Signed in'}
                 </span>
@@ -287,7 +326,11 @@ export function Sidebar({
               </span>
             </div>
           ) : (
-            <span className="block truncate text-[12px] font-medium text-white/60">
+            <span
+              className={`block truncate text-[12px] font-medium text-white/60 ${
+                compact ? 'lg:hidden' : ''
+              }`}
+            >
               Signed in
             </span>
           )}

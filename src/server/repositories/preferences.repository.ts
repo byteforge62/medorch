@@ -7,6 +7,10 @@ const preferenceSelect = {
   reduceMotion: true,
   showIdentityInHeader: true,
   showAlertPreviews: true,
+  compactSidebar: true,
+  highContrast: true,
+  clock24Hour: true,
+  showClockSeconds: true,
 } as const;
 
 type PreferenceRow = {
@@ -14,6 +18,10 @@ type PreferenceRow = {
   reduceMotion: boolean;
   showIdentityInHeader: boolean;
   showAlertPreviews: boolean;
+  compactSidebar: boolean;
+  highContrast: boolean;
+  clock24Hour: boolean;
+  showClockSeconds: boolean;
 };
 
 export async function findUserPreferences(

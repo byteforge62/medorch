@@ -3,8 +3,8 @@ import { findOTRoomById, findOTRooms, createOTRoom as createOTRoomRecord, update
 import type { OTRoomStatus } from "@/generated/prisma/client";
 import { recordAudit } from "@/server/services/audit.service";
 
-export async function getOTRooms() {
-  return findOTRooms();
+export async function getOTRooms(departmentId?: string) {
+  return findOTRooms(departmentId);
 }
 
 export async function getOTRoomById(id: string) {

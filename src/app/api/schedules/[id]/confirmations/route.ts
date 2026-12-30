@@ -4,6 +4,7 @@ import { apiError, apiSuccess } from "@/server/api/response";
 import { readJsonBody } from "@/server/api/validation";
 import {
   ConfirmationCooldownError,
+  ConfirmationOverlapError,
   respondToScheduleConfirmation,
 } from "@/server/services/confirmations.service";
 import {
@@ -74,6 +75,30 @@ export async function POST(request: Request, { params }: RouteContext) {
       `[${requestId}] POST /api/schedules/[id]/confirmations error:`,
       error,
     );
+
+    if (error instanceof ConfirmationOverlapError) {
+      const slot = (value: Date) =>
+        new Intl.DateTimeFormat("en-IN", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        }).format(value);
+      const conflicts = error.conflicts.map((conflict) => ({
+        id: conflict.id,
+        procedure: conflict.procedure,
+        startTime: conflict.startTime.toISOString(),
+        endTime: conflict.endTime.toISOString(),
+        slot: slot(conflict.startTime),
+      }));
+
+      return apiError(
+        `This case overlaps your accepted schedule ${conflicts
+          .map((conflict) => `"${conflict.procedure}" at ${conflict.slot}`)
+          .join(", ")}. You cannot confirm overlapping cases. Mark this case unavailable or ask the admin team to reschedule it.`,
+        409,
+        { conflicts },
+        requestId,
+      );
+    }
 
     if (error instanceof ConfirmationCooldownError) {
       return apiError(

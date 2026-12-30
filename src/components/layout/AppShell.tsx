@@ -28,6 +28,7 @@ export function AppShell({
       data-app-shell="cobalt"
       data-theme={themeAttribute(preferences.theme)}
       data-reduce-motion={preferences.reduceMotion ? 'true' : 'false'}
+      data-contrast={preferences.highContrast ? 'high' : 'standard'}
       className="bg-paper text-ink min-h-screen"
     >
       <Sidebar
@@ -36,7 +37,11 @@ export function AppShell({
         role={role}
       />
 
-      <div className="relative min-h-screen lg:pl-[17rem]">
+      <div
+        className={`relative min-h-screen transition-[padding] duration-300 ${
+          preferences.compactSidebar ? 'lg:pl-[5rem]' : 'lg:pl-[17rem]'
+        }`}
+      >
         <Header
           onToggleSidebar={() => setSidebarOpen((open) => !open)}
           sidebarOpen={sidebarOpen}

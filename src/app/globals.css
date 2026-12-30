@@ -1227,6 +1227,51 @@
 }
 
 /*======================================================================
+  High contrast preference
+  ----------------------------------------------------------------------
+  Strengthens lines and secondary text on the same token contract, so every
+  screen follows the choice. Dark values are repeated for explicit dark and
+  device-following (system) themes.
+====================================================================== */
+[data-contrast='high'] {
+  --ink-secondary: #1e293b;
+  --ink-muted: #334155;
+  --ink-subtle: #475569;
+  --rule: #94a3b8;
+  --rule-soft: #cbd5e1;
+  --rule-strong: #64748b;
+  --border-line: #94a3b8;
+  --surface-border: #94a3b8;
+}
+[data-theme='dark'][data-contrast='high'] {
+  --ink: #ffffff;
+  --ink-secondary: #e2e8f0;
+  --ink-muted: #cbd5e1;
+  --ink-subtle: #cbd5e1;
+  --rule: #94a3b8;
+  --rule-soft: #64748b;
+  --rule-strong: #cbd5e1;
+  --border-line: #94a3b8;
+  --surface-border: #94a3b8;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'][data-contrast='high'] {
+    --ink: #ffffff;
+    --ink-secondary: #e2e8f0;
+    --ink-muted: #cbd5e1;
+    --ink-subtle: #cbd5e1;
+    --rule: #94a3b8;
+    --rule-soft: #64748b;
+    --rule-strong: #cbd5e1;
+    --border-line: #94a3b8;
+    --surface-border: #94a3b8;
+  }
+}
+[data-contrast='high'] :focus-visible {
+  outline-width: 3px;
+}
+
+/*======================================================================
   DESIGN SYSTEM v2 — tokens for the landing playground
   ======================================================================
   Additive only. Nothing above this block is altered, so every existing

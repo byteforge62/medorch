@@ -14,6 +14,7 @@ import {
   UserPlus,
 } from '@phosphor-icons/react';
 import { apiClient, ApiClientError } from '@/lib/api/client';
+import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
@@ -139,6 +140,15 @@ export function PatientRegistry() {
   const [formError, setFormError] = useState('');
   const [form, setForm] = useState<PatientFormData>(EMPTY_PATIENT_FORM);
   const toast = useToast();
+
+  useAutoRefresh(() => {
+    void apiClient
+      .get<Patient[]>('/api/patients')
+      .then((response) => setPatients(response ?? []))
+      .catch(() => {
+        // Keep the last good registry on screen
+      });
+  });
 
   useEffect(() => {
     let cancelled = false;

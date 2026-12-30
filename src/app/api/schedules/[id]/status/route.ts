@@ -3,8 +3,11 @@ import { authorizeApiPermission } from "@/server/api/auth";
 import { getRequestId } from "@/server/api/request-id";
 import { apiError, apiSuccess } from "@/server/api/response";
 import {
+  getScheduleById,
   updateScheduleStatusById,
 } from "@/server/services/schedule.service";
+import { getDoctorDepartmentId } from "@/server/services/doctor.service";
+import { doctorCanAccessSchedule } from "@/server/auth/schedule-access";
 import {
   scheduleIdSchema,
   updateScheduleStatusSchema,
@@ -67,6 +70,23 @@ export async function PATCH(
         validation.error.flatten(),
         requestId,
       );
+    }
+
+    if (session.user.role === "DOCTOR") {
+      const existing = await getScheduleById(idValidation.data.id);
+      const departmentId = await getDoctorDepartmentId(session.user.id);
+
+      if (
+        !existing ||
+        !doctorCanAccessSchedule(existing, session.user.id, departmentId)
+      ) {
+        return apiError(
+          "Schedule not found.",
+          404,
+          undefined,
+          requestId,
+        );
+      }
     }
 
     const schedule = await updateScheduleStatusById(

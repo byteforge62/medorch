@@ -29,12 +29,18 @@ import {
 import { recordAudit } from "@/server/services/audit.service";
 import { isScheduleStatusTransitionAllowed } from "@/server/auth/schedule-access";
 
-export async function getSchedules() {
-  return findSchedules();
+export async function getSchedules(options?: {
+  surgeonId?: string;
+  departmentId?: string;
+}) {
+  return findSchedules(options);
 }
 
-export async function getSchedulesForSurgeon(userId: string) {
-  return findSchedulesForSurgeon(userId);
+export async function getSchedulesForSurgeon(
+  userId: string,
+  departmentId?: string,
+) {
+  return findSchedulesForSurgeon(userId, departmentId);
 }
 
 export async function getSchedulesForStaff(userId: string) {

@@ -38,6 +38,7 @@ export async function findScheduleForConfirmation(scheduleId: string) {
       endTime: true,
       status: true,
       surgeonId: true,
+      departmentId: true,
       staff: {
         select: {
           userId: true,
@@ -140,6 +141,46 @@ export async function writeConfirmationResponse(input: {
     }
 
     return confirmation;
+  });
+}
+
+// Another case this person already accepted that shares the same time window
+export async function findAcceptedOverlappingSchedules(input: {
+  scheduleId: string;
+  userId: string;
+  startTime: Date;
+  endTime: Date;
+}) {
+  return prisma.schedule.findMany({
+    where: {
+      id: { not: input.scheduleId },
+      startTime: { lt: input.endTime },
+      endTime: { gt: input.startTime },
+      status: { notIn: ["CANCELLED", "COMPLETED"] },
+      OR: [
+        { surgeonId: input.userId },
+        { staff: { some: { userId: input.userId } } },
+      ],
+      AND: [
+        {
+          OR: [
+            { status: { in: ["CONFIRMED", "IN_PROGRESS"] } },
+            {
+              confirmations: {
+                some: { userId: input.userId, status: "CONFIRMED" },
+              },
+            },
+          ],
+        },
+      ],
+    },
+    select: {
+      id: true,
+      procedure: true,
+      startTime: true,
+      endTime: true,
+    },
+    orderBy: { startTime: "asc" },
   });
 }
 

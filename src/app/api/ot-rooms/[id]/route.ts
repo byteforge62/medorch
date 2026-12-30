@@ -3,6 +3,7 @@ import { getRequestId } from "@/server/api/request-id";
 import { apiError, apiSuccess } from "@/server/api/response";
 import { readJsonBody } from "@/server/api/validation";
 import { getOTRoomById, updateOTRoomById } from "@/server/services/ot-room.service";
+import { getDoctorDepartmentId } from "@/server/services/doctor.service";
 import { otRoomIdSchema, updateOTRoomSchema } from "@/server/validation/ot-room.validation";
 
 type RouteContext = {
@@ -49,6 +50,19 @@ export async function GET(
         undefined,
         requestId,
       );
+    }
+
+    if (session.user.role === "DOCTOR") {
+      const departmentId = await getDoctorDepartmentId(session.user.id);
+
+      if (!departmentId || otRoom.departmentId !== departmentId) {
+        return apiError(
+          "OT room not found.",
+          404,
+          undefined,
+          requestId,
+        );
+      }
     }
 
     return apiSuccess(otRoom, 200);

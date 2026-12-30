@@ -3,6 +3,7 @@ import { authorizeApiPermission } from "@/server/api/auth";
 import { getRequestId } from "@/server/api/request-id";
 import { apiError, apiSuccess } from "@/server/api/response";
 import { getSchedules, createScheduleWithValidation, getSchedulesForStaff } from "@/server/services/schedule.service";
+import { getDoctorDepartmentId } from "@/server/services/doctor.service";
 import { createScheduleSchema } from "@/server/validation/schedule.validation";
 
 export async function GET(request: Request) {
@@ -26,6 +27,22 @@ export async function GET(request: Request) {
         ...schedule,
         clinicalNotes: null,
       }));
+
+      return apiSuccess(schedules, 200);
+    }
+
+    // A doctor only sees their own cases inside their own department
+    if (session.user.role === "DOCTOR") {
+      const departmentId = await getDoctorDepartmentId(session.user.id);
+
+      if (!departmentId) {
+        return apiSuccess([], 200);
+      }
+
+      const schedules = await getSchedules({
+        surgeonId: session.user.id,
+        departmentId,
+      });
 
       return apiSuccess(schedules, 200);
     }
