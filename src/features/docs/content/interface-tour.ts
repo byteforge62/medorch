@@ -7,7 +7,7 @@ export const interfaceTourPages: DocPage[] = [
     title: 'Workspace & interface tour',
     description:
       'A walkthrough of every main page, sidebar destination, dashboard widget and header control, with guidance on when to use each one.',
-    keywords: ['navigation', 'sidebar', 'dashboard', 'pages', 'layout', 'header', 'settings'],
+    keywords: ['navigation', 'sidebar', 'dashboard', 'pages', 'layout', 'header', 'settings', 'theme', 'online consultation'],
     blocks: [
       {
         type: 'heading',
@@ -106,6 +106,12 @@ export const interfaceTourPages: DocPage[] = [
             'Filter and read the chronological ledger of who changed what and when.',
           ],
           [
+            '**Settings**',
+            '`/settings`',
+            'All roles',
+            'Change theme, motion, layout, contrast, clock, privacy and your own password.',
+          ],
+          [
             '**Documentation**',
             '`/docs`',
             'All roles',
@@ -174,7 +180,7 @@ export const interfaceTourPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'The doctor dashboard is the personal day plan. It shows your clinician strip (specialisation, department, licence and contact), metrics for open cases, in-theatre cases, priority cases and completed cases, a **next case** focus panel, and a run sheet ordered by time with finished cases moved to the foot.',
+        text: 'The doctor dashboard is the personal day plan. It shows your clinician strip (specialisation, department, licence and contact), metrics for open cases, in-theatre cases, priority cases and completed cases, a **next case** focus panel, a run sheet ordered by time with finished cases moved to the foot, an **Online consultancy** panel with the **Available / Paused** switch, and notifications.',
       },
       {
         type: 'heading',
@@ -201,7 +207,7 @@ export const interfaceTourPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'The patient dashboard greets you, shows a next-appointment card with date block, procedure, time, department, theatre and status, lists later upcoming and read past appointments, and shows notifications with mark-read controls. An account strip explains that clinical notes and contact details are not exposed by the portal.',
+        text: 'The patient dashboard greets you, shows a next-appointment card with date block, procedure, time, department, theatre and status, **Before your visit** and **After your visit** notes from the doctor, later upcoming and past appointments, an **Online consultation** panel to request a remote consultation, a **Your prescriptions** panel, notifications with mark-read controls, and your record summary.',
       },
       {
         type: 'heading',
@@ -239,7 +245,7 @@ export const interfaceTourPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: '`/schedules/{id}` is the full record for one case: header identity, **Case facts**, restricted **Clinical notes** (ADMIN and DOCTOR only), authored **Case notes**, **Case controls** for edit and status actions, **Theatre team** and **Equipment**. Use it whenever you need to change case detail or manage allocations.',
+        text: '`/schedules/{id}` is the full record for one case: header identity, **Case facts**, restricted **Clinical notes** (ADMIN and DOCTOR only), authored **Case notes**, **Patient instructions** (before and after visit notes for the patient), **Prescription** (for ADMIN and DOCTOR), **Case controls** for edit and status actions, **Theatre team** and **Equipment**. Use it whenever you need to change case detail or manage allocations.',
       },
       {
         type: 'heading',
@@ -284,7 +290,7 @@ export const interfaceTourPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'The product uses one light theme — Clinical Cobalt and Bio-Teal — across the landing page, sign-in screens and workspace. There is no settings page, theme selector or per-user appearance preference. The documentation portal uses the same colour and type tokens.',
+        text: 'Open **Settings** (`/settings`) to pick the theme: **Light**, **Dark** or **Device** (follow the computer setting). The selected theme uses one set of colour variables across the landing page, sign-in screens, workspace, documentation and Settings page itself. Settings also holds reduce motion, compact sidebar, high contrast, 24-hour clock, clock seconds, identity and notification preview options, and the password form. Changes save with one **Save changes** button and follow your account on every device. See [Settings & preferences](/docs/settings).',
       },
       {
         type: 'heading',

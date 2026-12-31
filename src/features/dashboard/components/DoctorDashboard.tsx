@@ -176,6 +176,10 @@ export function DoctorDashboard({ userName }: { userName: string }) {
   const [busyAlertId, setBusyAlertId] = useState<string | null>(null);
   const [alertActionError, setAlertActionError] = useState('');
   const [consultancies, setConsultancies] = useState<DoctorConsultancy[]>([]);
+  const [consultAvailability, setConsultAvailability] = useState<
+    boolean | null
+  >(null);
+  const [availabilitySaving, setAvailabilitySaving] = useState(false);
   const [consultSavingId, setConsultSavingId] = useState<string | null>(null);
   const [consultDraft, setConsultDraft] = useState<
     Record<string, { scheduledAt: string; meetingUrl: string }>
@@ -319,6 +323,56 @@ export function DoctorDashboard({ userName }: { userName: string }) {
       cancelled = true;
     };
   }, [reloadKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadAvailability() {
+      try {
+        const data = await apiClient.get<{ available: boolean }>(
+          '/api/me/consultancy-availability',
+        );
+        if (!cancelled) {
+          setConsultAvailability(Boolean(data?.available));
+        }
+      } catch {
+        // Keep the last known availability on screen
+      }
+    }
+
+    void loadAvailability();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
+  async function toggleConsultAvailability() {
+    if (consultAvailability === null) return;
+
+    setAvailabilitySaving(true);
+
+    try {
+      const data = await apiClient.patch<{ available: boolean }>(
+        '/api/me/consultancy-availability',
+        { available: !consultAvailability },
+      );
+      setConsultAvailability(Boolean(data?.available));
+      toast.success(
+        data?.available
+          ? 'You are available for online consultations.'
+          : 'Online consultation requests are paused.',
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Could not change your availability.',
+      );
+    } finally {
+      setAvailabilitySaving(false);
+    }
+  }
 
   async function updateConsultancy(
     id: string,
@@ -769,11 +823,50 @@ export function DoctorDashboard({ userName }: { userName: string }) {
               and a video link, or decline.
             </p>
           </div>
-          <span className="text-ink-subtle font-mono text-[10px] tracking-[0.12em] uppercase">
-            {consultancies.filter((item) => item.status === 'REQUESTED').length}{' '}
-            pending
-          </span>
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            <span className="text-ink-subtle font-mono text-[10px] tracking-[0.12em] uppercase">
+              {consultancies.filter((item) => item.status === 'REQUESTED').length}{' '}
+              pending
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={consultAvailability === true}
+              aria-label="Available for online consultations"
+              disabled={consultAvailability === null || availabilitySaving}
+              onClick={() => void toggleConsultAvailability()}
+              className="inline-flex items-center gap-2 text-[11.5px] font-semibold disabled:opacity-60"
+            >
+              <span className="text-ink-secondary">
+                {consultAvailability === null
+                  ? 'Checking…'
+                  : consultAvailability
+                    ? 'Available'
+                    : 'Paused'}
+              </span>
+              <span
+                aria-hidden="true"
+                className={`relative h-5 w-9 rounded-full transition-colors ${
+                  consultAvailability ? 'bg-success' : 'bg-surface-muted'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                    consultAvailability ? 'translate-x-4' : ''
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
         </div>
+
+        {consultAvailability === false ? (
+          <p className="border-border bg-surface-subtle text-ink-secondary border-b px-4 py-2.5 text-[11.5px] sm:px-5">
+            You are paused. Patients cannot see you in the doctor list and new
+            online consultation requests are rejected. Turn the switch on when
+            you are free.
+          </p>
+        ) : null}
 
         {consultancies.length === 0 ? (
           <p className="text-foreground-muted px-4 py-5 text-[12px] sm:px-5">

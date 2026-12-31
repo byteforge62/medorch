@@ -6,6 +6,7 @@ import {
   findConsultancies,
   findConsultanciesForPatientUserId,
   findConsultancyById,
+  findDoctorConsultancyAvailability,
   findDoctorUserForConsultancy,
   findInstructionsForPatientUserId,
   findInstructionsForSchedule,
@@ -15,6 +16,7 @@ import {
   findPrescriptionsForPatientUserId,
   findPrescriptionsForSchedule,
   findScheduleCareContext,
+  setDoctorConsultancyAvailability,
   updateConsultancyRecord,
   updatePrescriptionStatusRecord,
   upsertPatientInstruction,
@@ -227,6 +229,10 @@ export async function requestOnlineConsultancy(
     throw new Error("DOCTOR_INACTIVE");
   }
 
+  if (!doctor.doctorProfile.onlineConsultancyAvailable) {
+    throw new Error("DOCTOR_UNAVAILABLE");
+  }
+
   const consultancy = await createConsultancyRecord({
     patientId: patient.id,
     doctorId: doctor.id,
@@ -398,4 +404,29 @@ export async function getPortalDoctors() {
     specialization: doctor.specialization,
     department: doctor.department?.name ?? null,
   }));
+}
+
+export async function getMyConsultancyAvailability(userId: string) {
+  const profile = await findDoctorConsultancyAvailability(userId);
+
+  if (!profile) {
+    throw new Error("DOCTOR_PROFILE_NOT_FOUND");
+  }
+
+  return { available: profile.onlineConsultancyAvailable };
+}
+
+export async function setMyConsultancyAvailability(
+  userId: string,
+  available: boolean,
+) {
+  const profile = await findDoctorConsultancyAvailability(userId);
+
+  if (!profile) {
+    throw new Error("DOCTOR_PROFILE_NOT_FOUND");
+  }
+
+  const updated = await setDoctorConsultancyAvailability(userId, available);
+
+  return { available: updated.onlineConsultancyAvailable };
 }

@@ -7,7 +7,7 @@ export const accountPages: DocPage[] = [
     title: 'Account, privacy & settings',
     description:
       'How accounts are created, verified and approved, how sessions and passwords are protected, how data is scoped, and which settings exist.',
-    keywords: ['account', 'privacy', 'security', 'settings', 'password', 'session', 'email', 'role', 'approval'],
+    keywords: ['account', 'privacy', 'security', 'settings', 'password', 'session', 'email', 'role', 'approval', 'theme', 'dark mode', 'preferences'],
     blocks: [
       {
         type: 'heading',
@@ -84,8 +84,8 @@ export const accountPages: DocPage[] = [
       {
         type: 'callout',
         tone: 'warning',
-        title: 'No password change while signed in',
-        body: 'There is no change-password screen, no self-service profile editing, no email change and no multi-factor authentication. Use the forgot-password flow to set a new password.',
+        title: 'Changing your password',
+        body: 'Signed-in users change their own password in the **Password** panel on **Settings** (`/settings`). A successful change signs out every device, including the current one. There is still no self-service name, email or phone editing and no multi-factor authentication. Use the forgot-password flow when you do not know the current password.',
       },
       {
         type: 'heading',
@@ -118,7 +118,7 @@ export const accountPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'MedOrch has **no user-facing settings module**. There is no `/settings` route, no preference screen, no theme switch and no administrator configuration form. The product has one light theme (Clinical Cobalt and Bio-Teal), with no dark mode or high-contrast variant.',
+        text: 'Every signed-in user has a **Settings** page at `/settings`. It stores account preferences on the profile, so the same theme and options follow the user to every device. The page covers appearance (Light, Dark or Device theme, reduce motion), workspace and display (compact sidebar, high contrast, 24-hour clock, clock seconds), privacy (hide your name in the header and sidebar, hide notification previews) and your own password. Changes stay in a local draft until you click **Save changes**. The password form is separate because it signs out every device. See [Settings & preferences](/docs/settings) for each control.',
       },
       {
         type: 'table',
@@ -128,10 +128,14 @@ export const accountPages: DocPage[] = [
           ['Equipment status and maintenance', '**Status** and maintenance due date on `/equipment`.', 'ADMIN'],
           ['Department active state', 'Department form and pause action on `/departments`.', 'ADMIN'],
           ['Doctor profile and status', 'Profile fields and account status on `/doctors`.', 'ADMIN'],
+          ['Doctor online consultation availability', '**Available / Paused** switch in the **Online consultancy** panel on the doctor dashboard.', 'DOCTOR (own profile)'],
           ['Account role, status and approval', 'Account detail on `/users`.', 'ADMIN'],
-          ['Own profile', 'Read-only view; no self-service editing.', '—'],
-          ['Notifications', 'Alerts are in-app records; no channel, digest or quiet-hours preferences.', '—'],
-          ['Appearance', 'One fixed light theme; no toggle.', '—'],
+          ['Own profile details', 'Name, email and phone stay read-only; an administrator updates them.', 'ADMIN'],
+          ['Theme, motion, layout, contrast, clock', '**Appearance** and **Workspace & display** panels on `/settings`, saved with **Save changes**.', 'Own account'],
+          ['Privacy display', '**Privacy** panel on `/settings`: hide your name and hide notification previews.', 'Own account'],
+          ['Own password', '**Password** panel on `/settings`; signs out every device.', 'Own account'],
+          ['Notifications', 'Alerts are in-app records. Notification previews can be hidden in Settings; there is no email, digest or quiet-hours setting.', 'Own account'],
+          ['Appearance', 'Light, Dark or Device theme across all screens; high contrast and reduce motion are also available.', 'Own account'],
         ],
       },
       {
@@ -193,7 +197,7 @@ export const accountPages: DocPage[] = [
           ['`ADMIN`', 'Full operational control: accounts, schedules, theatres, departments, doctors, patients, equipment and audit.'],
           ['`DOCTOR`', 'Clinical schedules, case editing and statuses, patient records, doctors, theatres, equipment, case notes and alerts. No account administration or schedule creation.'],
           ['`OT_STAFF`', 'Assigned cases only, theatres, departments, doctors, equipment and alerts. No patient registry, schedule editing or account administration.'],
-          ['`PATIENT`', 'Own appointments and own alerts only.'],
+          ['`PATIENT`', 'Own appointments, visit notes, prescriptions, online consultation requests and own alerts only. Can also change own theme and privacy preferences in Settings.'],
         ],
       },
       {
@@ -221,6 +225,10 @@ export const accountPages: DocPage[] = [
           ['Equipment assignment and release', 'Yes', '—', '—', '—'],
           ['Case notes (read, create)', 'Yes', 'Yes', '—', '—'],
           ['Case notes (edit, delete)', 'Own notes only', 'Own notes only', '—', '—'],
+          ['Before and after visit notes (write)', 'Yes', 'Yes', '—', '—'],
+          ['Prescriptions (write)', 'Yes', 'Own prescriptions', '—', '—'],
+          ['Online consultations (list, answer, schedule, close)', 'All requests', 'Own requests only', '—', 'Cancel own open request only'],
+          ['Online consultations (request)', '—', '—', '—', 'Yes'],
           ['Clinical notes and patient clinical detail', 'Yes', 'Yes', '—', '—'],
           ['Patient registry (read)', 'Yes', 'Yes', '—', '—'],
           ['Patient registry (create, edit)', 'Yes', '—', '—', '—'],
@@ -230,6 +238,8 @@ export const accountPages: DocPage[] = [
           ['Alerts (dismiss)', 'Any alert', 'Own only', 'Own only', 'Own only'],
           ['Audit trail', 'Yes', '—', '—', '—'],
           ['Own appointments portal', '—', '—', '—', 'Yes'],
+          ['Own visit notes and prescriptions (read)', '—', '—', '—', 'Yes'],
+          ['Own preferences (theme, motion, privacy, password)', 'Own', 'Own', 'Own', 'Own'],
         ],
       },
       {
@@ -251,7 +261,8 @@ export const accountPages: DocPage[] = [
           '**Alerts** — non-administrators can read, mark read, edit and dismiss only alerts where the recipient is their own account. Query filters cannot widen that scope.',
           '**Alert creation** — only an administrator can address an alert to another user. For every other role the server forces the recipient to the caller.',
           '**Schedule notes** — only the author can edit or delete a note, even if the caller is an administrator.',
-          '**Patient portal** — appointments are resolved from the authenticated user id. No caller-supplied patient id is accepted.',
+          '**Patient portal** — appointments, visit notes, prescriptions and online consultations are resolved from the authenticated user id or the linked schedule or consultation. No caller-supplied patient id is accepted.',
+          '**Patient care writes** — only ADMIN and DOCTOR write before and after visit notes. A doctor updates only their own prescriptions and answers only online consultations addressed to them.',
           '**Staff reads** — non-administrator staff reads are keyed to the authenticated user id.',
         ],
       },

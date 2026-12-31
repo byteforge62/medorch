@@ -91,6 +91,10 @@ export async function POST(request: Request) {
         ],
         DOCTOR_NOT_FOUND: ["Selected doctor was not found.", 400],
         DOCTOR_INACTIVE: ["Selected doctor is not active.", 400],
+        DOCTOR_UNAVAILABLE: [
+          "This doctor is not accepting online consultations right now. Choose another doctor or try again later.",
+          409,
+        ],
       };
 
       const mapped = messages[error.message];

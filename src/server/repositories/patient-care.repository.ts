@@ -135,6 +135,7 @@ export async function findPatientByUserId(userId: string) {
 export async function findPortalDoctors() {
   return prisma.doctorProfile.findMany({
     where: {
+      onlineConsultancyAvailable: true,
       user: {
         role: "DOCTOR",
         status: "ACTIVE",
@@ -169,8 +170,35 @@ export async function findDoctorUserForConsultancy(userId: string) {
       role: true,
       status: true,
       doctorProfile: {
-        select: { id: true },
+        select: {
+          id: true,
+          onlineConsultancyAvailable: true,
+        },
       },
+    },
+  });
+}
+
+export async function findDoctorConsultancyAvailability(userId: string) {
+  return prisma.doctorProfile.findUnique({
+    where: { userId },
+    select: {
+      onlineConsultancyAvailable: true,
+    },
+  });
+}
+
+export async function setDoctorConsultancyAvailability(
+  userId: string,
+  available: boolean,
+) {
+  return prisma.doctorProfile.update({
+    where: { userId },
+    data: {
+      onlineConsultancyAvailable: available,
+    },
+    select: {
+      onlineConsultancyAvailable: true,
     },
   });
 }

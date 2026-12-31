@@ -203,7 +203,7 @@ export const helpPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'MedOrch does not generate alerts automatically. Alerts are created by the seed or by a user dispatching one with **New alert**. Operational warnings on the dashboard and workspace are derived live from registers and are not saved as alerts.',
+        text: 'Most alerts are created by the seed or by a user dispatching one with **New alert**. Patient care events also create alerts automatically: saving before or after visit notes, issuing a prescription, requesting an online consultation, and each change to an online consultation. Operational warnings on the dashboard and workspace are derived live from registers and are not saved as alerts.',
       },
       {
         type: 'heading',
@@ -231,6 +231,85 @@ export const helpPages: DocPage[] = [
       {
         type: 'paragraph',
         text: 'The **Edit** action is shown only to administrators. Editing changes severity, title and message; the recipient, signal type and linked case stay fixed after dispatch.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        text: 'Patient care and online consultation',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        text: 'My doctor gave me notes. Where do I read them?',
+      },
+      {
+        type: 'paragraph',
+        text: 'Open `/dashboard`. The next appointment shows **Before your visit** and **After your visit** cards with a **Do** list, a **Do not** list and an optional note. Open the visit record at `/patients/appointments/{id}` to read the notes again later. Each card names the doctor who wrote it.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        text: 'Where are my prescriptions?',
+      },
+      {
+        type: 'paragraph',
+        text: 'The **Your prescriptions** panel on the dashboard lists your prescriptions with the doctor, date, linked visit, medicines (name, dosage, frequency, duration, timing note) and advice. A prescription linked to a visit also appears on the visit record.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        text: 'How do I start an online consultation?',
+      },
+      {
+        type: 'steps',
+        items: [
+          { title: 'Open Online consultation', body: 'On the dashboard, click **Request** in the **Online consultation** panel.' },
+          { title: 'Pick a specialist category', body: 'Choose the problem area, for example Orthopaedics. The list shows available doctors only.' },
+          { title: 'Pick a doctor', body: 'Choose a doctor from that category.' },
+          { title: 'Send the request', body: 'Write the reason, optional symptoms and an optional preferred time, then click **Send request**.' },
+        ],
+      },
+      {
+        type: 'heading',
+        level: 3,
+        text: 'Why is a doctor or a category missing?',
+      },
+      {
+        type: 'paragraph',
+        text: 'A doctor can pause online consultations with the **Available / Paused** switch on the doctor dashboard. Paused doctors are hidden from the patient doctor list, and a direct request to them is rejected. If no doctor is available, the form says so. Try again later or choose another category.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        text: 'What do the online consultation statuses mean?',
+      },
+      {
+        type: 'list',
+        items: [
+          '**Requested** — the request waits for the doctor.',
+          '**Scheduled** — the doctor set a time and an optional meeting link. Use **Join video consultation** when a link is present.',
+          '**Completed** — the consultation is closed. Advice added by the doctor stays visible.',
+          '**Cancelled** — the patient or the doctor cancelled before completion.',
+          '**Declined** — the doctor declined the request and may add a short response.',
+        ],
+      },
+      {
+        type: 'heading',
+        level: 3,
+        text: 'Can I cancel a consultation request?',
+      },
+      {
+        type: 'paragraph',
+        text: 'Yes. Click **Cancel request** on any open request in the **Online consultation** panel. A completed, declined or cancelled request cannot be changed again.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        text: 'Why can a doctor add a prescription after the call?',
+      },
+      {
+        type: 'paragraph',
+        text: 'A doctor can issue a prescription for a case or for an online consultation. When a prescription is issued, the patient receives an alert and the prescription appears in **Your prescriptions**. A prescription can be Active, Completed or Cancelled.',
       },
       {
         type: 'heading',
@@ -275,7 +354,7 @@ export const helpPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'No. There is no settings page, no dark mode, no notification preferences and no self-service profile editing. Profile changes and operational settings (theatre status, equipment status, department active state and account status) are controlled by administrators. See [Account, privacy & settings](/docs/account-privacy).',
+        text: 'Open **Settings** (`/settings`). You can change the theme (Light, Dark or Device), reduce motion, compact sidebar, high contrast, 24-hour clock, clock seconds, hidden identity and notification previews, then click **Save changes**. You can also change your own password in the Password panel. Name, email, phone and role changes are still controlled by administrators. See [Settings & preferences](/docs/settings).',
       },
       {
         type: 'heading',

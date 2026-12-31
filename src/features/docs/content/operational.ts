@@ -300,7 +300,7 @@ export const operationalPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'The patient dashboard shows a greeting, the next appointment with countdown and date block, later upcoming appointments, recent completed or past appointments, notifications with mark-read, and an account strip. It renders only what the portal endpoints return.',
+        text: 'The patient dashboard shows a greeting, the next appointment with countdown and date block, the doctor\u2019s before and after visit notes for that appointment, a **Your prescriptions** panel, an **Online consultation** panel that the patient uses to request a remote consultation, later upcoming and past appointments, notifications with mark-read, and a record summary. It renders only what the portal endpoints return.',
       },
       {
         type: 'heading',

@@ -2054,6 +2054,7 @@ export const DoctorProfileScalarFieldEnum = {
   departmentId: 'departmentId',
   specialization: 'specialization',
   licenseNumber: 'licenseNumber',
+  onlineConsultancyAvailable: 'onlineConsultancyAvailable',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

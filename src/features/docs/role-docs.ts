@@ -40,8 +40,8 @@ const adminPages: DocPage[] = [
         items: [
           '**Theatres** — create rooms, set capacity and department, and change the live room state (Ready, In use, Maintenance, Disabled).',
           '**Departments** — create divisions, assign a head doctor, pause or reactivate a division, and read its footprint.',
-          '**Schedules** — book cases, edit details, assign staff and equipment, and move cases through their statuses.',
-          '**Accounts** — create staff accounts, approve pending patients, and suspend or reject access.',
+          '**Schedules** — book cases, edit details, assign staff and equipment, and move cases through their statuses. The case record also holds patient instructions and prescriptions.',
+          '**Accounts** — create staff accounts, approve pending patients, and suspend or reject access. Every user manages their own theme and privacy options in **Settings**.',
         ],
       },
       { type: 'heading', level: 2, text: 'First five minutes' },
@@ -232,6 +232,8 @@ const doctorPages: DocPage[] = [
           '**Summary cards** — open cases, cases in theatre now, urgent or emergency cases, and completed cases.',
           '**Next case** — the earliest open case with confirm or decline controls and a link to the full schedule.',
           '**My surgical schedule** — every assigned case in time order, finished cases at the foot.',
+          '**Online consultancy** — patient requests for a remote consultation, with an **Available / Paused** switch for new requests.',
+          '**Notifications** — messages for you, including new online consultation requests.',
         ],
       },
       {
@@ -239,6 +241,15 @@ const doctorPages: DocPage[] = [
         tone: 'note',
         title: 'No department yet?',
         body: 'If your profile has no department, your schedule lists stay empty. Ask an administrator to assign your department.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        text: 'Online consultancy panel',
+      },
+      {
+        type: 'paragraph',
+        text: 'The **Online consultancy** panel lists patient requests addressed to you. At the top is the **Available / Paused** switch. For a new request, set a **Consultation time** and an optional **Meeting link**, then click **Schedule**, or click **Decline**. For a scheduled request, click **Mark completed** after the call or **Cancel**. The patient receives an alert for every change.',
       },
     ],
   },
@@ -267,7 +278,73 @@ const doctorPages: DocPage[] = [
       { type: 'heading', level: 2, text: 'Patients and notes' },
       {
         type: 'paragraph',
-        text: 'You can open patient records in your scope to read contact details, history and linked procedures. Add authored case notes from the case file; every note records who wrote it and when.',
+        text: 'You can open patient records in your scope to read contact details, history and linked procedures. Add authored case notes from the case file; every note records who wrote it and when. The case file also holds **Patient instructions** (before and after visit notes) and **Prescription** sections. See the next page for the full flow.',
+      },
+    ],
+  },
+  {
+    slug: 'patient-care-and-consultancy',
+    category: 'doctor',
+    title: 'Patient notes, prescriptions and online consultancy',
+    description:
+      'Write before and after visit notes, issue prescriptions, answer online consultation requests and control your availability.',
+    keywords: ['instructions', 'before visit', 'after visit', 'prescription', 'medicine', 'online consultation', 'availability', 'paused', 'video'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Before and after visit notes' },
+      {
+        type: 'paragraph',
+        text: 'Open a case at `/schedules/{id}` and scroll to **Patient instructions**. There are two editors: **Before the visit** and **After the visit**. In each editor, write one point per line under **Do** and **Do not**, add an optional note, then click **Save before notes** or **Save after notes**.',
+      },
+      {
+        type: 'list',
+        items: [
+          'Saving again replaces the earlier sheet for that phase.',
+          'The patient reads the notes on their dashboard for the next appointment and on the visit record.',
+          'The patient receives an alert when you save a sheet.',
+          'OT staff do not see patient instructions in their case view.',
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Prescriptions' },
+      {
+        type: 'paragraph',
+        text: 'In the **Prescription** section of the case, fill the medicine name, dosage, frequency and duration, add an optional timing note and an optional advice line, then click **Save prescription**. Use **+ Add another medicine** to add more rows. A doctor can also issue a prescription for an online consultation through the consultations API.',
+      },
+      {
+        type: 'list',
+        items: [
+          'Each prescription starts as **Active**. Use **Complete** or **Cancel** on a prescription you issued to close it.',
+          'The patient sees the prescription on their dashboard and, when linked to a case, on that visit record.',
+          'Only the issuing doctor or an administrator can change a prescription status.',
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Online consultancy' },
+      {
+        type: 'paragraph',
+        text: 'Patients start an online consultation from their dashboard when a hospital visit is not needed. Your requests appear in the **Online consultancy** panel on your dashboard.',
+      },
+      { type: 'heading', level: 3, text: 'Availability switch' },
+      {
+        type: 'list',
+        items: [
+          'The switch shows **Available** or **Paused**. When it is Paused, patients do not see you in the doctor list and new requests to you are rejected.',
+          'The switch sits in the **Online consultancy** panel header on your dashboard.',
+          'Requests that already exist stay in your list so you can still answer or close them.',
+        ],
+      },
+      { type: 'heading', level: 3, text: 'Answer a request' },
+      {
+        type: 'steps',
+        items: [
+          { title: 'Read the request', body: 'The panel shows the patient, reason, symptoms and preferred time.' },
+          { title: 'Schedule or decline', body: 'Set the **Consultation time** and an optional **Meeting link**, then click **Schedule**. Click **Decline** to refuse a new request.' },
+          { title: 'Complete or cancel', body: 'For a scheduled request, click **Mark completed** after the call, or **Cancel** if it will not happen.' },
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'note',
+        title: 'Closed requests stay closed',
+        body: 'A request that is Completed, Cancelled or Declined cannot be changed again. The patient receives an alert for each status change.',
       },
     ],
   },
@@ -342,6 +419,8 @@ const doctorPages: DocPage[] = [
         rows: [
           ['Can I read patient records?', 'Yes, for patients in your scope. Use the case file or the Patients page.'],
           ['Who can see my case notes?', 'Administrators and doctors in scope. Theatre staff do not see clinical or case notes.'],
+          ['Can patients read my case notes?', 'No. Patients read only the **Patient instructions** sheets you save, not internal case notes, clinical notes or equipment.'],
+          ['Why is a patient not showing in my online consultancy list?', 'Patients see only available doctors. Check that your availability switch is **Available**.'],
         ],
       },
     ],
@@ -525,8 +604,76 @@ const patientPages: DocPage[] = [
         items: [
           '**Upcoming visits** — date, start and end time, procedure, doctor, theatre and department.',
           '**Past visits** — earlier procedures with their recorded outcome.',
+          '**Visit notes** — before-visit and after-visit notes from your doctor with **Do** and **Do not** points.',
+          '**Prescriptions** — medicines and advice issued by your doctor.',
+          '**Online consultation** — request a remote consultation with a doctor and read the doctor\u2019s reply.',
           '**Alerts** — messages sent to your account.',
         ],
+      },
+    ],
+  },
+  {
+    slug: 'notes-prescriptions-and-consultation',
+    category: 'patient',
+    title: 'Visit notes, prescriptions and online consultation',
+    description:
+      'Read your doctor\u2019s before and after visit notes, find your prescriptions, and request an online consultation with a specialist.',
+    keywords: ['notes', 'before visit', 'after visit', 'do not', 'prescription', 'medicine', 'online consultation', 'video', 'specialist', 'category', 'cancel'],
+    blocks: [
+      { type: 'heading', level: 2, text: 'Before and after visit notes' },
+      {
+        type: 'paragraph',
+        text: 'On `/dashboard`, your next appointment shows **Before your visit** and **After your visit** cards when your doctor has saved them. Each card lists what to **Do**, what not to **Do not** do, and an optional note. The doctor\u2019s name is shown on the card. Open the visit record to read the notes again later.',
+      },
+      {
+        type: 'callout',
+        tone: 'note',
+        title: 'Notes can change',
+        body: 'Your doctor can update the notes. The page refreshes with the latest text, so check again before you follow them.',
+      },
+      { type: 'heading', level: 2, text: 'Your prescriptions' },
+      {
+        type: 'paragraph',
+        text: 'The **Your prescriptions** panel on the dashboard lists every prescription with the doctor, the date, the linked visit (when present), each medicine with dosage, frequency, duration and timing note, and the advice line. A prescription marked **Active** is current. **Completed** and **Cancelled** prescriptions stay visible for your record. A prescription linked to a visit also appears on that visit record.',
+      },
+      { type: 'heading', level: 2, text: 'Start an online consultation' },
+      {
+        type: 'paragraph',
+        text: 'Use an online consultation when you need advice and a hospital visit is not needed. The request starts from your dashboard.',
+      },
+      {
+        type: 'steps',
+        items: [
+          { title: 'Click Request', body: 'In the **Online consultation** panel, click **Request**.' },
+          { title: 'Choose a specialist category', body: 'Step 1 lists problem areas from the doctors\u2019 departments, for example Orthopaedics. Only categories with an available doctor are shown.' },
+          { title: 'Choose a doctor', body: 'Step 2 lists only the doctors in that category. It stays disabled until you choose a category.' },
+          { title: 'Describe the problem', body: 'Step 3 asks for the reason (required), optional symptoms and an optional preferred time. Click **Send request**.' },
+          { title: 'Wait for the reply', body: 'The request shows **Requested**. When the doctor sets a time, it changes to **Scheduled** and shows the time and a **Join video consultation** link when a link is present.' },
+        ],
+      },
+      {
+        type: 'table',
+        headers: ['Status', 'What it means for you'],
+        rows: [
+          ['Requested', 'The request waits for the doctor.'],
+          ['Scheduled', 'The doctor set a time and an optional meeting link.'],
+          ['Completed', 'The consultation is done. Read the doctor\u2019s advice in the panel.'],
+          ['Cancelled', 'The request was cancelled.'],
+          ['Declined', 'The doctor could not take the request. Read the doctor response in the panel.'],
+        ],
+      },
+      {
+        type: 'callout',
+        tone: 'tip',
+        title: 'Cancel an open request',
+        body: 'While a request is Requested or Scheduled, click **Cancel request**. Closed requests cannot be changed again.',
+      },
+      {
+        type: 'heading', level: 2, text: 'Why a doctor may not appear',
+      },
+      {
+        type: 'paragraph',
+        text: 'Doctors can pause online consultations when they are not free. Paused doctors are hidden from the doctor list, and a request to them is rejected. If no doctor is listed, try again later.',
       },
     ],
   },
@@ -581,10 +728,23 @@ const patientPages: DocPage[] = [
           { title: 'Wait for approval', body: 'An administrator approves the account. Until then, sign-in stays closed.' },
         ],
       },
-      { type: 'heading', level: 2, text: 'Forgot your password?' },
+      {
+        type: 'heading',
+        level: 2,
+        text: 'Forgot your password?'
+      },
       {
         type: 'paragraph',
         text: 'Open **Forgot password**, enter your email and request a code. Enter the 6-digit code and your new password on the reset page. The code expires after 15 minutes.',
+      },
+      {
+        type: 'heading',
+        level: 2,
+        text: 'Theme and password'
+      },
+      {
+        type: 'paragraph',
+        text: 'Open **Settings** (`/settings`) to pick a Light, Dark or Device theme and other display options. The **Password** panel changes your password while signed in; it signs you out on every device.',
       },
     ],
   },
@@ -599,7 +759,7 @@ const patientPages: DocPage[] = [
       { type: 'heading', level: 2, text: 'What you can access' },
       {
         type: 'paragraph',
-        text: 'You can read only your own appointments and alerts. Other patients, staff lists, theatre schedules and audit records are not available to your account.',
+        text: 'You can read only your own appointments, visit notes, prescriptions, online consultations and alerts. Other patients, staff lists, theatre schedules and audit records are not available to your account.',
       },
       { type: 'heading', level: 2, text: 'When something looks wrong' },
       {
@@ -653,8 +813,21 @@ const patientPages: DocPage[] = [
         type: 'table',
         headers: ['Question', 'Answer'],
         rows: [
-          ['Can I see other patients?', 'No. Your account shows only your own appointments and alerts.'],
+          ['Can I see other patients?', 'No. Your account shows only your own appointments, notes, prescriptions, consultations and alerts.'],
           ['Is my data used for real care?', 'No. This workspace is a demonstration with synthetic data.'],
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Notes, prescriptions and consultation' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          ['Where are my doctor\u2019s notes?', 'On the dashboard for the next appointment, and on each visit record.'],
+          ['Where are my prescriptions?', 'In **Your prescriptions** on the dashboard and on the linked visit record.'],
+          ['How do I request an online consultation?', 'On the dashboard, click **Request** in **Online consultation**, choose a category, choose a doctor and send the reason.'],
+          ['Why can I not see a doctor?', 'The doctor may have paused online consultations. Try again later.'],
+          ['Can I cancel an online consultation?', 'Yes, click **Cancel request** while the request is open.'],
+          ['Can I change the theme?', 'Yes. Open **Settings** and choose Light, Dark or Device, then click **Save changes**.'],
         ],
       },
     ],

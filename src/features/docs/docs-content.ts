@@ -10,6 +10,7 @@ import { schedulingPages } from './content/scheduling';
 import { resourcePages } from './content/resources';
 import { operationalPages } from './content/operational';
 import { recordPages } from './content/records';
+import { patientCarePages } from './content/patient-care';
 import { accountPages } from './content/account';
 import { helpPages } from './content/help';
 import { faqPages } from './content/faq';
@@ -28,6 +29,7 @@ export const DOC_PAGES: DocPage[] = [
   ...resourcePages,
   ...operationalPages,
   ...recordPages,
+  ...patientCarePages,
   ...accountPages,
   ...helpPages,
   ...faqPages,

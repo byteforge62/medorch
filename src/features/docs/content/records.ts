@@ -130,7 +130,7 @@ export const recordPages: DocPage[] = [
     title: 'Patient portal',
     description:
       'How patients request access, verify their email, get approved, and view only their own appointments and alerts.',
-    keywords: ['patient', 'portal', 'appointments', 'register', 'approval', 'verify', 'my appointments'],
+    keywords: ['patient', 'portal', 'appointments', 'register', 'approval', 'verify', 'my appointments', 'prescriptions', 'online consultation', 'visit notes'],
     blocks: [
       {
         type: 'heading',
@@ -171,7 +171,7 @@ export const recordPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'After sign-in, the patient dashboard shows a greeting, your next appointment with a date block, procedure, time, department, theatre and status, later upcoming appointments, recent completed or past appointments, notifications with mark-read, and an account strip.',
+        text: 'After sign-in, the patient dashboard shows a greeting, your next appointment with a date block, procedure, time, department, theatre and status, **Before your visit** and **After your visit** notes from your doctor, later upcoming appointments, past appointments, an **Online consultation** panel with a request form and past requests, a **Your prescriptions** panel, notifications with mark-read, and your record summary.',
       },
       {
         type: 'heading',
@@ -199,7 +199,9 @@ export const recordPages: DocPage[] = [
           '**Next visit** — the nearest upcoming appointment with date, time, procedure, department, operating theatre and status, plus **View visit**.',
           '**Upcoming visits** — later scheduled appointments.',
           '**Past visits** — completed or past appointments.',
-          '**Visit record** — open `/patients/appointments/{id}` for the full reduced projection: procedure, date, start and end time, status, priority, department and theatre, with a link back to the list.',
+          '**Visit record** — open `/patients/appointments/{id}` for the full reduced projection: procedure, date, start and end time, status, priority, department and theatre, before and after visit notes, the prescriptions for that visit, and a link back to the list.',
+          '**Online consultation** — start a remote consultation with a doctor in a specialist category, read the scheduled time, open the meeting link, or cancel an open request.',
+          '**Prescriptions** — read medicines, dosage, frequency, duration, timing note and advice, with the doctor and date.',
         ],
       },
       {
@@ -216,10 +218,10 @@ export const recordPages: DocPage[] = [
       {
         type: 'list',
         items: [
-          'No clinical notes, case notes, other patients, staff lists, equipment lists or audit records.',
-          'No patient registry or general schedule endpoints. The portal calls `/api/me/appointments`, scoped to the signed-in user id, with no caller-supplied patient id.',
-          'No profile editing, password change while signed in, email change or appointment cancellation. Password reset is available only through the forgot-password flow.',
-          'No messages sent by the patient. Alerts are read and marked read; patients cannot create alerts.',
+          'No internal clinical notes, case notes, other patients, staff lists, equipment lists or audit records. Patients see only the notes and prescriptions their doctor shares with them.',
+          'No patient registry or general schedule endpoints. The portal calls `/api/me/appointments`, `/api/me/instructions`, `/api/me/prescriptions`, `/api/me/consultancies` and `/api/me/doctors`, all scoped to the signed-in user id with no caller-supplied patient id.',
+          'No name, email or phone editing and no appointment cancellation. Patients change their own password and appearance or privacy preferences in **Settings** (`/settings`). Password reset is also available through the forgot-password flow.',
+          'No free-text chat. A patient can request an online consultation and cancel it, but alerts are otherwise read and marked read; patients cannot create alerts.',
         ],
       },
       {
@@ -240,7 +242,11 @@ export const recordPages: DocPage[] = [
           },
           {
             title: 'Review a visit',
-            body: 'From **My appointments** or the dashboard, click **View visit** to see the appointment record.',
+            body: 'From **My appointments** or the dashboard, click **View visit** to see the appointment record, your doctor\u2019s before and after visit notes, and any prescriptions for that visit.',
+          },
+          {
+            title: 'Request an online consultation',
+            body: 'On the dashboard, open **Online consultation**, click **Request**, choose a specialist category, choose a doctor, write the reason and send. The doctor answers with a time and a meeting link, or declines. See [Patient notes, prescriptions & online consultation](/docs/patient-care).',
           },
         ],
       },

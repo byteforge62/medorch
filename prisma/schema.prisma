@@ -152,6 +152,9 @@ model DoctorProfile {
   departmentId   String?
   specialization String?
   licenseNumber  String?  @unique
+  /// The doctor's own switch for new online consultation requests. When off,
+  /// the patient doctor list hides this doctor and new requests are rejected.
+  onlineConsultancyAvailable Boolean @default(true)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 

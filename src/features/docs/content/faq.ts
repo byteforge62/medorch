@@ -7,7 +7,7 @@ export const faqPages: DocPage[] = [
     title: 'Frequently asked questions',
     description:
       'Short answers to the common questions about accounts, schedules, confirmations, theatres, equipment, alerts and documentation.',
-    keywords: ['faq', 'questions', 'help', 'answers', 'common', 'support'],
+    keywords: ['faq', 'questions', 'help', 'answers', 'common', 'support', 'prescription', 'online consultation', 'theme', 'settings'],
     blocks: [
       { type: 'heading', level: 2, text: 'Accounts and sign-in' },
       {
@@ -75,6 +75,41 @@ export const faqPages: DocPage[] = [
           [
             'Can theatre staff read clinical notes?',
             'No. Theatre staff see assigned cases with limited patient identity and no clinical notes or case notes.',
+          ],
+          [
+            'Who writes the notes the patient sees before and after a visit?',
+            'A doctor (or an administrator) writes them on the case record in the **Patient instructions** section. The patient reads them on the dashboard and the visit record.',
+          ],
+          [
+            'Can a patient get a prescription without a hospital visit?',
+            'Yes. A patient can request an online consultation, and the doctor can issue a prescription for that consultation.',
+          ],
+          [
+            'Why is a doctor not shown in the online consultation list?',
+            'The doctor may have paused online consultations, the account may not be active, or the date filter is not applied. Choose another category or try again later.',
+          ],
+        ],
+      },
+      { type: 'heading', level: 2, text: 'Settings and online consultation' },
+      {
+        type: 'table',
+        headers: ['Question', 'Answer'],
+        rows: [
+          [
+            'Where do I change the theme or appearance?',
+            'Open **Settings** (`/settings`). Pick Light, Dark or Device, change other options, then click **Save changes**. The choice follows your account on every device.',
+          ],
+          [
+            'How does a patient start an online consultation?',
+            'On the patient dashboard, click **Request** in the **Online consultation** panel, choose a specialist category, choose a doctor, write the reason and send the request.',
+          ],
+          [
+            'How does a doctor pause online consultations?',
+            'Use the **Available / Paused** switch in the **Online consultancy** panel on the doctor dashboard. Paused doctors are hidden from patients and new requests are rejected.',
+          ],
+          [
+            'Can a patient cancel an online consultation request?',
+            'Yes, while the request is Requested or Scheduled. Open requests show **Cancel request**. Closed requests cannot be changed.',
           ],
         ],
       },

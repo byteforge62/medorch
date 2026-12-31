@@ -891,8 +891,9 @@ export function PatientDashboard({ userName }: { userName?: string }) {
                       ))}
                     </select>
                     <span className="text-ink-muted mt-1 block text-[11px]">
-                      For example, choose Orthopaedics for bone or joint
-                      problems.
+                      {!careLoading && portalDoctors.length === 0
+                        ? 'No doctor is accepting online consultations right now. Please try again later.'
+                        : 'For example, choose Orthopaedics for bone or joint problems.'}
                     </span>
                   </label>
                   <label className="block">
@@ -1000,19 +1001,17 @@ export function PatientDashboard({ userName }: { userName?: string }) {
                     const open =
                       item.status === 'REQUESTED' ||
                       item.status === 'SCHEDULED';
+                    const doctorLabel =
+                      item.doctor.doctorProfile?.specialization ??
+                      item.doctor.doctorProfile?.department?.name ??
+                      null;
                     return (
                       <li key={item.id} className="px-4 py-3.5">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="text-foreground text-[12.5px] font-semibold">
                               {item.doctor.name}
-                              {item.doctor.doctorProfile?.specialization ??
-                              item.doctor.doctorProfile?.department?.name
-                                ? ` · ${
-                                    item.doctor.doctorProfile?.specialization ??
-                                    item.doctor.doctorProfile?.department?.name
-                                  }`
-                                : ''}
+                              {doctorLabel ? ` · ${doctorLabel}` : ''}
                             </p>
                             <p className="text-foreground-muted mt-0.5 text-[11.5px] leading-snug">
                               {item.reason}

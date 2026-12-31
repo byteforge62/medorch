@@ -437,10 +437,6 @@ export type DepartmentUncheckedUpdateOneWithoutHeadDoctorNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutHeadDoctorInput, Prisma.DepartmentUpdateWithoutHeadDoctorInput>, Prisma.DepartmentUncheckedUpdateWithoutHeadDoctorInput>
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type DepartmentCreateNestedOneWithoutOtRoomsInput = {
   create?: Prisma.XOR<Prisma.DepartmentCreateWithoutOtRoomsInput, Prisma.DepartmentUncheckedCreateWithoutOtRoomsInput>
   connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutOtRoomsInput

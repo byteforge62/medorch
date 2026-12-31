@@ -74,3 +74,7 @@ export const updateConsultancySchema = z.object({
 });
 
 export type UpdateConsultancyInput = z.infer<typeof updateConsultancySchema>;
+
+export const updateConsultancyAvailabilitySchema = z.object({
+  available: z.boolean(),
+});
