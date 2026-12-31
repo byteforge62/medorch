@@ -86,7 +86,7 @@ function getShared<T>(url: string, options?: RequestInit): Promise<T> {
 
 function write<T>(
   url: string,
-  method: 'POST' | 'PATCH' | 'DELETE',
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   body?: unknown,
   options?: RequestInit,
 ): Promise<T> {
@@ -104,6 +104,9 @@ export const apiClient = {
 
   post: <T>(url: string, body?: unknown, options?: RequestInit) =>
     write<T>(url, 'POST', body, options),
+
+  put: <T>(url: string, body?: unknown, options?: RequestInit) =>
+    write<T>(url, 'PUT', body, options),
 
   patch: <T>(url: string, body?: unknown, options?: RequestInit) =>
     write<T>(url, 'PATCH', body, options),

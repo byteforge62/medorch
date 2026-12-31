@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft } from '@phosphor-icons/react';
+import { ArrowLeft, CheckCircle, Pill, XCircle } from '@phosphor-icons/react';
 
 import { ScheduleStatusBadge } from '@/features/schedules/components/ScheduleStatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -42,6 +42,33 @@ interface PatientAppointmentsResponse {
   name: string;
   currentTime: number;
   schedules: Appointment[];
+}
+
+interface VisitInstruction {
+  id: string;
+  scheduleId: string;
+  phase: 'BEFORE' | 'AFTER';
+  doItems: string[];
+  dontItems: string[];
+  note: string | null;
+  author: { id: string; name: string };
+}
+
+interface VisitPrescription {
+  id: string;
+  scheduleId: string | null;
+  status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+  advice: string | null;
+  issuedAt: string;
+  doctor: { id: string; name: string };
+  items: {
+    id: string;
+    medicineName: string;
+    dosage: string;
+    frequency: string;
+    duration: string;
+    instructions: string | null;
+  }[];
 }
 
 function formatDate(value: string) {
@@ -112,6 +139,8 @@ export function AppointmentDetail({
 }) {
   const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [patientName, setPatientName] = useState('');
+  const [instructions, setInstructions] = useState<VisitInstruction[]>([]);
+  const [prescriptions, setPrescriptions] = useState<VisitPrescription[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -154,6 +183,28 @@ export function AppointmentDetail({
         }
       } finally {
         if (!cancelled) setLoading(false);
+      }
+
+      try {
+        const [instructionData, prescriptionData] = await Promise.all([
+          apiClient.get<VisitInstruction[]>('/api/me/instructions'),
+          apiClient.get<VisitPrescription[]>('/api/me/prescriptions'),
+        ]);
+
+        if (!cancelled) {
+          setInstructions(
+            (Array.isArray(instructionData) ? instructionData : []).filter(
+              (item) => item.scheduleId === appointmentId,
+            ),
+          );
+          setPrescriptions(
+            (Array.isArray(prescriptionData) ? prescriptionData : []).filter(
+              (item) => item.scheduleId === appointmentId,
+            ),
+          );
+        }
+      } catch {
+        // Visit care details are optional; keep the visit record visible
       }
     }
 
@@ -200,6 +251,8 @@ export function AppointmentDetail({
   }
 
   const date = datePlate(appointment.scheduledDate);
+  const before = instructions.find((item) => item.phase === 'BEFORE') ?? null;
+  const after = instructions.find((item) => item.phase === 'AFTER') ?? null;
 
   return (
     <main className="space-y-6">
@@ -345,6 +398,131 @@ export function AppointmentDetail({
           </div>
         </aside>
       </div>
+
+      {before || after ? (
+        <div className="grid gap-5 md:grid-cols-2">
+          {([before, after] as const).map((instruction) =>
+            instruction ? (
+              <section key={instruction.id} className="panel overflow-hidden">
+                <div className="border-rule-soft bg-surface-subtle border-b px-5 py-3">
+                  <h2 className="text-ink text-[13px] font-semibold">
+                    {instruction.phase === 'BEFORE'
+                      ? 'Before your visit'
+                      : 'After your visit'}
+                  </h2>
+                  <p className="text-ink-muted mt-0.5 text-[11.5px]">
+                    Notes from {instruction.author.name}
+                  </p>
+                </div>
+                <div className="space-y-4 px-5 py-4">
+                  {instruction.doItems.length > 0 ? (
+                    <div>
+                      <p className="text-success text-[10.5px] font-semibold tracking-[0.06em] uppercase">
+                        Do
+                      </p>
+                      <ul className="mt-2 space-y-1.5">
+                        {instruction.doItems.map((line, index) => (
+                          <li
+                            key={`${instruction.id}-do-${index}`}
+                            className="text-ink-secondary flex items-start gap-2 text-[12.5px] leading-snug"
+                          >
+                            <CheckCircle
+                              size={14}
+                              className="text-success mt-0.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  {instruction.dontItems.length > 0 ? (
+                    <div>
+                      <p className="text-danger text-[10.5px] font-semibold tracking-[0.06em] uppercase">
+                        Do not
+                      </p>
+                      <ul className="mt-2 space-y-1.5">
+                        {instruction.dontItems.map((line, index) => (
+                          <li
+                            key={`${instruction.id}-dont-${index}`}
+                            className="text-ink-secondary flex items-start gap-2 text-[12.5px] leading-snug"
+                          >
+                            <XCircle
+                              size={14}
+                              className="text-danger mt-0.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  {instruction.note ? (
+                    <p className="text-ink-secondary border-rule-soft border-t pt-3 text-[12px] leading-relaxed whitespace-pre-wrap">
+                      {instruction.note}
+                    </p>
+                  ) : null}
+                </div>
+              </section>
+            ) : null,
+          )}
+        </div>
+      ) : (
+        <section className="panel px-5 py-4">
+          <h2 className="text-ink text-[13px] font-semibold">Visit notes</h2>
+          <p className="text-ink-muted mt-1 text-[12px]">
+            Your doctor has not added before-visit or after-visit notes for
+            this appointment yet.
+          </p>
+        </section>
+      )}
+
+      {prescriptions.length > 0 ? (
+        <section className="panel overflow-hidden">
+          <div className="border-rule-soft flex items-center gap-1.5 border-b px-5 py-3">
+            <Pill size={15} className="text-primary" aria-hidden="true" />
+            <h2 className="text-ink text-[13px] font-semibold">
+              Prescriptions for this visit
+            </h2>
+          </div>
+          <ul className="divide-rule-soft divide-y">
+            {prescriptions.map((prescription) => (
+              <li key={prescription.id} className="px-5 py-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-ink text-[12.5px] font-semibold">
+                    {prescription.doctor.name}
+                  </p>
+                  <p className="text-ink-subtle text-[11px]">
+                    {formatDate(prescription.issuedAt)} ·{' '}
+                    {formatLabel(prescription.status)}
+                  </p>
+                </div>
+                <ul className="mt-2 space-y-1">
+                  {prescription.items.map((item) => (
+                    <li
+                      key={item.id}
+                      className="text-ink-secondary text-[12px] leading-snug"
+                    >
+                      <span className="text-ink font-semibold">
+                        {item.medicineName}
+                      </span>{' '}
+                      · {item.dosage} · {item.frequency} · {item.duration}
+                      {item.instructions ? ` · ${item.instructions}` : ''}
+                    </li>
+                  ))}
+                </ul>
+                {prescription.advice ? (
+                  <p className="text-ink-muted mt-2 text-[11.5px]">
+                    {prescription.advice}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </main>
   );
 }

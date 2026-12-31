@@ -271,6 +271,8 @@ export type ScheduleWhereInput = {
   confirmations?: Prisma.ScheduleConfirmationListRelationFilter
   equipment?: Prisma.ScheduleEquipmentListRelationFilter
   notes?: Prisma.ScheduleNoteListRelationFilter
+  instructions?: Prisma.PatientInstructionListRelationFilter
+  prescriptions?: Prisma.PrescriptionListRelationFilter
   alerts?: Prisma.AlertListRelationFilter
 }
 
@@ -299,6 +301,8 @@ export type ScheduleOrderByWithRelationInput = {
   confirmations?: Prisma.ScheduleConfirmationOrderByRelationAggregateInput
   equipment?: Prisma.ScheduleEquipmentOrderByRelationAggregateInput
   notes?: Prisma.ScheduleNoteOrderByRelationAggregateInput
+  instructions?: Prisma.PatientInstructionOrderByRelationAggregateInput
+  prescriptions?: Prisma.PrescriptionOrderByRelationAggregateInput
   alerts?: Prisma.AlertOrderByRelationAggregateInput
 }
 
@@ -330,6 +334,8 @@ export type ScheduleWhereUniqueInput = Prisma.AtLeast<{
   confirmations?: Prisma.ScheduleConfirmationListRelationFilter
   equipment?: Prisma.ScheduleEquipmentListRelationFilter
   notes?: Prisma.ScheduleNoteListRelationFilter
+  instructions?: Prisma.PatientInstructionListRelationFilter
+  prescriptions?: Prisma.PrescriptionListRelationFilter
   alerts?: Prisma.AlertListRelationFilter
 }, "id">
 
@@ -395,6 +401,8 @@ export type ScheduleCreateInput = {
   confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
 
@@ -418,6 +426,8 @@ export type ScheduleUncheckedCreateInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -441,6 +451,8 @@ export type ScheduleUpdateInput = {
   confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
 
@@ -464,6 +476,8 @@ export type ScheduleUncheckedUpdateInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -864,6 +878,36 @@ export type ScheduleUpdateOneRequiredWithoutNotesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ScheduleUpdateToOneWithWhereWithoutNotesInput, Prisma.ScheduleUpdateWithoutNotesInput>, Prisma.ScheduleUncheckedUpdateWithoutNotesInput>
 }
 
+export type ScheduleCreateNestedOneWithoutInstructionsInput = {
+  create?: Prisma.XOR<Prisma.ScheduleCreateWithoutInstructionsInput, Prisma.ScheduleUncheckedCreateWithoutInstructionsInput>
+  connectOrCreate?: Prisma.ScheduleCreateOrConnectWithoutInstructionsInput
+  connect?: Prisma.ScheduleWhereUniqueInput
+}
+
+export type ScheduleUpdateOneRequiredWithoutInstructionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ScheduleCreateWithoutInstructionsInput, Prisma.ScheduleUncheckedCreateWithoutInstructionsInput>
+  connectOrCreate?: Prisma.ScheduleCreateOrConnectWithoutInstructionsInput
+  upsert?: Prisma.ScheduleUpsertWithoutInstructionsInput
+  connect?: Prisma.ScheduleWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ScheduleUpdateToOneWithWhereWithoutInstructionsInput, Prisma.ScheduleUpdateWithoutInstructionsInput>, Prisma.ScheduleUncheckedUpdateWithoutInstructionsInput>
+}
+
+export type ScheduleCreateNestedOneWithoutPrescriptionsInput = {
+  create?: Prisma.XOR<Prisma.ScheduleCreateWithoutPrescriptionsInput, Prisma.ScheduleUncheckedCreateWithoutPrescriptionsInput>
+  connectOrCreate?: Prisma.ScheduleCreateOrConnectWithoutPrescriptionsInput
+  connect?: Prisma.ScheduleWhereUniqueInput
+}
+
+export type ScheduleUpdateOneWithoutPrescriptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ScheduleCreateWithoutPrescriptionsInput, Prisma.ScheduleUncheckedCreateWithoutPrescriptionsInput>
+  connectOrCreate?: Prisma.ScheduleCreateOrConnectWithoutPrescriptionsInput
+  upsert?: Prisma.ScheduleUpsertWithoutPrescriptionsInput
+  disconnect?: Prisma.ScheduleWhereInput | boolean
+  delete?: Prisma.ScheduleWhereInput | boolean
+  connect?: Prisma.ScheduleWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ScheduleUpdateToOneWithWhereWithoutPrescriptionsInput, Prisma.ScheduleUpdateWithoutPrescriptionsInput>, Prisma.ScheduleUncheckedUpdateWithoutPrescriptionsInput>
+}
+
 export type ScheduleCreateNestedOneWithoutAlertsInput = {
   create?: Prisma.XOR<Prisma.ScheduleCreateWithoutAlertsInput, Prisma.ScheduleUncheckedCreateWithoutAlertsInput>
   connectOrCreate?: Prisma.ScheduleCreateOrConnectWithoutAlertsInput
@@ -899,6 +943,8 @@ export type ScheduleCreateWithoutCreatedByInput = {
   confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
 
@@ -921,6 +967,8 @@ export type ScheduleUncheckedCreateWithoutCreatedByInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -953,6 +1001,8 @@ export type ScheduleCreateWithoutSurgeonInput = {
   confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
 
@@ -975,6 +1025,8 @@ export type ScheduleUncheckedCreateWithoutSurgeonInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -1060,6 +1112,8 @@ export type ScheduleCreateWithoutPatientInput = {
   confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
 
@@ -1082,6 +1136,8 @@ export type ScheduleUncheckedCreateWithoutPatientInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -1130,6 +1186,8 @@ export type ScheduleCreateWithoutDepartmentInput = {
   confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
 
@@ -1152,6 +1210,8 @@ export type ScheduleUncheckedCreateWithoutDepartmentInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -1200,6 +1260,8 @@ export type ScheduleCreateWithoutOtRoomInput = {
   confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
 
@@ -1222,6 +1284,8 @@ export type ScheduleUncheckedCreateWithoutOtRoomInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -1270,6 +1334,8 @@ export type ScheduleCreateWithoutStaffInput = {
   confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
 
@@ -1292,6 +1358,8 @@ export type ScheduleUncheckedCreateWithoutStaffInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -1330,6 +1398,8 @@ export type ScheduleUpdateWithoutStaffInput = {
   confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1352,6 +1422,8 @@ export type ScheduleUncheckedUpdateWithoutStaffInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1374,6 +1446,8 @@ export type ScheduleCreateWithoutConfirmationsInput = {
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
 
@@ -1396,6 +1470,8 @@ export type ScheduleUncheckedCreateWithoutConfirmationsInput = {
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -1434,6 +1510,8 @@ export type ScheduleUpdateWithoutConfirmationsInput = {
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1456,6 +1534,8 @@ export type ScheduleUncheckedUpdateWithoutConfirmationsInput = {
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1478,6 +1558,8 @@ export type ScheduleCreateWithoutEquipmentInput = {
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
   confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
 
@@ -1500,6 +1582,8 @@ export type ScheduleUncheckedCreateWithoutEquipmentInput = {
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
   confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -1538,6 +1622,8 @@ export type ScheduleUpdateWithoutEquipmentInput = {
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
   confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1560,6 +1646,8 @@ export type ScheduleUncheckedUpdateWithoutEquipmentInput = {
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
   confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1582,6 +1670,8 @@ export type ScheduleCreateWithoutNotesInput = {
   staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
   confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
 }
 
@@ -1604,6 +1694,8 @@ export type ScheduleUncheckedCreateWithoutNotesInput = {
   staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
   confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
   alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
 }
 
@@ -1642,6 +1734,8 @@ export type ScheduleUpdateWithoutNotesInput = {
   staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
   confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1664,6 +1758,232 @@ export type ScheduleUncheckedUpdateWithoutNotesInput = {
   staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
   confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
+}
+
+export type ScheduleCreateWithoutInstructionsInput = {
+  id?: string
+  procedure: string
+  scheduledDate: Date | string
+  startTime: Date | string
+  endTime: Date | string
+  status?: $Enums.ScheduleStatus
+  priority?: $Enums.SchedulePriority
+  clinicalNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  patient: Prisma.PatientCreateNestedOneWithoutSchedulesInput
+  department: Prisma.DepartmentCreateNestedOneWithoutSchedulesInput
+  otRoom: Prisma.OTRoomCreateNestedOneWithoutSchedulesInput
+  surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
+  staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
+  equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
+  notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
+}
+
+export type ScheduleUncheckedCreateWithoutInstructionsInput = {
+  id?: string
+  patientId: string
+  departmentId: string
+  otRoomId: string
+  surgeonId: string
+  createdById: string
+  procedure: string
+  scheduledDate: Date | string
+  startTime: Date | string
+  endTime: Date | string
+  status?: $Enums.ScheduleStatus
+  priority?: $Enums.SchedulePriority
+  clinicalNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
+  equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
+  notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
+}
+
+export type ScheduleCreateOrConnectWithoutInstructionsInput = {
+  where: Prisma.ScheduleWhereUniqueInput
+  create: Prisma.XOR<Prisma.ScheduleCreateWithoutInstructionsInput, Prisma.ScheduleUncheckedCreateWithoutInstructionsInput>
+}
+
+export type ScheduleUpsertWithoutInstructionsInput = {
+  update: Prisma.XOR<Prisma.ScheduleUpdateWithoutInstructionsInput, Prisma.ScheduleUncheckedUpdateWithoutInstructionsInput>
+  create: Prisma.XOR<Prisma.ScheduleCreateWithoutInstructionsInput, Prisma.ScheduleUncheckedCreateWithoutInstructionsInput>
+  where?: Prisma.ScheduleWhereInput
+}
+
+export type ScheduleUpdateToOneWithWhereWithoutInstructionsInput = {
+  where?: Prisma.ScheduleWhereInput
+  data: Prisma.XOR<Prisma.ScheduleUpdateWithoutInstructionsInput, Prisma.ScheduleUncheckedUpdateWithoutInstructionsInput>
+}
+
+export type ScheduleUpdateWithoutInstructionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  procedure?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumScheduleStatusFieldUpdateOperationsInput | $Enums.ScheduleStatus
+  priority?: Prisma.EnumSchedulePriorityFieldUpdateOperationsInput | $Enums.SchedulePriority
+  clinicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  patient?: Prisma.PatientUpdateOneRequiredWithoutSchedulesNestedInput
+  department?: Prisma.DepartmentUpdateOneRequiredWithoutSchedulesNestedInput
+  otRoom?: Prisma.OTRoomUpdateOneRequiredWithoutSchedulesNestedInput
+  surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
+  staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
+  equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
+  notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
+}
+
+export type ScheduleUncheckedUpdateWithoutInstructionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  otRoomId?: Prisma.StringFieldUpdateOperationsInput | string
+  surgeonId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  procedure?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumScheduleStatusFieldUpdateOperationsInput | $Enums.ScheduleStatus
+  priority?: Prisma.EnumSchedulePriorityFieldUpdateOperationsInput | $Enums.SchedulePriority
+  clinicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
+  equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
+  notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
+}
+
+export type ScheduleCreateWithoutPrescriptionsInput = {
+  id?: string
+  procedure: string
+  scheduledDate: Date | string
+  startTime: Date | string
+  endTime: Date | string
+  status?: $Enums.ScheduleStatus
+  priority?: $Enums.SchedulePriority
+  clinicalNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  patient: Prisma.PatientCreateNestedOneWithoutSchedulesInput
+  department: Prisma.DepartmentCreateNestedOneWithoutSchedulesInput
+  otRoom: Prisma.OTRoomCreateNestedOneWithoutSchedulesInput
+  surgeon: Prisma.UserCreateNestedOneWithoutSurgeonSchedulesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutCreatedSchedulesInput
+  staff?: Prisma.ScheduleStaffCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
+  equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
+  notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutScheduleInput
+}
+
+export type ScheduleUncheckedCreateWithoutPrescriptionsInput = {
+  id?: string
+  patientId: string
+  departmentId: string
+  otRoomId: string
+  surgeonId: string
+  createdById: string
+  procedure: string
+  scheduledDate: Date | string
+  startTime: Date | string
+  endTime: Date | string
+  status?: $Enums.ScheduleStatus
+  priority?: $Enums.SchedulePriority
+  clinicalNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  staff?: Prisma.ScheduleStaffUncheckedCreateNestedManyWithoutScheduleInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
+  equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
+  notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutScheduleInput
+}
+
+export type ScheduleCreateOrConnectWithoutPrescriptionsInput = {
+  where: Prisma.ScheduleWhereUniqueInput
+  create: Prisma.XOR<Prisma.ScheduleCreateWithoutPrescriptionsInput, Prisma.ScheduleUncheckedCreateWithoutPrescriptionsInput>
+}
+
+export type ScheduleUpsertWithoutPrescriptionsInput = {
+  update: Prisma.XOR<Prisma.ScheduleUpdateWithoutPrescriptionsInput, Prisma.ScheduleUncheckedUpdateWithoutPrescriptionsInput>
+  create: Prisma.XOR<Prisma.ScheduleCreateWithoutPrescriptionsInput, Prisma.ScheduleUncheckedCreateWithoutPrescriptionsInput>
+  where?: Prisma.ScheduleWhereInput
+}
+
+export type ScheduleUpdateToOneWithWhereWithoutPrescriptionsInput = {
+  where?: Prisma.ScheduleWhereInput
+  data: Prisma.XOR<Prisma.ScheduleUpdateWithoutPrescriptionsInput, Prisma.ScheduleUncheckedUpdateWithoutPrescriptionsInput>
+}
+
+export type ScheduleUpdateWithoutPrescriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  procedure?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumScheduleStatusFieldUpdateOperationsInput | $Enums.ScheduleStatus
+  priority?: Prisma.EnumSchedulePriorityFieldUpdateOperationsInput | $Enums.SchedulePriority
+  clinicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  patient?: Prisma.PatientUpdateOneRequiredWithoutSchedulesNestedInput
+  department?: Prisma.DepartmentUpdateOneRequiredWithoutSchedulesNestedInput
+  otRoom?: Prisma.OTRoomUpdateOneRequiredWithoutSchedulesNestedInput
+  surgeon?: Prisma.UserUpdateOneRequiredWithoutSurgeonSchedulesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedSchedulesNestedInput
+  staff?: Prisma.ScheduleStaffUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
+  equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
+  notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
+}
+
+export type ScheduleUncheckedUpdateWithoutPrescriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  departmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  otRoomId?: Prisma.StringFieldUpdateOperationsInput | string
+  surgeonId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  procedure?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumScheduleStatusFieldUpdateOperationsInput | $Enums.ScheduleStatus
+  priority?: Prisma.EnumSchedulePriorityFieldUpdateOperationsInput | $Enums.SchedulePriority
+  clinicalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  staff?: Prisma.ScheduleStaffUncheckedUpdateManyWithoutScheduleNestedInput
+  confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
+  equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
+  notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1687,6 +2007,8 @@ export type ScheduleCreateWithoutAlertsInput = {
   confirmations?: Prisma.ScheduleConfirmationCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutScheduleInput
 }
 
 export type ScheduleUncheckedCreateWithoutAlertsInput = {
@@ -1709,6 +2031,8 @@ export type ScheduleUncheckedCreateWithoutAlertsInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedCreateNestedManyWithoutScheduleInput
   equipment?: Prisma.ScheduleEquipmentUncheckedCreateNestedManyWithoutScheduleInput
   notes?: Prisma.ScheduleNoteUncheckedCreateNestedManyWithoutScheduleInput
+  instructions?: Prisma.PatientInstructionUncheckedCreateNestedManyWithoutScheduleInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutScheduleInput
 }
 
 export type ScheduleCreateOrConnectWithoutAlertsInput = {
@@ -1747,6 +2071,8 @@ export type ScheduleUpdateWithoutAlertsInput = {
   confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
 }
 
 export type ScheduleUncheckedUpdateWithoutAlertsInput = {
@@ -1769,6 +2095,8 @@ export type ScheduleUncheckedUpdateWithoutAlertsInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
 export type ScheduleCreateManyCreatedByInput = {
@@ -1824,6 +2152,8 @@ export type ScheduleUpdateWithoutCreatedByInput = {
   confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1846,6 +2176,8 @@ export type ScheduleUncheckedUpdateWithoutCreatedByInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1885,6 +2217,8 @@ export type ScheduleUpdateWithoutSurgeonInput = {
   confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1907,6 +2241,8 @@ export type ScheduleUncheckedUpdateWithoutSurgeonInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1963,6 +2299,8 @@ export type ScheduleUpdateWithoutPatientInput = {
   confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
 
@@ -1985,6 +2323,8 @@ export type ScheduleUncheckedUpdateWithoutPatientInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -2041,6 +2381,8 @@ export type ScheduleUpdateWithoutDepartmentInput = {
   confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
 
@@ -2063,6 +2405,8 @@ export type ScheduleUncheckedUpdateWithoutDepartmentInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -2119,6 +2463,8 @@ export type ScheduleUpdateWithoutOtRoomInput = {
   confirmations?: Prisma.ScheduleConfirmationUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUpdateManyWithoutScheduleNestedInput
 }
 
@@ -2141,6 +2487,8 @@ export type ScheduleUncheckedUpdateWithoutOtRoomInput = {
   confirmations?: Prisma.ScheduleConfirmationUncheckedUpdateManyWithoutScheduleNestedInput
   equipment?: Prisma.ScheduleEquipmentUncheckedUpdateManyWithoutScheduleNestedInput
   notes?: Prisma.ScheduleNoteUncheckedUpdateManyWithoutScheduleNestedInput
+  instructions?: Prisma.PatientInstructionUncheckedUpdateManyWithoutScheduleNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutScheduleNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutScheduleNestedInput
 }
 
@@ -2171,6 +2519,8 @@ export type ScheduleCountOutputType = {
   confirmations: number
   equipment: number
   notes: number
+  instructions: number
+  prescriptions: number
   alerts: number
 }
 
@@ -2179,6 +2529,8 @@ export type ScheduleCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   confirmations?: boolean | ScheduleCountOutputTypeCountConfirmationsArgs
   equipment?: boolean | ScheduleCountOutputTypeCountEquipmentArgs
   notes?: boolean | ScheduleCountOutputTypeCountNotesArgs
+  instructions?: boolean | ScheduleCountOutputTypeCountInstructionsArgs
+  prescriptions?: boolean | ScheduleCountOutputTypeCountPrescriptionsArgs
   alerts?: boolean | ScheduleCountOutputTypeCountAlertsArgs
 }
 
@@ -2223,6 +2575,20 @@ export type ScheduleCountOutputTypeCountNotesArgs<ExtArgs extends runtime.Types.
 /**
  * ScheduleCountOutputType without action
  */
+export type ScheduleCountOutputTypeCountInstructionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PatientInstructionWhereInput
+}
+
+/**
+ * ScheduleCountOutputType without action
+ */
+export type ScheduleCountOutputTypeCountPrescriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PrescriptionWhereInput
+}
+
+/**
+ * ScheduleCountOutputType without action
+ */
 export type ScheduleCountOutputTypeCountAlertsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AlertWhereInput
 }
@@ -2253,6 +2619,8 @@ export type ScheduleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   confirmations?: boolean | Prisma.Schedule$confirmationsArgs<ExtArgs>
   equipment?: boolean | Prisma.Schedule$equipmentArgs<ExtArgs>
   notes?: boolean | Prisma.Schedule$notesArgs<ExtArgs>
+  instructions?: boolean | Prisma.Schedule$instructionsArgs<ExtArgs>
+  prescriptions?: boolean | Prisma.Schedule$prescriptionsArgs<ExtArgs>
   alerts?: boolean | Prisma.Schedule$alertsArgs<ExtArgs>
   _count?: boolean | Prisma.ScheduleCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["schedule"]>
@@ -2332,6 +2700,8 @@ export type ScheduleInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   confirmations?: boolean | Prisma.Schedule$confirmationsArgs<ExtArgs>
   equipment?: boolean | Prisma.Schedule$equipmentArgs<ExtArgs>
   notes?: boolean | Prisma.Schedule$notesArgs<ExtArgs>
+  instructions?: boolean | Prisma.Schedule$instructionsArgs<ExtArgs>
+  prescriptions?: boolean | Prisma.Schedule$prescriptionsArgs<ExtArgs>
   alerts?: boolean | Prisma.Schedule$alertsArgs<ExtArgs>
   _count?: boolean | Prisma.ScheduleCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -2362,6 +2732,8 @@ export type $SchedulePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     confirmations: Prisma.$ScheduleConfirmationPayload<ExtArgs>[]
     equipment: Prisma.$ScheduleEquipmentPayload<ExtArgs>[]
     notes: Prisma.$ScheduleNotePayload<ExtArgs>[]
+    instructions: Prisma.$PatientInstructionPayload<ExtArgs>[]
+    prescriptions: Prisma.$PrescriptionPayload<ExtArgs>[]
     alerts: Prisma.$AlertPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2787,6 +3159,8 @@ export interface Prisma__ScheduleClient<T, Null = never, ExtArgs extends runtime
   confirmations<T extends Prisma.Schedule$confirmationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$confirmationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleConfirmationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   equipment<T extends Prisma.Schedule$equipmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$equipmentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleEquipmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notes<T extends Prisma.Schedule$notesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$notesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  instructions<T extends Prisma.Schedule$instructionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$instructionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PatientInstructionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  prescriptions<T extends Prisma.Schedule$prescriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$prescriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   alerts<T extends Prisma.Schedule$alertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Schedule$alertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -3326,6 +3700,54 @@ export type Schedule$notesArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ScheduleNoteScalarFieldEnum | Prisma.ScheduleNoteScalarFieldEnum[]
+}
+
+/**
+ * Schedule.instructions
+ */
+export type Schedule$instructionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PatientInstruction
+   */
+  select?: Prisma.PatientInstructionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PatientInstruction
+   */
+  omit?: Prisma.PatientInstructionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PatientInstructionInclude<ExtArgs> | null
+  where?: Prisma.PatientInstructionWhereInput
+  orderBy?: Prisma.PatientInstructionOrderByWithRelationInput | Prisma.PatientInstructionOrderByWithRelationInput[]
+  cursor?: Prisma.PatientInstructionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PatientInstructionScalarFieldEnum | Prisma.PatientInstructionScalarFieldEnum[]
+}
+
+/**
+ * Schedule.prescriptions
+ */
+export type Schedule$prescriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Prescription
+   */
+  select?: Prisma.PrescriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Prescription
+   */
+  omit?: Prisma.PrescriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PrescriptionInclude<ExtArgs> | null
+  where?: Prisma.PrescriptionWhereInput
+  orderBy?: Prisma.PrescriptionOrderByWithRelationInput | Prisma.PrescriptionOrderByWithRelationInput[]
+  cursor?: Prisma.PrescriptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PrescriptionScalarFieldEnum | Prisma.PrescriptionScalarFieldEnum[]
 }
 
 /**

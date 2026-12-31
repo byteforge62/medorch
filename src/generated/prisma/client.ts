@@ -97,6 +97,29 @@ export type ScheduleEquipment = Prisma.ScheduleEquipmentModel
  */
 export type ScheduleNote = Prisma.ScheduleNoteModel
 /**
+ * Model PatientInstruction
+ * Doctor-authored instructions a patient reads before and after a visit.
+ * One row per schedule and phase; the doctor overwrites it on update.
+ */
+export type PatientInstruction = Prisma.PatientInstructionModel
+/**
+ * Model Prescription
+ * A prescription issued by a doctor for a patient visit or an online
+ * consultation.
+ */
+export type Prescription = Prisma.PrescriptionModel
+/**
+ * Model PrescriptionItem
+ * 
+ */
+export type PrescriptionItem = Prisma.PrescriptionItemModel
+/**
+ * Model OnlineConsultancy
+ * A patient request for an online consultation. The doctor answers with a
+ * time and a meeting link, or declines the request.
+ */
+export type OnlineConsultancy = Prisma.OnlineConsultancyModel
+/**
  * Model Alert
  * 
  */

@@ -77,6 +77,26 @@ enum AlertSeverity {
   CRITICAL
 }
 
+/// Patient instructions are written by a doctor before and after a visit.
+enum InstructionPhase {
+  BEFORE
+  AFTER
+}
+
+enum PrescriptionStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum ConsultancyStatus {
+  REQUESTED
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  DECLINED
+}
+
 enum AuditAction {
   CREATE
   UPDATE
@@ -115,6 +135,9 @@ model User {
   scheduleStaff    ScheduleStaff[]
   scheduleConfirmations ScheduleConfirmation[]
   scheduleNotes    ScheduleNote[]
+  authoredInstructions PatientInstruction[] @relation("InstructionAuthor")
+  issuedPrescriptions Prescription[]       @relation("PrescriptionDoctor")
+  onlineConsultancies OnlineConsultancy[]  @relation("ConsultancyDoctor")
   alerts           Alert[]
   auditLogs        AuditLog[]
 
@@ -154,6 +177,8 @@ model Patient {
 
   user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
   schedules Schedule[]
+  prescriptions Prescription[]
+  consultancies OnlineConsultancy[]
 
   @@index([name])
   @@index([phone])
@@ -245,6 +270,8 @@ model Schedule {
   confirmations ScheduleConfirmation[]
   equipment ScheduleEquipment[]
   notes     ScheduleNote[]
+  instructions PatientInstruction[]
+  prescriptions Prescription[]
   alerts    Alert[]
 
   @@index([patientId])
@@ -325,6 +352,97 @@ model ScheduleNote {
 
   @@index([scheduleId])
   @@index([authorId])
+}
+
+/// Doctor-authored instructions a patient reads before and after a visit.
+/// One row per schedule and phase; the doctor overwrites it on update.
+model PatientInstruction {
+  id         String           @id @default(uuid())
+  scheduleId String
+  authorId   String
+  phase      InstructionPhase
+  /// Points the patient should do.
+  doItems    String[]         @default([])
+  /// Points the patient should not do.
+  dontItems  String[]         @default([])
+  note       String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  schedule Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  author   User     @relation("InstructionAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@unique([scheduleId, phase])
+  @@index([scheduleId])
+  @@index([authorId])
+}
+
+/// A prescription issued by a doctor for a patient visit or an online
+/// consultation.
+model Prescription {
+  id            String             @id @default(uuid())
+  patientId     String
+  doctorId      String
+  scheduleId    String?
+  consultancyId String?
+  advice        String?
+  status        PrescriptionStatus @default(ACTIVE)
+  issuedAt      DateTime           @default(now())
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  patient     Patient            @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor      User               @relation("PrescriptionDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
+  schedule    Schedule?          @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  consultancy OnlineConsultancy? @relation("ConsultancyPrescriptions", fields: [consultancyId], references: [id], onDelete: SetNull)
+  items       PrescriptionItem[]
+
+  @@index([patientId])
+  @@index([doctorId])
+  @@index([scheduleId])
+  @@index([consultancyId])
+  @@index([status])
+}
+
+model PrescriptionItem {
+  id             String  @id @default(uuid())
+  prescriptionId String
+  medicineName   String
+  dosage         String
+  frequency      String
+  duration       String
+  instructions   String?
+
+  prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId])
+}
+
+/// A patient request for an online consultation. The doctor answers with a
+/// time and a meeting link, or declines the request.
+model OnlineConsultancy {
+  id             String            @id @default(uuid())
+  patientId      String
+  doctorId       String
+  reason         String
+  symptoms       String?
+  preferredAt    DateTime?
+  scheduledAt    DateTime?
+  meetingUrl     String?
+  status         ConsultancyStatus @default(REQUESTED)
+  doctorResponse String?
+  advice         String?
+  completedAt    DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  patient       Patient        @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor        User           @relation("ConsultancyDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
+  prescriptions Prescription[] @relation("ConsultancyPrescriptions")
+
+  @@index([patientId])
+  @@index([doctorId])
+  @@index([status])
 }
 
 model Alert {

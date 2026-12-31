@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { PencilSimple } from '@phosphor-icons/react';
@@ -94,6 +94,59 @@ interface ScheduleNote {
     name: string;
     email: string;
   };
+}
+
+interface PatientInstruction {
+  id: string;
+  scheduleId: string;
+  phase: 'BEFORE' | 'AFTER';
+  doItems: string[];
+  dontItems: string[];
+  note: string | null;
+  updatedAt: string;
+  author: { id: string; name: string };
+}
+
+interface PrescriptionItem {
+  id: string;
+  medicineName: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  instructions: string | null;
+}
+
+interface Prescription {
+  id: string;
+  status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+  advice: string | null;
+  issuedAt: string;
+  doctor: { id: string; name: string };
+  items: PrescriptionItem[];
+}
+
+interface PrescriptionRow {
+  medicineName: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  instructions: string;
+}
+
+const EMPTY_INSTRUCTION_FORM = { doItems: '', dontItems: '', note: '' };
+const EMPTY_PRESCRIPTION_ROW: PrescriptionRow = {
+  medicineName: '',
+  dosage: '',
+  frequency: '',
+  duration: '',
+  instructions: '',
+};
+
+function splitLines(value: string) {
+  return value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
 }
 
 interface Schedule {
@@ -202,6 +255,21 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
   const [editingNote, setEditingNote] = useState<ScheduleNote | null>(null);
   const [editingNoteContent, setEditingNoteContent] = useState('');
 
+  const [instructions, setInstructions] = useState<PatientInstruction[]>([]);
+  const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
+  const careFormsFilled = useRef(false);
+  const [beforeForm, setBeforeForm] = useState(EMPTY_INSTRUCTION_FORM);
+  const [afterForm, setAfterForm] = useState(EMPTY_INSTRUCTION_FORM);
+  const [instructionSaving, setInstructionSaving] = useState<
+    'BEFORE' | 'AFTER' | null
+  >(null);
+  const [rxRows, setRxRows] = useState<PrescriptionRow[]>([
+    { ...EMPTY_PRESCRIPTION_ROW },
+  ]);
+  const [rxAdvice, setRxAdvice] = useState('');
+  const [rxSaving, setRxSaving] = useState(false);
+  const [rxError, setRxError] = useState('');
+
   const [editOpen, setEditOpen] = useState(false);
   const [editOptionsLoaded, setEditOptionsLoaded] = useState(false);
   const [editOptionsLoading, setEditOptionsLoading] = useState(false);
@@ -225,9 +293,58 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
     setSchedule(response);
   }, [scheduleId]);
 
+  const loadCare = useCallback(async () => {
+    try {
+      const [instructionData, prescriptionData] = await Promise.all([
+        apiClient.get<PatientInstruction[]>(
+          `/api/schedules/${scheduleId}/instructions`,
+        ),
+        apiClient.get<Prescription[]>(
+          `/api/schedules/${scheduleId}/prescriptions`,
+        ),
+      ]);
+
+      const list = Array.isArray(instructionData) ? instructionData : [];
+      setInstructions(list);
+      setPrescriptions(
+        Array.isArray(prescriptionData) ? prescriptionData : [],
+      );
+
+      // Fill the editors once from the saved notes; later refreshes keep
+      // whatever the doctor is typing.
+      if (!careFormsFilled.current) {
+        careFormsFilled.current = true;
+        const before = list.find((item) => item.phase === 'BEFORE');
+        const after = list.find((item) => item.phase === 'AFTER');
+
+        if (before) {
+          setBeforeForm({
+            doItems: before.doItems.join('\n'),
+            dontItems: before.dontItems.join('\n'),
+            note: before.note ?? '',
+          });
+        }
+
+        if (after) {
+          setAfterForm({
+            doItems: after.doItems.join('\n'),
+            dontItems: after.dontItems.join('\n'),
+            note: after.note ?? '',
+          });
+        }
+      }
+    } catch {
+      // Keep the last good patient care details on screen
+    }
+  }, [scheduleId]);
+
   const refreshAfterMutation = async () => {
     try {
       await loadSchedule();
+
+      if (canManageNotes) {
+        await loadCare();
+      }
     } catch (refreshError) {
       const msg = `The change was saved, but the schedule could not be refreshed: ${
         refreshError instanceof ApiClientError
@@ -261,6 +378,10 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
           );
         }
 
+        if (canManageNotes) {
+          requests.push(loadCare());
+        }
+
         const results = await Promise.all(requests);
 
         if (cancelled || !isAdmin) {
@@ -290,7 +411,7 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [isAdmin, loadSchedule]);
+  }, [canManageNotes, isAdmin, loadCare, loadSchedule]);
 
   const availableStaff = useMemo(
     () =>
@@ -547,6 +668,132 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
       );
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const handleSaveInstruction = async (phase: 'BEFORE' | 'AFTER') => {
+    const form = phase === 'BEFORE' ? beforeForm : afterForm;
+    const doItems = splitLines(form.doItems);
+    const dontItems = splitLines(form.dontItems);
+    const note = form.note.trim();
+
+    if (doItems.length === 0 && dontItems.length === 0 && !note) {
+      toast.error('Add at least one point or a note for the patient.');
+      return;
+    }
+
+    setInstructionSaving(phase);
+
+    try {
+      const saved = await apiClient.put<PatientInstruction>(
+        `/api/schedules/${scheduleId}/instructions`,
+        { phase, doItems, dontItems, note: note || null },
+      );
+
+      setInstructions((current) => [
+        ...current.filter((item) => item.phase !== phase),
+        saved,
+      ]);
+      toast.success(
+        `${phase === 'BEFORE' ? 'Before-visit' : 'After-visit'} instructions saved.`,
+      );
+    } catch (actionError) {
+      toast.error(
+        actionError instanceof ApiClientError
+          ? actionError.message
+          : 'Failed to save the patient instructions.',
+      );
+    } finally {
+      setInstructionSaving(null);
+    }
+  };
+
+  const updateRxRow = (
+    index: number,
+    key: keyof PrescriptionRow,
+    value: string,
+  ) => {
+    setRxRows((current) =>
+      current.map((row, rowIndex) =>
+        rowIndex === index ? { ...row, [key]: value } : row,
+      ),
+    );
+  };
+
+  const handleCreatePrescription = async () => {
+    const items = rxRows
+      .map((row) => ({
+        medicineName: row.medicineName.trim(),
+        dosage: row.dosage.trim(),
+        frequency: row.frequency.trim(),
+        duration: row.duration.trim(),
+        instructions: row.instructions.trim() || null,
+      }))
+      .filter(
+        (row) =>
+          row.medicineName || row.dosage || row.frequency || row.duration,
+      );
+
+    if (items.length === 0) {
+      setRxError('Add at least one medicine with dosage, frequency and duration.');
+      return;
+    }
+
+    const complete = items.every(
+      (row) =>
+        row.medicineName && row.dosage && row.frequency && row.duration,
+    );
+
+    if (!complete) {
+      setRxError('Fill the medicine name, dosage, frequency and duration.');
+      return;
+    }
+
+    setRxSaving(true);
+    setRxError('');
+
+    try {
+      const saved = await apiClient.post<Prescription>(
+        `/api/schedules/${scheduleId}/prescriptions`,
+        { advice: rxAdvice.trim() || null, items },
+      );
+
+      setPrescriptions((current) => [saved, ...current]);
+      setRxRows([{ ...EMPTY_PRESCRIPTION_ROW }]);
+      setRxAdvice('');
+      toast.success('Prescription saved.');
+    } catch (actionError) {
+      setRxError(
+        actionError instanceof ApiClientError
+          ? actionError.message
+          : 'Failed to save the prescription.',
+      );
+    } finally {
+      setRxSaving(false);
+    }
+  };
+
+  const handlePrescriptionStatus = async (
+    prescriptionId: string,
+    status: 'COMPLETED' | 'CANCELLED',
+  ) => {
+    try {
+      const updated = await apiClient.patch<Prescription>(
+        `/api/prescriptions/${prescriptionId}`,
+        { status },
+      );
+      setPrescriptions((current) =>
+        current.map((item) =>
+          item.id === prescriptionId ? { ...item, ...updated } : item,
+        ),
+      );
+      toast.success(`Prescription marked ${status.toLowerCase()}.`);
+    } catch (actionError) {
+      toast.error(
+        actionError instanceof ApiClientError
+          ? actionError.message
+          : 'Failed to update the prescription.',
+      );
     }
   };
 
@@ -1028,6 +1275,338 @@ export function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
               </div>
             ) : null}
           </section>
+
+          {canManageNotes ? (
+            <>
+              <section
+                className="panel overflow-hidden"
+                aria-labelledby="patient-instructions-title"
+              >
+                <div className="border-rule-soft border-b px-4 py-3 sm:px-5">
+                  <h2
+                    id="patient-instructions-title"
+                    className="text-ink text-[13px] font-semibold"
+                  >
+                    Patient instructions
+                  </h2>
+                  <p className="text-ink-muted mt-0.5 text-[12px]">
+                    What the patient should do and not do before and after
+                    this visit. One point per line.
+                  </p>
+                </div>
+
+                <div className="grid gap-0 divide-rule-soft md:grid-cols-2 md:divide-x">
+                  {(
+                    [
+                      { phase: 'BEFORE', title: 'Before the visit', form: beforeForm },
+                      { phase: 'AFTER', title: 'After the visit', form: afterForm },
+                    ] as const
+                  ).map(({ phase, title, form }) => {
+                    const setForm =
+                      phase === 'BEFORE' ? setBeforeForm : setAfterForm;
+                    const existing = instructions.find(
+                      (item) => item.phase === phase,
+                    );
+
+                    return (
+                      <div key={phase} className="space-y-3 px-4 py-4 sm:px-5">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-ink text-[12.5px] font-semibold">
+                            {title}
+                          </h3>
+                          {existing ? (
+                            <span className="text-ink-subtle text-[10.5px]">
+                              Updated {formatDateTime(existing.updatedAt)}
+                            </span>
+                          ) : null}
+                        </div>
+                        <label className="block">
+                          <span className="text-success mb-1 block text-[11px] font-semibold tracking-[0.04em] uppercase">
+                            Do
+                          </span>
+                          <textarea
+                            value={form.doItems}
+                            onChange={(event) =>
+                              setForm((current) => ({
+                                ...current,
+                                doItems: event.target.value,
+                              }))
+                            }
+                            rows={3}
+                            disabled={instructionSaving !== null}
+                            placeholder={'Take your medicines as directed\nDo not eat after midnight'}
+                            className="control text-ink placeholder:text-ink-subtle h-auto min-h-20 w-full resize-y px-3 py-2 text-[12.5px] outline-none disabled:opacity-60"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-danger mb-1 block text-[11px] font-semibold tracking-[0.04em] uppercase">
+                            Do not
+                          </span>
+                          <textarea
+                            value={form.dontItems}
+                            onChange={(event) =>
+                              setForm((current) => ({
+                                ...current,
+                                dontItems: event.target.value,
+                              }))
+                            }
+                            rows={3}
+                            disabled={instructionSaving !== null}
+                            placeholder={'Do not drink alcohol\nDo not lift heavy objects'}
+                            className="control text-ink placeholder:text-ink-subtle h-auto min-h-20 w-full resize-y px-3 py-2 text-[12.5px] outline-none disabled:opacity-60"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-ink-secondary mb-1 block text-[11.5px] font-semibold">
+                            Extra note (optional)
+                          </span>
+                          <textarea
+                            value={form.note}
+                            onChange={(event) =>
+                              setForm((current) => ({
+                                ...current,
+                                note: event.target.value,
+                              }))
+                            }
+                            rows={2}
+                            maxLength={2000}
+                            disabled={instructionSaving !== null}
+                            className="control text-ink h-auto min-h-14 w-full resize-y px-3 py-2 text-[12.5px] outline-none disabled:opacity-60"
+                          />
+                        </label>
+                        <div className="flex justify-end">
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={instructionSaving !== null}
+                            isLoading={instructionSaving === phase}
+                            loadingLabel="Saving"
+                            onClick={() => void handleSaveInstruction(phase)}
+                          >
+                            Save {phase === 'BEFORE' ? 'before' : 'after'} notes
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section
+                className="panel overflow-hidden"
+                aria-labelledby="prescriptions-title"
+              >
+                <div className="border-rule-soft flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
+                  <div>
+                    <h2
+                      id="prescriptions-title"
+                      className="text-ink text-[13px] font-semibold"
+                    >
+                      Prescription
+                    </h2>
+                    <p className="text-ink-muted mt-0.5 text-[12px]">
+                      Medicines the patient can see on their portal.
+                    </p>
+                  </div>
+                  <span className="text-ink-subtle text-[11px]">
+                    {prescriptions.length} issued
+                  </span>
+                </div>
+
+                {prescriptions.length > 0 ? (
+                  <ol className="divide-rule-soft divide-y border-b">
+                    {prescriptions.map((prescription) => (
+                      <li key={prescription.id} className="px-4 py-3.5 sm:px-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-ink text-[12px] font-semibold">
+                            {prescription.doctor.name}
+                            <span className="text-ink-subtle font-normal">
+                              {' '}
+                              · {formatDateTime(prescription.issuedAt)}
+                            </span>
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <span className="bg-surface-muted text-ink-secondary rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase">
+                              {prescription.status}
+                            </span>
+                            {prescription.status === 'ACTIVE' ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handlePrescriptionStatus(
+                                      prescription.id,
+                                      'COMPLETED',
+                                    )
+                                  }
+                                  className="text-primary text-[11px] font-semibold hover:underline"
+                                >
+                                  Complete
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handlePrescriptionStatus(
+                                      prescription.id,
+                                      'CANCELLED',
+                                    )
+                                  }
+                                  className="text-danger text-[11px] font-semibold hover:underline"
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : null}
+                          </div>
+                        </div>
+                        <ul className="mt-2 space-y-1">
+                          {prescription.items.map((item) => (
+                            <li
+                              key={item.id}
+                              className="text-ink-secondary text-[12px] leading-snug"
+                            >
+                              <span className="text-ink font-semibold">
+                                {item.medicineName}
+                              </span>{' '}
+                              · {item.dosage} · {item.frequency} ·{' '}
+                              {item.duration}
+                              {item.instructions ? ` · ${item.instructions}` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                        {prescription.advice ? (
+                          <p className="text-ink-muted mt-1.5 text-[11.5px]">
+                            {prescription.advice}
+                          </p>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+
+                <div className="space-y-3 px-4 py-4 sm:px-5">
+                  <p className="text-ink-secondary text-[12px] font-semibold">
+                    Add a prescription
+                  </p>
+                  {rxRows.map((row, index) => (
+                    <div
+                      key={index}
+                      className="border-rule-soft bg-surface-subtle space-y-2 rounded-[10px] border p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-ink-subtle text-[10.5px] font-semibold uppercase">
+                          Medicine {index + 1}
+                        </span>
+                        {rxRows.length > 1 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRxRows((current) =>
+                                current.filter((_, i) => i !== index),
+                              )
+                            }
+                            className="text-danger text-[11px] font-semibold"
+                          >
+                            Remove
+                          </button>
+                        ) : null}
+                      </div>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <input
+                          value={row.medicineName}
+                          onChange={(event) =>
+                            updateRxRow(index, 'medicineName', event.target.value)
+                          }
+                          placeholder="Medicine name"
+                          aria-label={`Medicine ${index + 1} name`}
+                          className="control text-ink placeholder:text-ink-subtle h-9 px-2.5 text-[12px] outline-none"
+                        />
+                        <input
+                          value={row.dosage}
+                          onChange={(event) =>
+                            updateRxRow(index, 'dosage', event.target.value)
+                          }
+                          placeholder="Dosage (e.g. 500 mg)"
+                          aria-label={`Medicine ${index + 1} dosage`}
+                          className="control text-ink placeholder:text-ink-subtle h-9 px-2.5 text-[12px] outline-none"
+                        />
+                        <input
+                          value={row.frequency}
+                          onChange={(event) =>
+                            updateRxRow(index, 'frequency', event.target.value)
+                          }
+                          placeholder="Frequency (e.g. twice a day)"
+                          aria-label={`Medicine ${index + 1} frequency`}
+                          className="control text-ink placeholder:text-ink-subtle h-9 px-2.5 text-[12px] outline-none"
+                        />
+                        <input
+                          value={row.duration}
+                          onChange={(event) =>
+                            updateRxRow(index, 'duration', event.target.value)
+                          }
+                          placeholder="Duration (e.g. 5 days)"
+                          aria-label={`Medicine ${index + 1} duration`}
+                          className="control text-ink placeholder:text-ink-subtle h-9 px-2.5 text-[12px] outline-none"
+                        />
+                      </div>
+                      <input
+                        value={row.instructions}
+                        onChange={(event) =>
+                          updateRxRow(index, 'instructions', event.target.value)
+                        }
+                        placeholder="Timing or note (e.g. after food)"
+                        aria-label={`Medicine ${index + 1} instructions`}
+                        className="control text-ink placeholder:text-ink-subtle h-9 w-full px-2.5 text-[12px] outline-none"
+                      />
+                    </div>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRxRows((current) => [
+                        ...current,
+                        { ...EMPTY_PRESCRIPTION_ROW },
+                      ])
+                    }
+                    className="text-primary text-[11.5px] font-semibold hover:underline"
+                  >
+                    + Add another medicine
+                  </button>
+
+                  <label className="block">
+                    <span className="text-ink-secondary mb-1 block text-[11.5px] font-semibold">
+                      Advice (optional)
+                    </span>
+                    <textarea
+                      value={rxAdvice}
+                      onChange={(event) => setRxAdvice(event.target.value)}
+                      rows={2}
+                      maxLength={2000}
+                      className="control text-ink h-auto min-h-14 w-full resize-y px-3 py-2 text-[12.5px] outline-none"
+                    />
+                  </label>
+                  {rxError ? (
+                    <p role="alert" className="text-danger text-[11.5px]">
+                      {rxError}
+                    </p>
+                  ) : null}
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={rxSaving}
+                      isLoading={rxSaving}
+                      loadingLabel="Saving prescription"
+                      onClick={() => void handleCreatePrescription()}
+                    >
+                      Save prescription
+                    </Button>
+                  </div>
+                </div>
+              </section>
+            </>
+          ) : null}
         </div>
 
         <aside className="min-w-0 space-y-4">

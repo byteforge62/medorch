@@ -109,6 +109,34 @@ export const AlertSeverity = {
 export type AlertSeverity = (typeof AlertSeverity)[keyof typeof AlertSeverity]
 
 
+export const InstructionPhase = {
+  BEFORE: 'BEFORE',
+  AFTER: 'AFTER'
+} as const
+
+export type InstructionPhase = (typeof InstructionPhase)[keyof typeof InstructionPhase]
+
+
+export const PrescriptionStatus = {
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type PrescriptionStatus = (typeof PrescriptionStatus)[keyof typeof PrescriptionStatus]
+
+
+export const ConsultancyStatus = {
+  REQUESTED: 'REQUESTED',
+  SCHEDULED: 'SCHEDULED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  DECLINED: 'DECLINED'
+} as const
+
+export type ConsultancyStatus = (typeof ConsultancyStatus)[keyof typeof ConsultancyStatus]
+
+
 export const AuditAction = {
   CREATE: 'CREATE',
   UPDATE: 'UPDATE',

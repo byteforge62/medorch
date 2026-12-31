@@ -62,6 +62,10 @@ export const ModelName = {
   ScheduleConfirmation: 'ScheduleConfirmation',
   ScheduleEquipment: 'ScheduleEquipment',
   ScheduleNote: 'ScheduleNote',
+  PatientInstruction: 'PatientInstruction',
+  Prescription: 'Prescription',
+  PrescriptionItem: 'PrescriptionItem',
+  OnlineConsultancy: 'OnlineConsultancy',
   Alert: 'Alert',
   AuditLog: 'AuditLog',
   EmailVerificationToken: 'EmailVerificationToken',
@@ -246,6 +250,70 @@ export const ScheduleNoteScalarFieldEnum = {
 } as const
 
 export type ScheduleNoteScalarFieldEnum = (typeof ScheduleNoteScalarFieldEnum)[keyof typeof ScheduleNoteScalarFieldEnum]
+
+
+export const PatientInstructionScalarFieldEnum = {
+  id: 'id',
+  scheduleId: 'scheduleId',
+  authorId: 'authorId',
+  phase: 'phase',
+  doItems: 'doItems',
+  dontItems: 'dontItems',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PatientInstructionScalarFieldEnum = (typeof PatientInstructionScalarFieldEnum)[keyof typeof PatientInstructionScalarFieldEnum]
+
+
+export const PrescriptionScalarFieldEnum = {
+  id: 'id',
+  patientId: 'patientId',
+  doctorId: 'doctorId',
+  scheduleId: 'scheduleId',
+  consultancyId: 'consultancyId',
+  advice: 'advice',
+  status: 'status',
+  issuedAt: 'issuedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PrescriptionScalarFieldEnum = (typeof PrescriptionScalarFieldEnum)[keyof typeof PrescriptionScalarFieldEnum]
+
+
+export const PrescriptionItemScalarFieldEnum = {
+  id: 'id',
+  prescriptionId: 'prescriptionId',
+  medicineName: 'medicineName',
+  dosage: 'dosage',
+  frequency: 'frequency',
+  duration: 'duration',
+  instructions: 'instructions'
+} as const
+
+export type PrescriptionItemScalarFieldEnum = (typeof PrescriptionItemScalarFieldEnum)[keyof typeof PrescriptionItemScalarFieldEnum]
+
+
+export const OnlineConsultancyScalarFieldEnum = {
+  id: 'id',
+  patientId: 'patientId',
+  doctorId: 'doctorId',
+  reason: 'reason',
+  symptoms: 'symptoms',
+  preferredAt: 'preferredAt',
+  scheduledAt: 'scheduledAt',
+  meetingUrl: 'meetingUrl',
+  status: 'status',
+  doctorResponse: 'doctorResponse',
+  advice: 'advice',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OnlineConsultancyScalarFieldEnum = (typeof OnlineConsultancyScalarFieldEnum)[keyof typeof OnlineConsultancyScalarFieldEnum]
 
 
 export const AlertScalarFieldEnum = {

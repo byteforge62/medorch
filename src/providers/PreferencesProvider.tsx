@@ -4,12 +4,14 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useState,
 } from 'react';
 
 import { apiClient } from '@/lib/api/client';
 import {
   DEFAULT_PREFERENCES,
+  themeAttribute,
   type UserPreferences,
 } from '@/lib/preferences';
 
@@ -37,6 +39,15 @@ export function PreferencesProvider({
   const [preferences, setPreferences] =
     useState<UserPreferences>(initialPreferences);
   const [isSaving, setIsSaving] = useState(false);
+
+  // The root <html> element carries the theme tokens. The server sets it on
+  // load, so a saved change must update it here to take effect at once.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = themeAttribute(preferences.theme);
+    root.dataset.contrast = preferences.highContrast ? 'high' : 'standard';
+    root.dataset.reduceMotion = preferences.reduceMotion ? 'true' : 'false';
+  }, [preferences]);
 
   const updatePreferences = useCallback(
     async (changes: Partial<UserPreferences>) => {
