@@ -54,7 +54,7 @@ export function CaseFlow() {
         })}
       </ol>
 
-      <article className="relative overflow-hidden rounded-[var(--radius-panel)] bg-midnight p-5 text-white shadow-[0_28px_70px_-40px_rgba(15,23,42,0.85)] sm:p-6">
+      <article className="relative overflow-hidden rounded-[var(--radius-panel)] bg-rail p-5 text-white shadow-[0_28px_70px_-40px_rgba(15,23,42,0.85)] sm:p-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:44px_44px]"

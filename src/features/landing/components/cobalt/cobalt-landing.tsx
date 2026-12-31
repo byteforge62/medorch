@@ -54,7 +54,7 @@ export function CobaltLanding() {
         <section className="relative overflow-hidden">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(60%_100%_at_50%_0%,rgba(219,234,254,0.55),transparent_70%)]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(60%_100%_at_50%_0%,var(--pine-soft),transparent_70%)]"
           />
 
           <div className="relative mx-auto w-full max-w-[84rem] px-4 pt-12 pb-10 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
@@ -168,7 +168,7 @@ export function CobaltLanding() {
         </section>
 
         {/* ——— Booking rules ——— */}
-        <section id="booking" className="scroll-mt-24 border-y border-ice-border/70 bg-[#F7FAFF]">
+        <section id="booking" className="scroll-mt-24 border-y border-ice-border/70 bg-surface-subtle">
           <div className="mx-auto w-full max-w-[84rem] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <SectionHeading
@@ -200,7 +200,7 @@ export function CobaltLanding() {
         </section>
 
         {/* ——— Roles ——— */}
-        <section id="roles" className="scroll-mt-24 border-t border-ice-border/70 bg-[#FBFDFF]">
+        <section id="roles" className="scroll-mt-24 border-t border-ice-border/70 bg-surface-subtle">
           <div className="mx-auto w-full max-w-[84rem] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <SectionHeading
@@ -221,7 +221,7 @@ export function CobaltLanding() {
         {/* ——— Close ——— */}
         <section className="border-t border-ice-border/70 bg-sheet">
           <div className="mx-auto w-full max-w-[84rem] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-            <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-cobalt/15 bg-[#F4F8FF] px-5 py-8 sm:px-8 sm:py-10">
+            <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-cobalt/15 bg-cobalt-soft/40 px-5 py-8 sm:px-8 sm:py-10">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(60%_100%_at_100%_50%,rgba(13,148,136,0.12),transparent_70%)]"

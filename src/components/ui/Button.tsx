@@ -32,7 +32,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   secondary:
     'border border-border bg-sheet text-foreground hover:border-border-strong hover:bg-surface-subtle active:bg-surface-muted',
   tonal:
-    'bg-[var(--color-teal-soft)] text-[var(--color-teal-ink)] hover:bg-[#b9f6e9] active:bg-[#a7f0e0]',
+    'bg-[var(--color-teal-soft)] text-[var(--color-teal-ink)] hover:opacity-90 active:opacity-100',
   outline:
     'border border-border bg-sheet text-foreground-secondary hover:border-border-strong hover:bg-surface-subtle hover:text-foreground',
   ghost: 'text-foreground-muted hover:bg-surface-subtle hover:text-foreground',

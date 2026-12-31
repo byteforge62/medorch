@@ -58,7 +58,7 @@ export function AccessBand() {
         })}
       </ul>
 
-      <article className="rounded-[var(--radius-panel)] border border-cobalt/15 bg-[#F7FAFF] p-5">
+      <article className="rounded-[var(--radius-panel)] border border-cobalt/15 bg-surface-subtle p-5">
         <p className="inline-flex items-center gap-2 text-[9.5px] font-semibold tracking-[0.1em] text-ink-subtle uppercase">
           <ShieldCheck size={13} weight="duotone" className="text-teal" aria-hidden="true" />
           Getting an account

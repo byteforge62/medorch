@@ -67,10 +67,10 @@ export function ClinicalLanding({
 
       <main id="main">
         {/* ——— The stage ——— */}
-        <section className="relative overflow-hidden bg-[#f7f5fc]">
+        <section className="relative overflow-hidden bg-paper">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 hidden w-[54%] border-l border-primary/8 bg-[#eee8f8] xl:block"
+            className="pointer-events-none absolute inset-y-0 right-0 hidden w-[54%] border-l border-primary/8 bg-cobalt-soft/40 xl:block"
           />
           <div
             aria-hidden="true"
@@ -155,7 +155,7 @@ export function ClinicalLanding({
         </section>
 
         {/* ——— Scheduling ——— */}
-        <section id="platform" className="defer-render scroll-mt-20 bg-[#fbfaff] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <section id="platform" className="defer-render scroll-mt-20 bg-sheet px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="mx-auto max-w-[1360px]">
             <div className="landing-reveal border-rule/80 grid gap-7 border-b pb-8 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-8">
@@ -289,7 +289,7 @@ export function ClinicalLanding({
         </section>
 
         {/* ——— Resources ——— */}
-        <section id="resources" className="defer-render scroll-mt-20 bg-[#fbfaff] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <section id="resources" className="defer-render scroll-mt-20 bg-sheet px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="mx-auto max-w-[1360px]">
             <div className="landing-reveal mb-9 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div className="lg:max-w-[54%]">
@@ -350,7 +350,7 @@ export function ClinicalLanding({
         </section>
 
         {/* ——— Access ——— */}
-        <section id="access" className="defer-render scroll-mt-20 bg-[#efe9f8] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <section id="access" className="defer-render scroll-mt-20 bg-surface-subtle px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="mx-auto max-w-[1360px]">
             <div className="landing-reveal grid gap-7 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-8">
@@ -372,7 +372,7 @@ export function ClinicalLanding({
         </section>
 
         {/* ——— Modules and workflow ——— */}
-        <section id="modules" className="defer-render scroll-mt-20 bg-[#fbfaff] px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <section id="modules" className="defer-render scroll-mt-20 bg-sheet px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="mx-auto max-w-[1360px]">
             <div className="landing-reveal grid gap-7 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-8">

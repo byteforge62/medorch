@@ -329,9 +329,9 @@
   --border-line: #22314a;
   --surface-border: #1f2d44;
 
-  --pine: #3b82f6;
-  --pine-deep: #60a5fa;
-  --pine-bright: #93c5fd;
+  --pine: #60a5fa;
+  --pine-deep: #93c5fd;
+  --pine-bright: #bfdbfe;
   --pine-soft: #172f55;
   --primary-active: #1d4ed8;
   --primary-ink: #07111f;
@@ -484,8 +484,18 @@
 
 /* Status fills keep readable ink in the dark palette. Unlayered rules
    override utility text colours on the same element. */
-[data-theme='dark'] .bg-primary {
+[data-theme='dark'] .bg-primary,
+[data-theme='dark'] .bg-cobalt,
+[data-theme='dark'] .bg-info {
   color: var(--primary-ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] .bg-primary,
+  [data-theme='system'] .bg-cobalt,
+  [data-theme='system'] .bg-info {
+    color: var(--primary-ink);
+  }
 }
 
 [data-theme='dark'] .bg-danger {

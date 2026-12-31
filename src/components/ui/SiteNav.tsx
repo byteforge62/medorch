@@ -246,7 +246,7 @@ export function SiteNav({
                 <Link
                   href={cta.href}
                   onClick={closeAll}
-                  className="bg-primary text-chalk hover:bg-primary-hover flex-1 rounded-[var(--radius-control)] px-3 py-2.5 text-center text-[0.8125rem] font-semibold transition-colors"
+                  className="bg-primary text-primary-ink hover:bg-primary-hover flex-1 rounded-[var(--radius-control)] px-3 py-2.5 text-center text-[0.8125rem] font-semibold transition-colors"
                 >
                   {cta.label}
                 </Link>
