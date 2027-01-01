@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { VideoCamera } from '@phosphor-icons/react';
 
 import { apiClient } from '@/lib/api/client';
@@ -63,6 +63,7 @@ export function ConsultancyManage() {
   const [availabilitySaving, setAvailabilitySaving] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [threadId, setThreadId] = useState<string | null>(null);
+  const threadIdRef = useRef<string | null>(null);
   const [draft, setDraft] = useState<
     Record<string, { scheduledAt: string; meetingUrl: string; response: string }>
   >({});
@@ -80,12 +81,24 @@ export function ConsultancyManage() {
         );
         if (!cancelled) {
           const list = Array.isArray(data) ? data : [];
-          setConsultancies(list);
-          setThreadId(
-            (current) =>
-              current ??
+          let openId = threadIdRef.current;
+
+          if (!openId) {
+            openId =
               list.find((item) => (item.unreadMessageCount ?? 0) > 0)?.id ??
-              null,
+              null;
+            if (openId) {
+              threadIdRef.current = openId;
+              setThreadId(openId);
+            }
+          }
+
+          setConsultancies(
+            openId
+              ? list.map((item) =>
+                  item.id === openId ? { ...item, unreadMessageCount: 0 } : item,
+                )
+              : list,
           );
         }
       } catch {
@@ -351,6 +364,7 @@ export function ConsultancyManage() {
                     type="button"
                     onClick={() => {
                       const opening = threadId !== item.id;
+                      threadIdRef.current = opening ? item.id : null;
                       setThreadId(opening ? item.id : null);
                       if (opening && unread > 0) {
                         setConsultancies((current) =>
