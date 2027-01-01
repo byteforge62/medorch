@@ -741,7 +741,7 @@ export function PatientDashboard({ userName }: { userName?: string }) {
             </dl>
 
             <p className="text-foreground-muted border-border border-t px-4 py-3 text-[11px] leading-relaxed">
-              Your visit notes, prescriptions and online consultations have
+              Your visit notes, prescriptions and consultation requests have
               their own pages in the sidebar. Contact the hospital if any detail
               above is incorrect.
             </p>

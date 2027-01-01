@@ -10,10 +10,6 @@ export const carePrescriptionIdSchema = z.object({
   id: z.string().uuid(),
 });
 
-export const careConsultancyIdSchema = z.object({
-  id: z.string().uuid(),
-});
-
 export const instructionPhaseSchema = z.enum(["BEFORE", "AFTER"]);
 
 export const upsertInstructionSchema = z
@@ -53,37 +49,3 @@ export type CreatePrescriptionInput = z.infer<
 export const updatePrescriptionStatusSchema = z.object({
   status: z.enum(["ACTIVE", "COMPLETED", "CANCELLED"]),
 });
-
-export const createConsultancyRequestSchema = z.object({
-  doctorId: z.string().uuid(),
-  mode: z.enum(["ONLINE", "OFFLINE"]).optional(),
-  reason: z.string().trim().min(3).max(1000),
-  symptoms: z.string().trim().max(2000).nullable().optional(),
-  preferredAt: z.coerce.date().nullable().optional(),
-});
-
-export type CreateConsultancyRequestInput = z.infer<
-  typeof createConsultancyRequestSchema
->;
-
-export const updateConsultancySchema = z.object({
-  status: z.enum(["SCHEDULED", "COMPLETED", "CANCELLED", "DECLINED"]),
-  scheduledAt: z.coerce.date().nullable().optional(),
-  meetingUrl: z.string().trim().url().max(500).nullable().optional(),
-  doctorResponse: z.string().trim().max(1000).nullable().optional(),
-  advice: z.string().trim().max(2000).nullable().optional(),
-});
-
-export type UpdateConsultancyInput = z.infer<typeof updateConsultancySchema>;
-
-export const updateConsultancyAvailabilitySchema = z.object({
-  available: z.boolean(),
-});
-
-export const createConsultancyMessageSchema = z.object({
-  body: z.string().trim().min(1).max(2000),
-});
-
-export type CreateConsultancyMessageInput = z.infer<
-  typeof createConsultancyMessageSchema
->;

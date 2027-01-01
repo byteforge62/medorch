@@ -89,6 +89,7 @@ const EXPECTED: Record<UserRole, { allowed: string[]; forbidden: string[] }> = {
       '/departments',
       '/doctors',
       '/equipment',
+      '/consultancy',
     ],
   },
 };

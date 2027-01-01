@@ -65,11 +65,9 @@ export const ModelName = {
   PatientInstruction: 'PatientInstruction',
   Prescription: 'Prescription',
   PrescriptionItem: 'PrescriptionItem',
-  OnlineConsultancy: 'OnlineConsultancy',
   SymptomTag: 'SymptomTag',
   Consultation: 'Consultation',
   ConsultationEvent: 'ConsultationEvent',
-  ConsultancyMessage: 'ConsultancyMessage',
   Alert: 'Alert',
   AuditLog: 'AuditLog',
   EmailVerificationToken: 'EmailVerificationToken',
@@ -118,7 +116,6 @@ export const DoctorProfileScalarFieldEnum = {
   departmentId: 'departmentId',
   specialization: 'specialization',
   licenseNumber: 'licenseNumber',
-  onlineConsultancyAvailable: 'onlineConsultancyAvailable',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -277,7 +274,6 @@ export const PrescriptionScalarFieldEnum = {
   patientId: 'patientId',
   doctorId: 'doctorId',
   scheduleId: 'scheduleId',
-  consultancyId: 'consultancyId',
   advice: 'advice',
   status: 'status',
   issuedAt: 'issuedAt',
@@ -299,28 +295,6 @@ export const PrescriptionItemScalarFieldEnum = {
 } as const
 
 export type PrescriptionItemScalarFieldEnum = (typeof PrescriptionItemScalarFieldEnum)[keyof typeof PrescriptionItemScalarFieldEnum]
-
-
-export const OnlineConsultancyScalarFieldEnum = {
-  id: 'id',
-  patientId: 'patientId',
-  doctorId: 'doctorId',
-  mode: 'mode',
-  reason: 'reason',
-  symptoms: 'symptoms',
-  preferredAt: 'preferredAt',
-  scheduledAt: 'scheduledAt',
-  meetingUrl: 'meetingUrl',
-  status: 'status',
-  doctorResponse: 'doctorResponse',
-  advice: 'advice',
-  completedAt: 'completedAt',
-  doctorLastReadAt: 'doctorLastReadAt',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type OnlineConsultancyScalarFieldEnum = (typeof OnlineConsultancyScalarFieldEnum)[keyof typeof OnlineConsultancyScalarFieldEnum]
 
 
 export const SymptomTagScalarFieldEnum = {
@@ -365,18 +339,6 @@ export const ConsultationEventScalarFieldEnum = {
 } as const
 
 export type ConsultationEventScalarFieldEnum = (typeof ConsultationEventScalarFieldEnum)[keyof typeof ConsultationEventScalarFieldEnum]
-
-
-export const ConsultancyMessageScalarFieldEnum = {
-  id: 'id',
-  consultancyId: 'consultancyId',
-  senderId: 'senderId',
-  senderRole: 'senderRole',
-  body: 'body',
-  createdAt: 'createdAt'
-} as const
-
-export type ConsultancyMessageScalarFieldEnum = (typeof ConsultancyMessageScalarFieldEnum)[keyof typeof ConsultancyMessageScalarFieldEnum]
 
 
 export const AlertScalarFieldEnum = {

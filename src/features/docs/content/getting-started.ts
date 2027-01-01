@@ -25,7 +25,7 @@ export const gettingStartedPages: DocPage[] = [
           '**Reject double bookings** for the theatre, surgeon or patient in application logic and in PostgreSQL exclusion constraints.',
           '**Move a case through its lifecycle** — scheduled, confirmed, in progress, delayed, completed or cancelled.',
           '**Assign the team and equipment**, add authored case notes, and release equipment when it leaves the case.',
-          '**Support patient care**: doctors write before-visit and after-visit notes, issue prescriptions, and answer online consultation requests that patients start from their dashboard.',
+          '**Support patient care**: doctors write before-visit and after-visit notes and issue prescriptions. Patients start consultation requests from the body map symptom selector, and the triage team assigns departments.',
           '**Show each role a scoped view**: administrators operate, doctors manage clinical schedules, theatre staff see assigned cases, and patients see only their own appointments, notes, prescriptions and consultations.',
         ],
       },
@@ -52,17 +52,17 @@ export const gettingStartedPages: DocPage[] = [
           [
             '`DOCTOR`',
             'Surgeon or clinician',
-            'Review the schedule, edit cases and statuses, read patient records, add case notes, write patient instructions and prescriptions, answer online consultations and switch online availability.',
+            'Review the schedule, edit cases and statuses, read patient records, add case notes, write patient instructions and prescriptions, and review and refer triaged consultations.',
           ],
           [
             '`OT_STAFF`',
             'Nurse, anaesthetist or technician',
-            'See assigned cases and theatres, read limited patient identity, and read or raise alerts.',
+            'See assigned cases and theatres, read limited patient identity, run the consultation triage queue, and read or raise alerts.',
           ],
           [
             '`PATIENT`',
             'Person with a booked procedure or health concern',
-            'See only their own appointments, visit notes, prescriptions, online consultations and alerts. Can change own theme and privacy in Settings.',
+            'See only their own appointments, visit notes, prescriptions, consultation requests and alerts. Can change own theme and privacy in Settings.',
           ],
         ],
       },
@@ -116,8 +116,8 @@ export const gettingStartedPages: DocPage[] = [
       {
         type: 'list',
         items: [
-          'There is no background worker. Most alerts are seeded or created by hand; patient care events (visit notes, prescriptions, online consultations) also create alerts automatically.',
-          'There is no email, SMS or push notification delivery for alerts; alerts are in-app records. Online consultations use a meeting link supplied by the doctor; there is no built-in video service.',
+          'There is no background worker. Most alerts are seeded or created by hand; patient care events (visit notes, prescriptions) also create alerts automatically.',
+          'There is no email, SMS or push notification delivery for alerts; alerts are in-app records.',
           'There is no multi-factor authentication and no print/export of a theatre day.',
           'There is no schedule deletion. Completed and cancelled are the terminal states.',
           'There is no staff overlap blocking and no interval-based equipment conflict detection.',

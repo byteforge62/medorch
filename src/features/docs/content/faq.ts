@@ -7,7 +7,7 @@ export const faqPages: DocPage[] = [
     title: 'Frequently asked questions',
     description:
       'Short answers to the common questions about accounts, schedules, confirmations, theatres, equipment, alerts and documentation.',
-    keywords: ['faq', 'questions', 'help', 'answers', 'common', 'support', 'prescription', 'online consultation', 'theme', 'settings'],
+    keywords: ['faq', 'questions', 'help', 'answers', 'common', 'support', 'prescription', 'consultation', 'triage', 'theme', 'settings'],
     blocks: [
       { type: 'heading', level: 2, text: 'Accounts and sign-in' },
       {
@@ -81,16 +81,16 @@ export const faqPages: DocPage[] = [
             'A doctor (or an administrator) writes them on the case page at `/schedules/{id}/instructions`. The patient reads them on the **Visit notes** page (`/visit-notes`).',
           ],
           [
-            'Can a patient get a prescription without a hospital visit?',
-            'Yes. A patient can request an online consultation, and the doctor can issue a prescription for that consultation.',
+            'How does a patient ask for a consultation?',
+            'Open **Consultations** in the sidebar (`/consultations`), tap a body part or an organ on the body map, pick your symptoms, describe the problem and click **Send request**.',
           ],
           [
-            'Why is a doctor not shown in the online consultation list?',
-            'The doctor may have paused online consultations, the account may not be active, or the date filter is not applied. Choose another category or try again later.',
+            'Why does a consultation say Waiting for triage?',
+            'The selected symptoms did not resolve a department (for example free text only). The triage team assigns a department and a doctor.',
           ],
         ],
       },
-      { type: 'heading', level: 2, text: 'Settings and online consultation' },
+      { type: 'heading', level: 2, text: 'Settings and consultations' },
       {
         type: 'table',
         headers: ['Question', 'Answer'],
@@ -100,20 +100,20 @@ export const faqPages: DocPage[] = [
             'Open **Settings** (`/settings`). Pick Light, Dark or Device, change other options, then click **Save changes**. The choice follows your account on every device.',
           ],
           [
-            'How does a patient start an online consultation?',
-            'Open **Online consultation** in the sidebar (`/consultancy`), click **New request**, choose the problem area, choose an available doctor, pick **Online consultation** or **Hospital visit**, describe the problem and send.',
+            'How does a patient start a consultation?',
+            'Open **Consultations** in the sidebar (`/consultations`). Tap a body part or switch to **Internal organs** and tap an organ, pick symptoms from the list, describe the problem and click **Send request**.',
           ],
           [
-            'How does a doctor pause online consultations?',
-            'Use the **Available for online / Paused for online** switch on the **Consultancy** page (`/consultations`). Paused doctors are hidden from patients and new online requests are rejected. Hospital visit requests still reach them.',
+            'Who assigns the department to a consultation?',
+            'The server picks the department from the chosen symptom tags. If no tag gives a department, the request waits in the **Triage queue** for an administrator or theatre staff member to assign one.',
           ],
           [
-            'Can a patient cancel an online consultation request?',
-            'Yes, while the request is Requested or Scheduled. Open requests show **Cancel request**. Closed requests cannot be changed.',
+            'Can a patient change a symptom choice before sending?',
+            'Yes. Tap the symptom again to remove it, or tap **I\u2019m not sure / Whole body** to send the request to General Medicine.',
           ],
           [
-            'How does a patient book a hospital visit?',
-            'Open an online consultation on `/consultancy` and click **Request a hospital visit with (doctor)**, or pick **Hospital visit** in a new request. The doctor accepts with a visit time or declines with a reason.',
+            'Where do triage staff see new requests?',
+            'On **Consultations** (`/consultations`). Administrators and theatre staff see the **Triage queue** there.',
           ],
         ],
       },

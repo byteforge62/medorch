@@ -372,40 +372,6 @@ export type EnumPrescriptionStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPrescriptionStatusFilter<$PrismaModel>
 }
 
-export type EnumConsultancyModeFilter<$PrismaModel = never> = {
-  equals?: $Enums.ConsultancyMode | Prisma.EnumConsultancyModeFieldRefInput<$PrismaModel>
-  in?: $Enums.ConsultancyMode[] | Prisma.ListEnumConsultancyModeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ConsultancyMode[] | Prisma.ListEnumConsultancyModeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumConsultancyModeFilter<$PrismaModel> | $Enums.ConsultancyMode
-}
-
-export type EnumConsultancyStatusFilter<$PrismaModel = never> = {
-  equals?: $Enums.ConsultancyStatus | Prisma.EnumConsultancyStatusFieldRefInput<$PrismaModel>
-  in?: $Enums.ConsultancyStatus[] | Prisma.ListEnumConsultancyStatusFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ConsultancyStatus[] | Prisma.ListEnumConsultancyStatusFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumConsultancyStatusFilter<$PrismaModel> | $Enums.ConsultancyStatus
-}
-
-export type EnumConsultancyModeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.ConsultancyMode | Prisma.EnumConsultancyModeFieldRefInput<$PrismaModel>
-  in?: $Enums.ConsultancyMode[] | Prisma.ListEnumConsultancyModeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ConsultancyMode[] | Prisma.ListEnumConsultancyModeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumConsultancyModeWithAggregatesFilter<$PrismaModel> | $Enums.ConsultancyMode
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumConsultancyModeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumConsultancyModeFilter<$PrismaModel>
-}
-
-export type EnumConsultancyStatusWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.ConsultancyStatus | Prisma.EnumConsultancyStatusFieldRefInput<$PrismaModel>
-  in?: $Enums.ConsultancyStatus[] | Prisma.ListEnumConsultancyStatusFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ConsultancyStatus[] | Prisma.ListEnumConsultancyStatusFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumConsultancyStatusWithAggregatesFilter<$PrismaModel> | $Enums.ConsultancyStatus
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumConsultancyStatusFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumConsultancyStatusFilter<$PrismaModel>
-}
-
 export type EnumConsultationStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.ConsultationStatus | Prisma.EnumConsultationStatusFieldRefInput<$PrismaModel>
   in?: $Enums.ConsultationStatus[] | Prisma.ListEnumConsultationStatusFieldRefInput<$PrismaModel>
@@ -911,40 +877,6 @@ export type NestedEnumPrescriptionStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPrescriptionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPrescriptionStatusFilter<$PrismaModel>
-}
-
-export type NestedEnumConsultancyModeFilter<$PrismaModel = never> = {
-  equals?: $Enums.ConsultancyMode | Prisma.EnumConsultancyModeFieldRefInput<$PrismaModel>
-  in?: $Enums.ConsultancyMode[] | Prisma.ListEnumConsultancyModeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ConsultancyMode[] | Prisma.ListEnumConsultancyModeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumConsultancyModeFilter<$PrismaModel> | $Enums.ConsultancyMode
-}
-
-export type NestedEnumConsultancyStatusFilter<$PrismaModel = never> = {
-  equals?: $Enums.ConsultancyStatus | Prisma.EnumConsultancyStatusFieldRefInput<$PrismaModel>
-  in?: $Enums.ConsultancyStatus[] | Prisma.ListEnumConsultancyStatusFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ConsultancyStatus[] | Prisma.ListEnumConsultancyStatusFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumConsultancyStatusFilter<$PrismaModel> | $Enums.ConsultancyStatus
-}
-
-export type NestedEnumConsultancyModeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.ConsultancyMode | Prisma.EnumConsultancyModeFieldRefInput<$PrismaModel>
-  in?: $Enums.ConsultancyMode[] | Prisma.ListEnumConsultancyModeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ConsultancyMode[] | Prisma.ListEnumConsultancyModeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumConsultancyModeWithAggregatesFilter<$PrismaModel> | $Enums.ConsultancyMode
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumConsultancyModeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumConsultancyModeFilter<$PrismaModel>
-}
-
-export type NestedEnumConsultancyStatusWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.ConsultancyStatus | Prisma.EnumConsultancyStatusFieldRefInput<$PrismaModel>
-  in?: $Enums.ConsultancyStatus[] | Prisma.ListEnumConsultancyStatusFieldRefInput<$PrismaModel>
-  notIn?: $Enums.ConsultancyStatus[] | Prisma.ListEnumConsultancyStatusFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumConsultancyStatusWithAggregatesFilter<$PrismaModel> | $Enums.ConsultancyStatus
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumConsultancyStatusFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumConsultancyStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumConsultationStatusFilter<$PrismaModel = never> = {

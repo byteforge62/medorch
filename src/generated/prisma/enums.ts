@@ -126,25 +126,6 @@ export const PrescriptionStatus = {
 export type PrescriptionStatus = (typeof PrescriptionStatus)[keyof typeof PrescriptionStatus]
 
 
-export const ConsultancyStatus = {
-  REQUESTED: 'REQUESTED',
-  SCHEDULED: 'SCHEDULED',
-  COMPLETED: 'COMPLETED',
-  CANCELLED: 'CANCELLED',
-  DECLINED: 'DECLINED'
-} as const
-
-export type ConsultancyStatus = (typeof ConsultancyStatus)[keyof typeof ConsultancyStatus]
-
-
-export const ConsultancyMode = {
-  ONLINE: 'ONLINE',
-  OFFLINE: 'OFFLINE'
-} as const
-
-export type ConsultancyMode = (typeof ConsultancyMode)[keyof typeof ConsultancyMode]
-
-
 export const ConsultationStatus = {
   PENDING_TRIAGE: 'PENDING_TRIAGE',
   ASSIGNED: 'ASSIGNED',

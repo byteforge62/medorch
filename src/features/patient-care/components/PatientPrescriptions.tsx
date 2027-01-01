@@ -123,7 +123,7 @@ export function PatientPrescriptions() {
                     Issued {formatDate(prescription.issuedAt)}
                     {prescription.schedule
                       ? ` · ${prescription.schedule.procedure}`
-                      : ' · Online consultation'}
+                      : ''}
                   </p>
                 </div>
                 <span

@@ -7,7 +7,7 @@ export const interfaceTourPages: DocPage[] = [
     title: 'Workspace & interface tour',
     description:
       'A walkthrough of every main page, sidebar destination, dashboard widget and header control, with guidance on when to use each one.',
-    keywords: ['navigation', 'sidebar', 'dashboard', 'pages', 'layout', 'header', 'settings', 'theme', 'online consultation'],
+    keywords: ['navigation', 'sidebar', 'dashboard', 'pages', 'layout', 'header', 'settings', 'theme', 'consultations'],
     blocks: [
       {
         type: 'heading',
@@ -106,10 +106,10 @@ export const interfaceTourPages: DocPage[] = [
             'Filter and read the chronological ledger of who changed what and when.',
           ],
           [
-            '**Online consultation**',
-            '`/consultancy`',
+            '**Consultations**',
+            '`/consultations`',
             'PATIENT',
-            'Choose a problem area, choose an available doctor, describe the problem and discuss it in a message thread.',
+            'Tap a body part or an organ on the body map, choose symptoms and send a consultation request.',
           ],
           [
             '**Visit notes**',
@@ -124,10 +124,16 @@ export const interfaceTourPages: DocPage[] = [
             'Read all your prescriptions with medicines and advice.',
           ],
           [
-            '**Consultancy**',
+            '**Consultations**',
             '`/consultations`',
             'ADMIN, DOCTOR',
-            'Answer online consultation and hospital visit requests, and switch online availability.',
+            'Triage requests and refer patients to another department.',
+          ],
+          [
+            '**Triage queue**',
+            '`/consultations`',
+            'OT_STAFF',
+            'Assign departments and doctors to consultation requests without a department.',
           ],
           [
             '**Settings**',
@@ -204,7 +210,7 @@ export const interfaceTourPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'The doctor dashboard is the personal day plan. It shows your clinician strip (specialisation, department, licence and contact), metrics for open cases, in-theatre cases, priority cases and completed cases, a **next case** focus panel, a run sheet ordered by time with finished cases moved to the foot, notifications, and a link to the **Consultancy** page in the sidebar (`/consultations`) for online consultation and hospital visit requests and the **Available / Paused** switch.',
+        text: 'The doctor dashboard is the personal day plan. It shows your clinician strip (specialisation, department, licence and contact), metrics for open cases, in-theatre cases, priority cases and completed cases, a **next case** focus panel, a run sheet ordered by time with finished cases moved to the foot, notifications, and **Consultations** in the sidebar (`/consultations`) for triaged consultation requests and referrals.',
       },
       {
         type: 'heading',
@@ -231,7 +237,7 @@ export const interfaceTourPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'The patient dashboard greets you, shows a next-appointment card with date block, procedure, time, department, theatre and status, later upcoming and past appointments, notifications with mark-read controls, and your record summary. Visit notes, prescriptions and online consultation are on their own pages.',
+        text: 'The patient dashboard greets you, shows a next-appointment card with date block, procedure, time, department, theatre and status, later upcoming and past appointments, notifications with mark-read controls, and your record summary. Visit notes, prescriptions and consultations are on their own pages.',
       },
       {
         type: 'heading',

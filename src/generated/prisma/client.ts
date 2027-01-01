@@ -114,12 +114,6 @@ export type Prescription = Prisma.PrescriptionModel
  */
 export type PrescriptionItem = Prisma.PrescriptionItemModel
 /**
- * Model OnlineConsultancy
- * A patient request for an online consultation. The doctor answers with a
- * time and a meeting link, or declines the request.
- */
-export type OnlineConsultancy = Prisma.OnlineConsultancyModel
-/**
  * Model SymptomTag
  * Bridge table that maps layman symptom keywords and body areas to a
  * department. regionSlug matches the data-region value on the body map.
@@ -137,12 +131,6 @@ export type Consultation = Prisma.ConsultationModel
  * changed, so the full history stays with the patient.
  */
 export type ConsultationEvent = Prisma.ConsultationEventModel
-/**
- * Model ConsultancyMessage
- * One message in the discussion between the patient and the doctor for an
- * online consultation.
- */
-export type ConsultancyMessage = Prisma.ConsultancyMessageModel
 /**
  * Model Alert
  * 

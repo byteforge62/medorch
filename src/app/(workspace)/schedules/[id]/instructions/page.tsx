@@ -1,5 +1,5 @@
 import { requirePermission } from '@/server/auth/authorization';
-import { ScheduleInstructions } from '@/features/consultancy/components/ScheduleInstructions';
+import { ScheduleInstructions } from '@/features/patient-care/components/ScheduleInstructions';
 
 interface PageProps {
   params: Promise<{ id: string }>;

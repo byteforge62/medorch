@@ -1,6 +1,6 @@
 import { requirePermission } from '@/server/auth/authorization';
-import { ConsultancyManage } from '@/features/consultancy/components/ConsultancyManage';
 import { ConsultationBooking } from '@/features/triage/components/ConsultationBooking';
+import { ConsultationManage } from '@/features/triage/components/ConsultationManage';
 import { TriageQueue } from '@/features/triage/components/TriageQueue';
 
 export default async function ConsultationsPage() {
@@ -30,7 +30,5 @@ export default async function ConsultationsPage() {
     );
   }
 
-  await requirePermission('consultancies:manage');
-
-  return <ConsultancyManage />;
+  return <ConsultationManage role={session.user.role === 'ADMIN' ? 'ADMIN' : 'DOCTOR'} />;
 }

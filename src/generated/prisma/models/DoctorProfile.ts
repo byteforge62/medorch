@@ -30,7 +30,6 @@ export type DoctorProfileMinAggregateOutputType = {
   departmentId: string | null
   specialization: string | null
   licenseNumber: string | null
-  onlineConsultancyAvailable: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -41,7 +40,6 @@ export type DoctorProfileMaxAggregateOutputType = {
   departmentId: string | null
   specialization: string | null
   licenseNumber: string | null
-  onlineConsultancyAvailable: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,7 +50,6 @@ export type DoctorProfileCountAggregateOutputType = {
   departmentId: number
   specialization: number
   licenseNumber: number
-  onlineConsultancyAvailable: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -65,7 +62,6 @@ export type DoctorProfileMinAggregateInputType = {
   departmentId?: true
   specialization?: true
   licenseNumber?: true
-  onlineConsultancyAvailable?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -76,7 +72,6 @@ export type DoctorProfileMaxAggregateInputType = {
   departmentId?: true
   specialization?: true
   licenseNumber?: true
-  onlineConsultancyAvailable?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -87,7 +82,6 @@ export type DoctorProfileCountAggregateInputType = {
   departmentId?: true
   specialization?: true
   licenseNumber?: true
-  onlineConsultancyAvailable?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -171,7 +165,6 @@ export type DoctorProfileGroupByOutputType = {
   departmentId: string | null
   specialization: string | null
   licenseNumber: string | null
-  onlineConsultancyAvailable: boolean
   createdAt: Date
   updatedAt: Date
   _count: DoctorProfileCountAggregateOutputType | null
@@ -203,7 +196,6 @@ export type DoctorProfileWhereInput = {
   departmentId?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   specialization?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   licenseNumber?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFilter<"DoctorProfile"> | boolean
   createdAt?: Prisma.DateTimeFilter<"DoctorProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DoctorProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -217,7 +209,6 @@ export type DoctorProfileOrderByWithRelationInput = {
   departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
   specialization?: Prisma.SortOrderInput | Prisma.SortOrder
   licenseNumber?: Prisma.SortOrderInput | Prisma.SortOrder
-  onlineConsultancyAvailable?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -234,7 +225,6 @@ export type DoctorProfileWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.DoctorProfileWhereInput | Prisma.DoctorProfileWhereInput[]
   departmentId?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   specialization?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFilter<"DoctorProfile"> | boolean
   createdAt?: Prisma.DateTimeFilter<"DoctorProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DoctorProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -248,7 +238,6 @@ export type DoctorProfileOrderByWithAggregationInput = {
   departmentId?: Prisma.SortOrderInput | Prisma.SortOrder
   specialization?: Prisma.SortOrderInput | Prisma.SortOrder
   licenseNumber?: Prisma.SortOrderInput | Prisma.SortOrder
-  onlineConsultancyAvailable?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DoctorProfileCountOrderByAggregateInput
@@ -265,7 +254,6 @@ export type DoctorProfileScalarWhereWithAggregatesInput = {
   departmentId?: Prisma.StringNullableWithAggregatesFilter<"DoctorProfile"> | string | null
   specialization?: Prisma.StringNullableWithAggregatesFilter<"DoctorProfile"> | string | null
   licenseNumber?: Prisma.StringNullableWithAggregatesFilter<"DoctorProfile"> | string | null
-  onlineConsultancyAvailable?: Prisma.BoolWithAggregatesFilter<"DoctorProfile"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DoctorProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"DoctorProfile"> | Date | string
 }
@@ -274,7 +262,6 @@ export type DoctorProfileCreateInput = {
   id?: string
   specialization?: string | null
   licenseNumber?: string | null
-  onlineConsultancyAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDoctorProfileInput
@@ -288,7 +275,6 @@ export type DoctorProfileUncheckedCreateInput = {
   departmentId?: string | null
   specialization?: string | null
   licenseNumber?: string | null
-  onlineConsultancyAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   headedDepartment?: Prisma.DepartmentUncheckedCreateNestedOneWithoutHeadDoctorInput
@@ -298,7 +284,6 @@ export type DoctorProfileUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDoctorProfileNestedInput
@@ -312,7 +297,6 @@ export type DoctorProfileUncheckedUpdateInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headedDepartment?: Prisma.DepartmentUncheckedUpdateOneWithoutHeadDoctorNestedInput
@@ -324,7 +308,6 @@ export type DoctorProfileCreateManyInput = {
   departmentId?: string | null
   specialization?: string | null
   licenseNumber?: string | null
-  onlineConsultancyAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -333,7 +316,6 @@ export type DoctorProfileUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -344,7 +326,6 @@ export type DoctorProfileUncheckedUpdateManyInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -360,7 +341,6 @@ export type DoctorProfileCountOrderByAggregateInput = {
   departmentId?: Prisma.SortOrder
   specialization?: Prisma.SortOrder
   licenseNumber?: Prisma.SortOrder
-  onlineConsultancyAvailable?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -371,7 +351,6 @@ export type DoctorProfileMaxOrderByAggregateInput = {
   departmentId?: Prisma.SortOrder
   specialization?: Prisma.SortOrder
   licenseNumber?: Prisma.SortOrder
-  onlineConsultancyAvailable?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -382,7 +361,6 @@ export type DoctorProfileMinOrderByAggregateInput = {
   departmentId?: Prisma.SortOrder
   specialization?: Prisma.SortOrder
   licenseNumber?: Prisma.SortOrder
-  onlineConsultancyAvailable?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -427,10 +405,6 @@ export type DoctorProfileUncheckedUpdateOneWithoutUserNestedInput = {
   delete?: Prisma.DoctorProfileWhereInput | boolean
   connect?: Prisma.DoctorProfileWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.DoctorProfileUpdateToOneWithWhereWithoutUserInput, Prisma.DoctorProfileUpdateWithoutUserInput>, Prisma.DoctorProfileUncheckedUpdateWithoutUserInput>
-}
-
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
 }
 
 export type DoctorProfileCreateNestedOneWithoutHeadedDepartmentInput = {
@@ -495,7 +469,6 @@ export type DoctorProfileCreateWithoutUserInput = {
   id?: string
   specialization?: string | null
   licenseNumber?: string | null
-  onlineConsultancyAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   department?: Prisma.DepartmentCreateNestedOneWithoutDoctorsInput
@@ -507,7 +480,6 @@ export type DoctorProfileUncheckedCreateWithoutUserInput = {
   departmentId?: string | null
   specialization?: string | null
   licenseNumber?: string | null
-  onlineConsultancyAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   headedDepartment?: Prisma.DepartmentUncheckedCreateNestedOneWithoutHeadDoctorInput
@@ -533,7 +505,6 @@ export type DoctorProfileUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   department?: Prisma.DepartmentUpdateOneWithoutDoctorsNestedInput
@@ -545,7 +516,6 @@ export type DoctorProfileUncheckedUpdateWithoutUserInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headedDepartment?: Prisma.DepartmentUncheckedUpdateOneWithoutHeadDoctorNestedInput
@@ -555,7 +525,6 @@ export type DoctorProfileCreateWithoutHeadedDepartmentInput = {
   id?: string
   specialization?: string | null
   licenseNumber?: string | null
-  onlineConsultancyAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDoctorProfileInput
@@ -568,7 +537,6 @@ export type DoctorProfileUncheckedCreateWithoutHeadedDepartmentInput = {
   departmentId?: string | null
   specialization?: string | null
   licenseNumber?: string | null
-  onlineConsultancyAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -582,7 +550,6 @@ export type DoctorProfileCreateWithoutDepartmentInput = {
   id?: string
   specialization?: string | null
   licenseNumber?: string | null
-  onlineConsultancyAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDoctorProfileInput
@@ -594,7 +561,6 @@ export type DoctorProfileUncheckedCreateWithoutDepartmentInput = {
   userId: string
   specialization?: string | null
   licenseNumber?: string | null
-  onlineConsultancyAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   headedDepartment?: Prisma.DepartmentUncheckedCreateNestedOneWithoutHeadDoctorInput
@@ -625,7 +591,6 @@ export type DoctorProfileUpdateWithoutHeadedDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDoctorProfileNestedInput
@@ -638,7 +603,6 @@ export type DoctorProfileUncheckedUpdateWithoutHeadedDepartmentInput = {
   departmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -668,7 +632,6 @@ export type DoctorProfileScalarWhereInput = {
   departmentId?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   specialization?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
   licenseNumber?: Prisma.StringNullableFilter<"DoctorProfile"> | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFilter<"DoctorProfile"> | boolean
   createdAt?: Prisma.DateTimeFilter<"DoctorProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DoctorProfile"> | Date | string
 }
@@ -678,7 +641,6 @@ export type DoctorProfileCreateManyDepartmentInput = {
   userId: string
   specialization?: string | null
   licenseNumber?: string | null
-  onlineConsultancyAvailable?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -687,7 +649,6 @@ export type DoctorProfileUpdateWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDoctorProfileNestedInput
@@ -699,7 +660,6 @@ export type DoctorProfileUncheckedUpdateWithoutDepartmentInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headedDepartment?: Prisma.DepartmentUncheckedUpdateOneWithoutHeadDoctorNestedInput
@@ -710,7 +670,6 @@ export type DoctorProfileUncheckedUpdateManyWithoutDepartmentInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   specialization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   licenseNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  onlineConsultancyAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -723,7 +682,6 @@ export type DoctorProfileSelect<ExtArgs extends runtime.Types.Extensions.Interna
   departmentId?: boolean
   specialization?: boolean
   licenseNumber?: boolean
-  onlineConsultancyAvailable?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -737,7 +695,6 @@ export type DoctorProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   departmentId?: boolean
   specialization?: boolean
   licenseNumber?: boolean
-  onlineConsultancyAvailable?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -750,7 +707,6 @@ export type DoctorProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   departmentId?: boolean
   specialization?: boolean
   licenseNumber?: boolean
-  onlineConsultancyAvailable?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -763,12 +719,11 @@ export type DoctorProfileSelectScalar = {
   departmentId?: boolean
   specialization?: boolean
   licenseNumber?: boolean
-  onlineConsultancyAvailable?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DoctorProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "departmentId" | "specialization" | "licenseNumber" | "onlineConsultancyAvailable" | "createdAt" | "updatedAt", ExtArgs["result"]["doctorProfile"]>
+export type DoctorProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "departmentId" | "specialization" | "licenseNumber" | "createdAt" | "updatedAt", ExtArgs["result"]["doctorProfile"]>
 export type DoctorProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   department?: boolean | Prisma.DoctorProfile$departmentArgs<ExtArgs>
@@ -796,11 +751,6 @@ export type $DoctorProfilePayload<ExtArgs extends runtime.Types.Extensions.Inter
     departmentId: string | null
     specialization: string | null
     licenseNumber: string | null
-    /**
-     * The doctor's own switch for new online consultation requests. When off,
-     * the patient doctor list hides this doctor and new requests are rejected.
-     */
-    onlineConsultancyAvailable: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["doctorProfile"]>
@@ -1234,7 +1184,6 @@ export interface DoctorProfileFieldRefs {
   readonly departmentId: Prisma.FieldRef<"DoctorProfile", 'String'>
   readonly specialization: Prisma.FieldRef<"DoctorProfile", 'String'>
   readonly licenseNumber: Prisma.FieldRef<"DoctorProfile", 'String'>
-  readonly onlineConsultancyAvailable: Prisma.FieldRef<"DoctorProfile", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"DoctorProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"DoctorProfile", 'DateTime'>
 }

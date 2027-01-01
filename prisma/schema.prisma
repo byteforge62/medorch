@@ -89,19 +89,6 @@ enum PrescriptionStatus {
   CANCELLED
 }
 
-enum ConsultancyStatus {
-  REQUESTED
-  SCHEDULED
-  COMPLETED
-  CANCELLED
-  DECLINED
-}
-
-enum ConsultancyMode {
-  ONLINE
-  OFFLINE
-}
-
 /// Triage states for a patient consultation request.
 enum ConsultationStatus {
   PENDING_TRIAGE
@@ -151,8 +138,6 @@ model User {
   scheduleNotes    ScheduleNote[]
   authoredInstructions PatientInstruction[] @relation("InstructionAuthor")
   issuedPrescriptions Prescription[]       @relation("PrescriptionDoctor")
-  onlineConsultancies OnlineConsultancy[]  @relation("ConsultancyDoctor")
-  consultancyMessages ConsultancyMessage[]  @relation("ConsultancyMessageSender")
   triageConsultations Consultation[]      @relation("ConsultationDoctor")
   consultationEvents  ConsultationEvent[] @relation("ConsultationEventActor")
   alerts           Alert[]
@@ -169,9 +154,6 @@ model DoctorProfile {
   departmentId   String?
   specialization String?
   licenseNumber  String?  @unique
-  /// The doctor's own switch for new online consultation requests. When off,
-  /// the patient doctor list hides this doctor and new requests are rejected.
-  onlineConsultancyAvailable Boolean @default(true)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -198,7 +180,6 @@ model Patient {
   user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
   schedules Schedule[]
   prescriptions Prescription[]
-  consultancies OnlineConsultancy[]
   consultations Consultation[]
 
   @@index([name])
@@ -407,7 +388,6 @@ model Prescription {
   patientId     String
   doctorId      String
   scheduleId    String?
-  consultancyId String?
   advice        String?
   status        PrescriptionStatus @default(ACTIVE)
   issuedAt      DateTime           @default(now())
@@ -417,13 +397,11 @@ model Prescription {
   patient     Patient            @relation(fields: [patientId], references: [id], onDelete: Cascade)
   doctor      User               @relation("PrescriptionDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
   schedule    Schedule?          @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
-  consultancy OnlineConsultancy? @relation("ConsultancyPrescriptions", fields: [consultancyId], references: [id], onDelete: SetNull)
   items       PrescriptionItem[]
 
   @@index([patientId])
   @@index([doctorId])
   @@index([scheduleId])
-  @@index([consultancyId])
   @@index([status])
 }
 
@@ -439,36 +417,6 @@ model PrescriptionItem {
   prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
 
   @@index([prescriptionId])
-}
-
-/// A patient request for an online consultation. The doctor answers with a
-/// time and a meeting link, or declines the request.
-model OnlineConsultancy {
-  id             String            @id @default(uuid())
-  patientId      String
-  doctorId       String
-  mode           ConsultancyMode   @default(ONLINE)
-  reason         String
-  symptoms       String?
-  preferredAt    DateTime?
-  scheduledAt    DateTime?
-  meetingUrl     String?
-  status         ConsultancyStatus @default(REQUESTED)
-  doctorResponse String?
-  advice         String?
-  completedAt    DateTime?
-  doctorLastReadAt DateTime?
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
-
-  patient       Patient        @relation(fields: [patientId], references: [id], onDelete: Cascade)
-  doctor        User           @relation("ConsultancyDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
-  prescriptions Prescription[] @relation("ConsultancyPrescriptions")
-  messages      ConsultancyMessage[]
-
-  @@index([patientId])
-  @@index([doctorId])
-  @@index([status])
 }
 
 /// Bridge table that maps layman symptom keywords and body areas to a
@@ -535,23 +483,6 @@ model ConsultationEvent {
 
   @@index([consultationId, createdAt])
   @@index([actorId])
-}
-
-/// One message in the discussion between the patient and the doctor for an
-/// online consultation.
-model ConsultancyMessage {
-  id            String      @id @default(uuid())
-  consultancyId String
-  senderId      String
-  senderRole    UserRole
-  body          String
-  createdAt     DateTime    @default(now())
-
-  consultancy OnlineConsultancy @relation(fields: [consultancyId], references: [id], onDelete: Cascade)
-  sender      User              @relation("ConsultancyMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
-
-  @@index([consultancyId, createdAt])
-  @@index([senderId])
 }
 
 model Alert {

@@ -203,7 +203,7 @@ export const helpPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'Most alerts are created by the seed or by a user dispatching one with **New alert**. Patient care events also create alerts automatically: saving before or after visit notes, issuing a prescription, requesting an online consultation, and each change to an online consultation. Operational warnings on the dashboard and workspace are derived live from registers and are not saved as alerts.',
+        text: 'Most alerts are created by the seed or by a user dispatching one with **New alert**. Patient care events also create alerts automatically: saving before or after visit notes and issuing a prescription. Operational warnings on the dashboard and workspace are derived live from registers and are not saved as alerts.',
       },
       {
         type: 'heading',
@@ -235,7 +235,7 @@ export const helpPages: DocPage[] = [
       {
         type: 'heading',
         level: 2,
-        text: 'Patient care and online consultation',
+        text: 'Patient care and consultations',
       },
       {
         type: 'heading',
@@ -253,82 +253,54 @@ export const helpPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'Open **Prescriptions** in the sidebar (`/prescriptions`). Each prescription shows the doctor, date, linked visit or online consultation, medicines (name, dosage, frequency, duration, timing note) and advice.',
+        text: 'Open **Prescriptions** in the sidebar (`/prescriptions`). Each prescription shows the doctor, date, linked visit, medicines (name, dosage, frequency, duration, timing note) and advice.',
       },
       {
         type: 'heading',
         level: 3,
-        text: 'How do I start an online consultation?',
+        text: 'How do I start a consultation?',
       },
       {
         type: 'steps',
         items: [
-          { title: 'Open Online consultation', body: 'Click **Online consultation** in the sidebar (`/consultancy`), then click **New request**.' },
-          { title: 'Pick a problem area', body: 'Choose the problem area, for example Orthopaedics. The cards show available doctors only.' },
-          { title: 'Pick a doctor', body: 'Choose an available doctor from the filtered list.' },
-          { title: 'Describe and send the problem', body: 'Write the reason, optional symptoms and an optional preferred time, then click **Send request**.' },
-          { title: 'Discuss the problem', body: 'Use the **Problem discussion** thread on the consultation to send messages to the doctor and read replies.' },
+          { title: 'Open Consultations', body: 'Click **Consultations** in the sidebar (`/consultations`).' },
+          { title: 'Tap a body part or an organ', body: 'Tap the area on the male or female body map. Use **Front / Back** to change the view, or **Internal organs** to pick an organ.' },
+          { title: 'Choose your symptoms', body: 'Pick the symptoms that match you from the list for that area. Tap a symptom again to remove it.' },
+          { title: 'Describe and send the problem', body: 'Write your main problem, then click **Send request**. You can also tap **I\u2019m not sure / Whole body** to send the request to General Medicine.' },
         ],
       },
       {
         type: 'heading',
         level: 3,
-        text: 'Why is a doctor or a category missing?',
+        text: 'Why does my request say Waiting for triage?',
       },
       {
         type: 'paragraph',
-        text: 'A doctor can pause online consultations with the **Available for online / Paused for online** switch on the **Consultancy** page (`/consultations`). Paused doctors are hidden from the patient doctor list, and an online request to them is rejected. A hospital visit request still reaches a paused doctor. If no doctor is available, try again later or choose another category.',
+        text: 'The chosen symptoms did not give a department, for example when you wrote the problem without picking a body part. The triage team assigns a department and a doctor. The request then shows **Assigned**.',
       },
       {
         type: 'heading',
         level: 3,
-        text: 'What do the online consultation statuses mean?',
+        text: 'What do the consultation statuses mean?',
       },
       {
         type: 'list',
         items: [
-          '**Requested** — the request waits for the doctor.',
-          '**Scheduled** — the doctor accepted the request with a time. An online consultation can also have a meeting link. Use **Join video consultation** when a link is present. A hospital visit shows the visit time instead.',
-          '**Completed** — the consultation is closed. Advice added by the doctor stays visible.',
-          '**Cancelled** — the patient or the doctor cancelled before completion.',
-          '**Declined** — the doctor declined the request and may add a short response.',
+          '**Waiting for triage** — the request has no department yet. The triage team will assign it.',
+          '**Assigned** — a department is set. A doctor may still be chosen.',
+          '**In progress** — the doctor is handling the consultation.',
+          '**Completed** — the consultation is done.',
+          '**Cancelled** — the consultation was cancelled.',
         ],
       },
       {
         type: 'heading',
         level: 3,
-        text: 'Can I cancel a consultation request?',
+        text: 'How do I get a prescription?',
       },
       {
         type: 'paragraph',
-        text: 'Yes. Select the request on the consultation page (`/consultancy`) and click **Cancel request**. A completed, declined or cancelled request cannot be changed again, and its discussion becomes read-only.',
-      },
-      {
-        type: 'heading',
-        level: 3,
-        text: 'I am not satisfied with the online consultation. Can I visit the doctor?',
-      },
-      {
-        type: 'paragraph',
-        text: 'Yes. Open the online consultation on `/consultancy` and click **Request a hospital visit with (doctor)**. The problem reason is filled in for you. You can also choose **Hospital visit** when you start a new request. The doctor accepts the visit with a time, or declines it with a reason. The reason appears on the consultation page.',
-      },
-      {
-        type: 'heading',
-        level: 3,
-        text: 'Why did the doctor decline my request?',
-      },
-      {
-        type: 'paragraph',
-        text: 'Open the declined request on `/consultancy`. The **Doctor** line shows the reply or the decline reason. You can send a message in the discussion only while the request is open. If the request is closed, start a new request or choose another doctor.',
-      },
-      {
-        type: 'heading',
-        level: 3,
-        text: 'Why can a doctor add a prescription after the call?',
-      },
-      {
-        type: 'paragraph',
-        text: 'A doctor can issue a prescription for a case or for an online consultation. When a prescription is issued, the patient receives an alert and the prescription appears on the **Prescriptions** page (`/prescriptions`). A prescription can be Active, Completed or Cancelled.',
+        text: 'A doctor issues a prescription for a case from its case page. When a prescription is issued, the patient receives an alert and the prescription appears on the **Prescriptions** page (`/prescriptions`). A prescription can be Active, Completed or Cancelled.',
       },
       {
         type: 'heading',

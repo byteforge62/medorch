@@ -411,11 +411,9 @@ export const ModelName = {
   PatientInstruction: 'PatientInstruction',
   Prescription: 'Prescription',
   PrescriptionItem: 'PrescriptionItem',
-  OnlineConsultancy: 'OnlineConsultancy',
   SymptomTag: 'SymptomTag',
   Consultation: 'Consultation',
   ConsultationEvent: 'ConsultationEvent',
-  ConsultancyMessage: 'ConsultancyMessage',
   Alert: 'Alert',
   AuditLog: 'AuditLog',
   EmailVerificationToken: 'EmailVerificationToken',
@@ -437,7 +435,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "doctorProfile" | "patient" | "department" | "oTRoom" | "equipment" | "schedule" | "scheduleStaff" | "scheduleConfirmation" | "scheduleEquipment" | "scheduleNote" | "patientInstruction" | "prescription" | "prescriptionItem" | "onlineConsultancy" | "symptomTag" | "consultation" | "consultationEvent" | "consultancyMessage" | "alert" | "auditLog" | "emailVerificationToken" | "passwordResetToken" | "userPreference" | "verificationEmailRequest"
+    modelProps: "user" | "doctorProfile" | "patient" | "department" | "oTRoom" | "equipment" | "schedule" | "scheduleStaff" | "scheduleConfirmation" | "scheduleEquipment" | "scheduleNote" | "patientInstruction" | "prescription" | "prescriptionItem" | "symptomTag" | "consultation" | "consultationEvent" | "alert" | "auditLog" | "emailVerificationToken" | "passwordResetToken" | "userPreference" | "verificationEmailRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1477,80 +1475,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    OnlineConsultancy: {
-      payload: Prisma.$OnlineConsultancyPayload<ExtArgs>
-      fields: Prisma.OnlineConsultancyFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.OnlineConsultancyFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.OnlineConsultancyFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload>
-        }
-        findFirst: {
-          args: Prisma.OnlineConsultancyFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.OnlineConsultancyFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload>
-        }
-        findMany: {
-          args: Prisma.OnlineConsultancyFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload>[]
-        }
-        create: {
-          args: Prisma.OnlineConsultancyCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload>
-        }
-        createMany: {
-          args: Prisma.OnlineConsultancyCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.OnlineConsultancyCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload>[]
-        }
-        delete: {
-          args: Prisma.OnlineConsultancyDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload>
-        }
-        update: {
-          args: Prisma.OnlineConsultancyUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload>
-        }
-        deleteMany: {
-          args: Prisma.OnlineConsultancyDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.OnlineConsultancyUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.OnlineConsultancyUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload>[]
-        }
-        upsert: {
-          args: Prisma.OnlineConsultancyUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$OnlineConsultancyPayload>
-        }
-        aggregate: {
-          args: Prisma.OnlineConsultancyAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateOnlineConsultancy>
-        }
-        groupBy: {
-          args: Prisma.OnlineConsultancyGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.OnlineConsultancyGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.OnlineConsultancyCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.OnlineConsultancyCountAggregateOutputType> | number
-        }
-      }
-    }
     SymptomTag: {
       payload: Prisma.$SymptomTagPayload<ExtArgs>
       fields: Prisma.SymptomTagFieldRefs
@@ -1770,80 +1694,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ConsultationEventCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ConsultationEventCountAggregateOutputType> | number
-        }
-      }
-    }
-    ConsultancyMessage: {
-      payload: Prisma.$ConsultancyMessagePayload<ExtArgs>
-      fields: Prisma.ConsultancyMessageFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.ConsultancyMessageFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.ConsultancyMessageFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
-        }
-        findFirst: {
-          args: Prisma.ConsultancyMessageFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.ConsultancyMessageFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
-        }
-        findMany: {
-          args: Prisma.ConsultancyMessageFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>[]
-        }
-        create: {
-          args: Prisma.ConsultancyMessageCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
-        }
-        createMany: {
-          args: Prisma.ConsultancyMessageCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.ConsultancyMessageCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>[]
-        }
-        delete: {
-          args: Prisma.ConsultancyMessageDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
-        }
-        update: {
-          args: Prisma.ConsultancyMessageUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
-        }
-        deleteMany: {
-          args: Prisma.ConsultancyMessageDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.ConsultancyMessageUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.ConsultancyMessageUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>[]
-        }
-        upsert: {
-          args: Prisma.ConsultancyMessageUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
-        }
-        aggregate: {
-          args: Prisma.ConsultancyMessageAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateConsultancyMessage>
-        }
-        groupBy: {
-          args: Prisma.ConsultancyMessageGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ConsultancyMessageGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.ConsultancyMessageCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ConsultancyMessageCountAggregateOutputType> | number
         }
       }
     }
@@ -2354,7 +2204,6 @@ export const DoctorProfileScalarFieldEnum = {
   departmentId: 'departmentId',
   specialization: 'specialization',
   licenseNumber: 'licenseNumber',
-  onlineConsultancyAvailable: 'onlineConsultancyAvailable',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2513,7 +2362,6 @@ export const PrescriptionScalarFieldEnum = {
   patientId: 'patientId',
   doctorId: 'doctorId',
   scheduleId: 'scheduleId',
-  consultancyId: 'consultancyId',
   advice: 'advice',
   status: 'status',
   issuedAt: 'issuedAt',
@@ -2535,28 +2383,6 @@ export const PrescriptionItemScalarFieldEnum = {
 } as const
 
 export type PrescriptionItemScalarFieldEnum = (typeof PrescriptionItemScalarFieldEnum)[keyof typeof PrescriptionItemScalarFieldEnum]
-
-
-export const OnlineConsultancyScalarFieldEnum = {
-  id: 'id',
-  patientId: 'patientId',
-  doctorId: 'doctorId',
-  mode: 'mode',
-  reason: 'reason',
-  symptoms: 'symptoms',
-  preferredAt: 'preferredAt',
-  scheduledAt: 'scheduledAt',
-  meetingUrl: 'meetingUrl',
-  status: 'status',
-  doctorResponse: 'doctorResponse',
-  advice: 'advice',
-  completedAt: 'completedAt',
-  doctorLastReadAt: 'doctorLastReadAt',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type OnlineConsultancyScalarFieldEnum = (typeof OnlineConsultancyScalarFieldEnum)[keyof typeof OnlineConsultancyScalarFieldEnum]
 
 
 export const SymptomTagScalarFieldEnum = {
@@ -2601,18 +2427,6 @@ export const ConsultationEventScalarFieldEnum = {
 } as const
 
 export type ConsultationEventScalarFieldEnum = (typeof ConsultationEventScalarFieldEnum)[keyof typeof ConsultationEventScalarFieldEnum]
-
-
-export const ConsultancyMessageScalarFieldEnum = {
-  id: 'id',
-  consultancyId: 'consultancyId',
-  senderId: 'senderId',
-  senderRole: 'senderRole',
-  body: 'body',
-  createdAt: 'createdAt'
-} as const
-
-export type ConsultancyMessageScalarFieldEnum = (typeof ConsultancyMessageScalarFieldEnum)[keyof typeof ConsultancyMessageScalarFieldEnum]
 
 
 export const AlertScalarFieldEnum = {
@@ -2933,34 +2747,6 @@ export type ListEnumPrescriptionStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
- * Reference to a field of type 'ConsultancyMode'
- */
-export type EnumConsultancyModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsultancyMode'>
-    
-
-
-/**
- * Reference to a field of type 'ConsultancyMode[]'
- */
-export type ListEnumConsultancyModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsultancyMode[]'>
-    
-
-
-/**
- * Reference to a field of type 'ConsultancyStatus'
- */
-export type EnumConsultancyStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsultancyStatus'>
-    
-
-
-/**
- * Reference to a field of type 'ConsultancyStatus[]'
- */
-export type ListEnumConsultancyStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsultancyStatus[]'>
-    
-
-
-/**
  * Reference to a field of type 'ConsultationStatus'
  */
 export type EnumConsultationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsultationStatus'>
@@ -3222,11 +3008,9 @@ export type GlobalOmitConfig = {
   patientInstruction?: Prisma.PatientInstructionOmit
   prescription?: Prisma.PrescriptionOmit
   prescriptionItem?: Prisma.PrescriptionItemOmit
-  onlineConsultancy?: Prisma.OnlineConsultancyOmit
   symptomTag?: Prisma.SymptomTagOmit
   consultation?: Prisma.ConsultationOmit
   consultationEvent?: Prisma.ConsultationEventOmit
-  consultancyMessage?: Prisma.ConsultancyMessageOmit
   alert?: Prisma.AlertOmit
   auditLog?: Prisma.AuditLogOmit
   emailVerificationToken?: Prisma.EmailVerificationTokenOmit

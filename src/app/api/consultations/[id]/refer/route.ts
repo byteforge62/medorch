@@ -17,7 +17,7 @@ export async function POST(request: Request, { params }: RouteContext) {
 
   try {
     const { session, response } = await authorizeApiPermission(
-      ["consultancies:manage", "triage:manage"],
+      "triage:refer",
       requestId,
     );
 

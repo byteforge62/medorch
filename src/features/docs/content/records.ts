@@ -130,7 +130,7 @@ export const recordPages: DocPage[] = [
     title: 'Patient portal',
     description:
       'How patients request access, verify their email, get approved, and view only their own appointments and alerts.',
-    keywords: ['patient', 'portal', 'appointments', 'register', 'approval', 'verify', 'my appointments', 'prescriptions', 'online consultation', 'visit notes'],
+    keywords: ['patient', 'portal', 'appointments', 'register', 'approval', 'verify', 'my appointments', 'prescriptions', 'consultation', 'visit notes'],
     blocks: [
       {
         type: 'heading',
@@ -171,7 +171,7 @@ export const recordPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'After sign-in, the patient dashboard shows a greeting, your next appointment with a date block, procedure, time, department, theatre and status, later upcoming appointments, past appointments, notifications with mark-read, and your record summary. Visit notes (`/visit-notes`), prescriptions (`/prescriptions`) and online consultation (`/consultancy`) each have their own page in the sidebar.',
+        text: 'After sign-in, the patient dashboard shows a greeting, your next appointment with a date block, procedure, time, department, theatre and status, later upcoming appointments, past appointments, notifications with mark-read, and your record summary. Visit notes (`/visit-notes`), prescriptions (`/prescriptions`) and consultations (`/consultations`) each have their own page in the sidebar.',
       },
       {
         type: 'heading',
@@ -202,7 +202,7 @@ export const recordPages: DocPage[] = [
           '**Visit record** — open `/patients/appointments/{id}` for the full reduced projection: procedure, date, start and end time, status, priority, department and theatre, with links to your visit notes and prescriptions pages.',
           '**Visit notes** — the dedicated page at `/visit-notes` lists all before and after visit notes from your doctor.',
           '**Prescriptions** — the dedicated page at `/prescriptions` lists all your prescriptions with medicines and advice.',
-          '**Online consultation** — the dedicated page at `/consultancy`. Choose the problem area, choose an available doctor, describe the problem, discuss it in a message thread, read the scheduled time, open the meeting link, or cancel an open request.',
+          '**Consultations** — the dedicated page at `/consultations`. Tap a body part or switch to **Internal organs** and tap an organ on the front or back body map, choose symptoms from the list, describe the problem and click **Send request**. Follow the status, department and doctor under **Your consultations**.',
           '**Prescriptions** — read medicines, dosage, frequency, duration, timing note and advice, with the doctor and date.',
         ],
       },
@@ -221,9 +221,9 @@ export const recordPages: DocPage[] = [
         type: 'list',
         items: [
           'No internal clinical notes, case notes, other patients, staff lists, equipment lists or audit records. Patients see only the notes and prescriptions their doctor shares with them.',
-          'No patient registry or general schedule endpoints. The portal calls `/api/me/appointments`, `/api/me/instructions`, `/api/me/prescriptions`, `/api/me/consultancies` and `/api/me/doctors`, all scoped to the signed-in user id with no caller-supplied patient id.',
+          'No patient registry or general schedule endpoints. The portal calls `/api/me/appointments`, `/api/me/instructions`, `/api/me/prescriptions` and `/api/consultations`, all scoped to the signed-in user id with no caller-supplied patient id.',
           'No name, email or phone editing and no appointment cancellation. Patients change their own password and appearance or privacy preferences in **Settings** (`/settings`). Password reset is also available through the forgot-password flow.',
-          'No general chat with staff. A patient can write messages only inside an open online consultation discussion. Alerts are otherwise read and marked read; patients cannot create alerts.',
+          'No general chat with staff. Patients cannot send messages to doctors from the portal. Alerts are read and marked read; patients cannot create alerts.',
         ],
       },
       {
@@ -247,8 +247,8 @@ export const recordPages: DocPage[] = [
             body: 'From **My appointments** or the dashboard, click **View visit** to see the appointment record, your doctor\u2019s before and after visit notes, and any prescriptions for that visit.',
           },
           {
-            title: 'Request an online consultation',
-            body: 'Open **Online consultation** in the sidebar (`/consultancy`), click **New request**, choose the problem area, choose an available doctor, describe the problem and send. Then discuss the problem with the doctor in the message thread. The doctor answers with a time and a meeting link, or declines. See [Patient notes, prescriptions & online consultation](/docs/patient-care).',
+            title: 'Request a consultation',
+            body: 'Open **Consultations** in the sidebar (`/consultations`). Tap a body part or switch to **Internal organs** and tap an organ, choose your symptoms, describe the problem and click **Send request**. The request goes to the department for your symptoms, or to the triage team when it needs one. See [Patient notes, prescriptions & consultations](/docs/patient-care).',
           },
         ],
       },

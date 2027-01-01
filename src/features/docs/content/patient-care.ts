@@ -4,9 +4,9 @@ export const patientCarePages: DocPage[] = [
   {
     slug: 'patient-care',
     category: 'core-features',
-    title: 'Patient notes, prescriptions & online consultation',
+    title: 'Patient notes, prescriptions & consultations',
     description:
-      'How doctors add before-visit and after-visit notes, issue prescriptions, and answer online consultation requests that patients start from the consultation page.',
+      'How doctors add before-visit and after-visit notes, issue prescriptions, and how patients start consultation requests with the body map and triage.',
     keywords: [
       'patient care',
       'instructions',
@@ -16,11 +16,11 @@ export const patientCarePages: DocPage[] = [
       'do not',
       'prescription',
       'medicine',
-      'online consultation',
-      'teleconsultation',
-      'video',
-      'doctor availability',
-      'consultancy',
+      'consultation',
+      'triage',
+      'body map',
+      'symptoms',
+      'department',
     ],
     blocks: [
       {
@@ -82,7 +82,7 @@ export const patientCarePages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'A doctor can issue a prescription for a case or for an online consultation. A prescription holds one or more medicines and an optional advice line.',
+        text: 'A doctor can issue a prescription for a case. A prescription holds one or more medicines and an optional advice line.',
       },
       {
         type: 'table',
@@ -109,137 +109,66 @@ export const patientCarePages: DocPage[] = [
       {
         type: 'heading',
         level: 2,
-        text: 'Online consultation',
+        text: 'Consultations and triage',
       },
       {
         type: 'paragraph',
-        text: 'An online consultation is a remote request that the patient starts on the dedicated **Online consultation** page (`/consultancy`) when a hospital visit is not needed. The page guides the patient through three steps: choose the problem area, choose an available doctor in that area, then describe the problem. After the request, the patient and the doctor discuss the problem in a private message thread on the same page. The doctor schedules a time and a video link, or declines the request. The same flow also handles a **hospital visit** request: the patient asks for an in-person visit, and the doctor accepts it with a visit time, or declines it with a reason.',
+        text: 'A patient starts a consultation request from **Consultations** in the sidebar (`/consultations`). The page shows an anatomical body map: the male and female body side by side, a **Front / Back** switch and a **Body parts / Internal organs** layer switch. The patient taps a body part or an organ, then picks symptoms from the list for that area. The server picks the department by majority vote of the selected symptom tags. The selected tags are saved as keywords on the request.',
       },
       {
         type: 'heading',
         level: 3,
-        text: 'Doctor availability switch',
+        text: 'Request rules',
       },
       {
         type: 'list',
         items: [
-          'Every doctor profile has one availability flag for online consultations. The default is **Available**.',
-          'The **Consultancy** page (`/consultations`) has an **Available for online / Paused for online** switch. It calls `GET` and `PATCH /api/me/consultancy-availability` with `{ "available": true | false }`.',
-          'When a doctor is **Paused**, `GET /api/me/doctors` does not include that doctor, so the patient doctor list and category counts hide them for online consultations. Hospital visit requests still reach a paused doctor.',
-          'A direct request to a paused doctor is rejected with status `409`: "This doctor is not accepting online consultations right now."',
-          'Existing requests stay visible to the doctor so they can still be answered or closed.',
+          'A request needs a chief complaint of at least 3 characters and at most 2,000 characters.',
+          'Symptom tags come from the triage list (`/api/triage/symptoms`). Each tag belongs to one body region and one department.',
+          'When the selected tags resolve to a department, the request starts as **Assigned** to that department.',
+          'When no tag resolves a department (free text only, or a region with no tags), the request starts as **Waiting for triage** with no department.',
+          '**I\u2019m not sure / Whole body** sends the request to **General Medicine**.',
+          'The patient sees all own requests under **Your consultations** with status, department, doctor, selected symptoms and sent time.',
         ],
       },
       {
         type: 'heading',
         level: 3,
-        text: 'Patient flow',
+        text: 'Triage flow',
       },
       {
         type: 'steps',
         items: [
           {
-            title: 'Open the consultation page',
-            body: 'Click **Online consultation** in the sidebar. The page is `/consultancy`.',
+            title: 'Open the triage queue',
+            body: 'An administrator or theatre staff member opens **Consultations** (`/consultations`). Requests without a department appear in the **Triage queue** with complaint, symptoms and sent time.',
           },
           {
-            title: 'Choose the problem area',
-            body: 'Click **New request**. Step 1 shows one card for each department of the available doctors, for example Orthopaedics, with the number of available doctors. Paused doctors and empty categories do not appear.',
+            title: 'Assign department and doctor',
+            body: 'Choose a department, optionally choose a doctor in that department, add an optional note and click **Assign**. The request becomes **Assigned**.',
           },
           {
-            title: 'Choose a doctor',
-            body: 'Step 2 lists only the available doctors in the chosen area, with name and specialisation. Click **Change problem area** to go back.',
+            title: 'Refer a patient',
+            body: 'On the **Triaged consultations** list, a doctor or administrator can click **Refer / transfer department**, choose the new department and optional doctor, add a reason and click **Refer patient**. The complaint and tags never change. Each triage and referral writes a history line.',
           },
-          {
-            title: 'Choose online or hospital visit',
-            body: 'Step 3 offers **Online consultation** (video from home) or **Hospital visit** (meet the doctor in person).',
-          },
-          {
-            title: 'Describe the problem',
-            body: 'Step 3 asks for the reason (required, 3–1,000 characters), optional symptoms and an optional preferred time. Click **Send request** or **Request visit**.',
-          },
-          {
-            title: 'Not satisfied? Request a visit',
-            body: 'On an online consultation, click **Request a hospital visit with (doctor)**. The form opens with the same doctor and the problem filled in. A hospital visit request is not blocked when the doctor paused online consultations.',
-          },
-          {
-            title: 'Discuss the problem',
-            body: 'The new request opens in **Consultation and discussion**. Write messages to the doctor in the **Problem discussion** thread. The doctor receives an alert for each message, and the patient receives an alert for each doctor reply.',
-          },
-          {
-            title: 'Wait for the doctor',
-            body: 'The request starts as **Requested**. The doctor can schedule a time, decline, or later cancel. The patient receives an alert for each change.',
-          },
-          {
-            title: 'Join or cancel',
-            body: 'When the doctor sets a time and a meeting link, the page shows the time and a **Join video consultation** button. The patient can cancel an open request at any time.',
-          },
-        ],
-      },
-      {
-        type: 'heading',
-        level: 3,
-        text: 'Hospital visit request rules',
-      },
-      {
-        type: 'list',
-        items: [
-          'The request type is stored in `mode`: `ONLINE` (default) or `OFFLINE`.',
-          'A hospital visit request uses the same fields and statuses as an online consultation. The **Consultancy** page labels it **Hospital visit**.',
-          'Pausing online consultations does not block a hospital visit request. The doctor must still be an `ACTIVE` account with a doctor profile.',
-          'The doctor accepts a visit with a visit time (**Accept visit**). There is no meeting link field for a visit.',
-          'The doctor can decline with a reason. The patient reads the reason on the consultation page.',
-          'An accepted visit shows the visit time and a note to go to the hospital at that time. There is no **Join video consultation** button.',
-          'The patient can send **Request a hospital visit with (doctor)** from any online consultation. The form opens at step 3 with the same doctor and the problem reason filled in.',
-          'Alerts use the words "hospital visit" for a visit request, its schedule, completion, cancellation and decline.',
         ],
       },
       {
         type: 'table',
         headers: ['Status', 'Meaning'],
         rows: [
-          ['`REQUESTED`', 'The patient sent the request. It waits for the doctor.'],
-          ['`SCHEDULED`', 'The doctor accepted the request with a date and time. An online consultation can also have a meeting link. A hospital visit shows a visit time.'],
-          ['`COMPLETED`', 'The consultation is closed. Advice added by the doctor stays readable.'],
-          ['`CANCELLED`', 'The patient or the doctor cancelled the request before completion.'],
-          ['`DECLINED`', 'The doctor declined the request. The doctor can add a short response.'],
-        ],
-      },
-      {
-        type: 'heading',
-        level: 3,
-        text: 'Doctor flow',
-      },
-      {
-        type: 'steps',
-        items: [
-          {
-            title: 'Read the request',
-            body: 'Open **Consultancy** in the sidebar (`/consultations`). It lists requests for the signed-in doctor and the availability switch. The consultations API also lets an administrator read and answer any request.',
-          },
-          {
-            title: 'Accept or decline',
-            body: 'Set the **Consultation time** (or visit time) and, for an online consultation, an optional **Meeting link**, then click **Schedule** or **Accept visit**. To refuse a new request, write the **Reply or decline reason** and click **Decline**. The patient sees the reason on the consultation page.',
-          },
-          {
-            title: 'Complete or cancel',
-            body: 'For a scheduled request, click **Mark completed** after the call, or **Cancel** if it will not happen.',
-          },
-          {
-            title: 'Reply in the discussion',
-            body: 'Click **Discussion** on a request on the **Consultancy** page (`/consultations`) to open the message thread. Write a reply and click **Send**. Closed requests show the thread as read-only.',
-          },
-          {
-            title: 'Issue a prescription (optional)',
-            body: '`POST /api/consultancies/{id}/prescriptions` creates a prescription linked to the consultation. The patient sees it on the **Prescriptions** page (`/prescriptions`).',
-          },
+          ['`PENDING_TRIAGE`', 'Waiting for triage. The request has no department yet.'],
+          ['`ASSIGNED`', 'A department is set. An administrator or staff member assigned it, or the symptom tags resolved it automatically.'],
+          ['`IN_PROGRESS`', 'The doctor is handling the consultation.'],
+          ['`COMPLETED`', 'The consultation is done.'],
+          ['`CANCELLED`', 'The consultation was cancelled.'],
         ],
       },
       {
         type: 'callout',
         tone: 'note',
-        title: 'Closed requests cannot change',
-        body: 'Once a request is Completed, Cancelled or Declined it is closed. Scheduling, completing or sending a message on it returns `409 CONSULTANCY_CLOSED`.',
+        title: 'Closed consultations cannot change',
+        body: 'A completed or cancelled consultation cannot be referred again. Triage and referral return `409 CONSULTATION_CLOSED`.',
       },
       {
         type: 'heading',
@@ -254,18 +183,18 @@ export const patientCarePages: DocPage[] = [
           ['Own visit notes (read)', '—', '—', '—', 'Yes'],
           ['Prescriptions (write)', 'Yes', 'Doctor’s own prescriptions', '—', '—'],
           ['Own prescriptions (read)', '—', '—', '—', 'Yes'],
-          ['Online consultations (read all)', 'Yes', 'Own requests only', '—', 'Own requests only'],
-          ['Online consultations (answer, schedule, close)', 'Yes', 'Own requests only', '—', 'Cancel own open request only'],
-          ['Online consultations (request)', '—', '—', '—', 'Yes'],
-          ['Consultation discussion (read, write)', 'Any request', 'Own requests only', '—', 'Own open requests only'],
+          ['Consultation requests (create)', '—', '—', '—', 'Yes'],
+          ['Consultations (list triaged and refer)', 'Yes', 'Yes', '—', '—'],
+          ['Triage queue (assign department and doctor)', 'Yes', '—', 'Yes', '—'],
+          ['Own consultations (read)', '—', '—', '—', 'Own requests only'],
         ],
       },
       {
         type: 'list',
         items: [
-          'The patient record is always resolved from the signed-in account or from the schedule or consultation. A caller-supplied patient id is never accepted.',
-          'A doctor must be an `ACTIVE` account with a doctor profile to receive a hospital visit request. For an online consultation, the availability flag must also be on.',
-          'The doctor can answer only requests addressed to them; an administrator can answer any request.',
+          'The patient record is always resolved from the signed-in account. A caller-supplied patient id is never accepted.',
+          'Only patients can create a consultation request. Triage and referral need `triage:manage` or `triage:refer`.',
+          'A referral target department and doctor must be active.',
           'Every save writes an audit record with the actor, action and time.',
         ],
       },
@@ -280,16 +209,14 @@ export const patientCarePages: DocPage[] = [
         rows: [
           ['`/api/schedules/{id}/instructions`', '`GET`, `PUT`', 'ADMIN, DOCTOR (patient: own read)', 'Read or save the before and after notes for a case.'],
           ['`/api/schedules/{id}/prescriptions`', '`GET`, `POST`', 'ADMIN, DOCTOR', 'List or issue prescriptions for a case.'],
-          ['`/api/consultancies/{id}/prescriptions`', '`POST`', 'ADMIN, assigned doctor', 'Issue a prescription for an online consultation.'],
           ['`/api/prescriptions/{id}`', '`PATCH`', 'ADMIN, issuing doctor', 'Change a prescription status to `ACTIVE`, `COMPLETED` or `CANCELLED`.'],
-          ['`/api/consultancies`', '`GET`', 'ADMIN, DOCTOR', 'List online consultations. A doctor sees only their own.'],
-          ['`/api/consultancies/{id}`', '`PATCH`', 'ADMIN, assigned doctor, patient (cancel)', 'Set status and, for scheduling, the time and meeting link.'],
-          ['`/api/consultancies/{id}/messages`', '`GET`, `POST`', 'ADMIN, assigned doctor, patient (own)', 'Read or add a message in the problem discussion.'],
+          ['`/api/triage/symptoms`', '`GET`', 'All roles', 'List symptom tags by body region and department.'],
+          ['`/api/triage/queue`', '`GET`', 'ADMIN, OT_STAFF', 'List requests without a department.'],
+          ['`/api/consultations`', '`GET`, `POST`', 'All roles (create: PATIENT)', 'List own or triaged consultations, or create a request.'],
+          ['`/api/consultations/{id}/triage`', '`PATCH`', 'ADMIN, OT_STAFF', 'Assign a department and an optional doctor.'],
+          ['`/api/consultations/{id}/refer`', '`POST`', 'ADMIN, DOCTOR', 'Refer a consultation to another department or doctor.'],
           ['`/api/me/instructions`', '`GET`', 'PATIENT', 'Read notes for the signed-in patient’s appointments.'],
           ['`/api/me/prescriptions`', '`GET`', 'PATIENT', 'Read the signed-in patient’s prescriptions.'],
-          ['`/api/me/consultancies`', '`GET`, `POST`', 'PATIENT', 'List or create online consultation requests.'],
-          ['`/api/me/doctors`', '`GET`', 'PATIENT', 'List available doctors grouped by specialist category.'],
-          ['`/api/me/consultancy-availability`', '`GET`, `PATCH`', 'DOCTOR', 'Read or change the doctor availability switch.'],
         ],
       },
       {
@@ -417,15 +344,6 @@ export const patientCarePages: DocPage[] = [
         tone: 'warning',
         title: 'A password change signs you out everywhere',
         body: 'After a successful change, every session for the account is invalidated, including this one. Sign in again with the new password. Use **Request a reset link** if you do not know your current password.',
-      },
-      {
-        type: 'heading',
-        level: 2,
-        text: 'Doctor-only online consultation availability',
-      },
-      {
-        type: 'paragraph',
-        text: 'Doctors also have an online consultation switch. It is on the dedicated **Consultancy** page (`/consultations`), not on Settings. See [Patient notes, prescriptions & online consultation](/docs/patient-care).',
       },
       {
         type: 'cards',

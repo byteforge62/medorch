@@ -30,7 +30,6 @@ export type PrescriptionMinAggregateOutputType = {
   patientId: string | null
   doctorId: string | null
   scheduleId: string | null
-  consultancyId: string | null
   advice: string | null
   status: $Enums.PrescriptionStatus | null
   issuedAt: Date | null
@@ -43,7 +42,6 @@ export type PrescriptionMaxAggregateOutputType = {
   patientId: string | null
   doctorId: string | null
   scheduleId: string | null
-  consultancyId: string | null
   advice: string | null
   status: $Enums.PrescriptionStatus | null
   issuedAt: Date | null
@@ -56,7 +54,6 @@ export type PrescriptionCountAggregateOutputType = {
   patientId: number
   doctorId: number
   scheduleId: number
-  consultancyId: number
   advice: number
   status: number
   issuedAt: number
@@ -71,7 +68,6 @@ export type PrescriptionMinAggregateInputType = {
   patientId?: true
   doctorId?: true
   scheduleId?: true
-  consultancyId?: true
   advice?: true
   status?: true
   issuedAt?: true
@@ -84,7 +80,6 @@ export type PrescriptionMaxAggregateInputType = {
   patientId?: true
   doctorId?: true
   scheduleId?: true
-  consultancyId?: true
   advice?: true
   status?: true
   issuedAt?: true
@@ -97,7 +92,6 @@ export type PrescriptionCountAggregateInputType = {
   patientId?: true
   doctorId?: true
   scheduleId?: true
-  consultancyId?: true
   advice?: true
   status?: true
   issuedAt?: true
@@ -183,7 +177,6 @@ export type PrescriptionGroupByOutputType = {
   patientId: string
   doctorId: string
   scheduleId: string | null
-  consultancyId: string | null
   advice: string | null
   status: $Enums.PrescriptionStatus
   issuedAt: Date
@@ -217,7 +210,6 @@ export type PrescriptionWhereInput = {
   patientId?: Prisma.StringFilter<"Prescription"> | string
   doctorId?: Prisma.StringFilter<"Prescription"> | string
   scheduleId?: Prisma.StringNullableFilter<"Prescription"> | string | null
-  consultancyId?: Prisma.StringNullableFilter<"Prescription"> | string | null
   advice?: Prisma.StringNullableFilter<"Prescription"> | string | null
   status?: Prisma.EnumPrescriptionStatusFilter<"Prescription"> | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
@@ -226,7 +218,6 @@ export type PrescriptionWhereInput = {
   patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
   doctor?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   schedule?: Prisma.XOR<Prisma.ScheduleNullableScalarRelationFilter, Prisma.ScheduleWhereInput> | null
-  consultancy?: Prisma.XOR<Prisma.OnlineConsultancyNullableScalarRelationFilter, Prisma.OnlineConsultancyWhereInput> | null
   items?: Prisma.PrescriptionItemListRelationFilter
 }
 
@@ -235,7 +226,6 @@ export type PrescriptionOrderByWithRelationInput = {
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
   scheduleId?: Prisma.SortOrderInput | Prisma.SortOrder
-  consultancyId?: Prisma.SortOrderInput | Prisma.SortOrder
   advice?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   issuedAt?: Prisma.SortOrder
@@ -244,7 +234,6 @@ export type PrescriptionOrderByWithRelationInput = {
   patient?: Prisma.PatientOrderByWithRelationInput
   doctor?: Prisma.UserOrderByWithRelationInput
   schedule?: Prisma.ScheduleOrderByWithRelationInput
-  consultancy?: Prisma.OnlineConsultancyOrderByWithRelationInput
   items?: Prisma.PrescriptionItemOrderByRelationAggregateInput
 }
 
@@ -256,7 +245,6 @@ export type PrescriptionWhereUniqueInput = Prisma.AtLeast<{
   patientId?: Prisma.StringFilter<"Prescription"> | string
   doctorId?: Prisma.StringFilter<"Prescription"> | string
   scheduleId?: Prisma.StringNullableFilter<"Prescription"> | string | null
-  consultancyId?: Prisma.StringNullableFilter<"Prescription"> | string | null
   advice?: Prisma.StringNullableFilter<"Prescription"> | string | null
   status?: Prisma.EnumPrescriptionStatusFilter<"Prescription"> | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
@@ -265,7 +253,6 @@ export type PrescriptionWhereUniqueInput = Prisma.AtLeast<{
   patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
   doctor?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   schedule?: Prisma.XOR<Prisma.ScheduleNullableScalarRelationFilter, Prisma.ScheduleWhereInput> | null
-  consultancy?: Prisma.XOR<Prisma.OnlineConsultancyNullableScalarRelationFilter, Prisma.OnlineConsultancyWhereInput> | null
   items?: Prisma.PrescriptionItemListRelationFilter
 }, "id">
 
@@ -274,7 +261,6 @@ export type PrescriptionOrderByWithAggregationInput = {
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
   scheduleId?: Prisma.SortOrderInput | Prisma.SortOrder
-  consultancyId?: Prisma.SortOrderInput | Prisma.SortOrder
   advice?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   issuedAt?: Prisma.SortOrder
@@ -293,7 +279,6 @@ export type PrescriptionScalarWhereWithAggregatesInput = {
   patientId?: Prisma.StringWithAggregatesFilter<"Prescription"> | string
   doctorId?: Prisma.StringWithAggregatesFilter<"Prescription"> | string
   scheduleId?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
-  consultancyId?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
   advice?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
   status?: Prisma.EnumPrescriptionStatusWithAggregatesFilter<"Prescription"> | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeWithAggregatesFilter<"Prescription"> | Date | string
@@ -311,7 +296,6 @@ export type PrescriptionCreateInput = {
   patient: Prisma.PatientCreateNestedOneWithoutPrescriptionsInput
   doctor: Prisma.UserCreateNestedOneWithoutIssuedPrescriptionsInput
   schedule?: Prisma.ScheduleCreateNestedOneWithoutPrescriptionsInput
-  consultancy?: Prisma.OnlineConsultancyCreateNestedOneWithoutPrescriptionsInput
   items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
 }
 
@@ -320,7 +304,6 @@ export type PrescriptionUncheckedCreateInput = {
   patientId: string
   doctorId: string
   scheduleId?: string | null
-  consultancyId?: string | null
   advice?: string | null
   status?: $Enums.PrescriptionStatus
   issuedAt?: Date | string
@@ -339,7 +322,6 @@ export type PrescriptionUpdateInput = {
   patient?: Prisma.PatientUpdateOneRequiredWithoutPrescriptionsNestedInput
   doctor?: Prisma.UserUpdateOneRequiredWithoutIssuedPrescriptionsNestedInput
   schedule?: Prisma.ScheduleUpdateOneWithoutPrescriptionsNestedInput
-  consultancy?: Prisma.OnlineConsultancyUpdateOneWithoutPrescriptionsNestedInput
   items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
 }
 
@@ -348,7 +330,6 @@ export type PrescriptionUncheckedUpdateInput = {
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  consultancyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -362,7 +343,6 @@ export type PrescriptionCreateManyInput = {
   patientId: string
   doctorId: string
   scheduleId?: string | null
-  consultancyId?: string | null
   advice?: string | null
   status?: $Enums.PrescriptionStatus
   issuedAt?: Date | string
@@ -384,7 +364,6 @@ export type PrescriptionUncheckedUpdateManyInput = {
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  consultancyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -407,7 +386,6 @@ export type PrescriptionCountOrderByAggregateInput = {
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
   scheduleId?: Prisma.SortOrder
-  consultancyId?: Prisma.SortOrder
   advice?: Prisma.SortOrder
   status?: Prisma.SortOrder
   issuedAt?: Prisma.SortOrder
@@ -420,7 +398,6 @@ export type PrescriptionMaxOrderByAggregateInput = {
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
   scheduleId?: Prisma.SortOrder
-  consultancyId?: Prisma.SortOrder
   advice?: Prisma.SortOrder
   status?: Prisma.SortOrder
   issuedAt?: Prisma.SortOrder
@@ -433,7 +410,6 @@ export type PrescriptionMinOrderByAggregateInput = {
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
   scheduleId?: Prisma.SortOrder
-  consultancyId?: Prisma.SortOrder
   advice?: Prisma.SortOrder
   status?: Prisma.SortOrder
   issuedAt?: Prisma.SortOrder
@@ -590,48 +566,6 @@ export type PrescriptionUpdateOneRequiredWithoutItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PrescriptionUpdateToOneWithWhereWithoutItemsInput, Prisma.PrescriptionUpdateWithoutItemsInput>, Prisma.PrescriptionUncheckedUpdateWithoutItemsInput>
 }
 
-export type PrescriptionCreateNestedManyWithoutConsultancyInput = {
-  create?: Prisma.XOR<Prisma.PrescriptionCreateWithoutConsultancyInput, Prisma.PrescriptionUncheckedCreateWithoutConsultancyInput> | Prisma.PrescriptionCreateWithoutConsultancyInput[] | Prisma.PrescriptionUncheckedCreateWithoutConsultancyInput[]
-  connectOrCreate?: Prisma.PrescriptionCreateOrConnectWithoutConsultancyInput | Prisma.PrescriptionCreateOrConnectWithoutConsultancyInput[]
-  createMany?: Prisma.PrescriptionCreateManyConsultancyInputEnvelope
-  connect?: Prisma.PrescriptionWhereUniqueInput | Prisma.PrescriptionWhereUniqueInput[]
-}
-
-export type PrescriptionUncheckedCreateNestedManyWithoutConsultancyInput = {
-  create?: Prisma.XOR<Prisma.PrescriptionCreateWithoutConsultancyInput, Prisma.PrescriptionUncheckedCreateWithoutConsultancyInput> | Prisma.PrescriptionCreateWithoutConsultancyInput[] | Prisma.PrescriptionUncheckedCreateWithoutConsultancyInput[]
-  connectOrCreate?: Prisma.PrescriptionCreateOrConnectWithoutConsultancyInput | Prisma.PrescriptionCreateOrConnectWithoutConsultancyInput[]
-  createMany?: Prisma.PrescriptionCreateManyConsultancyInputEnvelope
-  connect?: Prisma.PrescriptionWhereUniqueInput | Prisma.PrescriptionWhereUniqueInput[]
-}
-
-export type PrescriptionUpdateManyWithoutConsultancyNestedInput = {
-  create?: Prisma.XOR<Prisma.PrescriptionCreateWithoutConsultancyInput, Prisma.PrescriptionUncheckedCreateWithoutConsultancyInput> | Prisma.PrescriptionCreateWithoutConsultancyInput[] | Prisma.PrescriptionUncheckedCreateWithoutConsultancyInput[]
-  connectOrCreate?: Prisma.PrescriptionCreateOrConnectWithoutConsultancyInput | Prisma.PrescriptionCreateOrConnectWithoutConsultancyInput[]
-  upsert?: Prisma.PrescriptionUpsertWithWhereUniqueWithoutConsultancyInput | Prisma.PrescriptionUpsertWithWhereUniqueWithoutConsultancyInput[]
-  createMany?: Prisma.PrescriptionCreateManyConsultancyInputEnvelope
-  set?: Prisma.PrescriptionWhereUniqueInput | Prisma.PrescriptionWhereUniqueInput[]
-  disconnect?: Prisma.PrescriptionWhereUniqueInput | Prisma.PrescriptionWhereUniqueInput[]
-  delete?: Prisma.PrescriptionWhereUniqueInput | Prisma.PrescriptionWhereUniqueInput[]
-  connect?: Prisma.PrescriptionWhereUniqueInput | Prisma.PrescriptionWhereUniqueInput[]
-  update?: Prisma.PrescriptionUpdateWithWhereUniqueWithoutConsultancyInput | Prisma.PrescriptionUpdateWithWhereUniqueWithoutConsultancyInput[]
-  updateMany?: Prisma.PrescriptionUpdateManyWithWhereWithoutConsultancyInput | Prisma.PrescriptionUpdateManyWithWhereWithoutConsultancyInput[]
-  deleteMany?: Prisma.PrescriptionScalarWhereInput | Prisma.PrescriptionScalarWhereInput[]
-}
-
-export type PrescriptionUncheckedUpdateManyWithoutConsultancyNestedInput = {
-  create?: Prisma.XOR<Prisma.PrescriptionCreateWithoutConsultancyInput, Prisma.PrescriptionUncheckedCreateWithoutConsultancyInput> | Prisma.PrescriptionCreateWithoutConsultancyInput[] | Prisma.PrescriptionUncheckedCreateWithoutConsultancyInput[]
-  connectOrCreate?: Prisma.PrescriptionCreateOrConnectWithoutConsultancyInput | Prisma.PrescriptionCreateOrConnectWithoutConsultancyInput[]
-  upsert?: Prisma.PrescriptionUpsertWithWhereUniqueWithoutConsultancyInput | Prisma.PrescriptionUpsertWithWhereUniqueWithoutConsultancyInput[]
-  createMany?: Prisma.PrescriptionCreateManyConsultancyInputEnvelope
-  set?: Prisma.PrescriptionWhereUniqueInput | Prisma.PrescriptionWhereUniqueInput[]
-  disconnect?: Prisma.PrescriptionWhereUniqueInput | Prisma.PrescriptionWhereUniqueInput[]
-  delete?: Prisma.PrescriptionWhereUniqueInput | Prisma.PrescriptionWhereUniqueInput[]
-  connect?: Prisma.PrescriptionWhereUniqueInput | Prisma.PrescriptionWhereUniqueInput[]
-  update?: Prisma.PrescriptionUpdateWithWhereUniqueWithoutConsultancyInput | Prisma.PrescriptionUpdateWithWhereUniqueWithoutConsultancyInput[]
-  updateMany?: Prisma.PrescriptionUpdateManyWithWhereWithoutConsultancyInput | Prisma.PrescriptionUpdateManyWithWhereWithoutConsultancyInput[]
-  deleteMany?: Prisma.PrescriptionScalarWhereInput | Prisma.PrescriptionScalarWhereInput[]
-}
-
 export type PrescriptionCreateWithoutDoctorInput = {
   id?: string
   advice?: string | null
@@ -641,7 +575,6 @@ export type PrescriptionCreateWithoutDoctorInput = {
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutPrescriptionsInput
   schedule?: Prisma.ScheduleCreateNestedOneWithoutPrescriptionsInput
-  consultancy?: Prisma.OnlineConsultancyCreateNestedOneWithoutPrescriptionsInput
   items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
 }
 
@@ -649,7 +582,6 @@ export type PrescriptionUncheckedCreateWithoutDoctorInput = {
   id?: string
   patientId: string
   scheduleId?: string | null
-  consultancyId?: string | null
   advice?: string | null
   status?: $Enums.PrescriptionStatus
   issuedAt?: Date | string
@@ -692,7 +624,6 @@ export type PrescriptionScalarWhereInput = {
   patientId?: Prisma.StringFilter<"Prescription"> | string
   doctorId?: Prisma.StringFilter<"Prescription"> | string
   scheduleId?: Prisma.StringNullableFilter<"Prescription"> | string | null
-  consultancyId?: Prisma.StringNullableFilter<"Prescription"> | string | null
   advice?: Prisma.StringNullableFilter<"Prescription"> | string | null
   status?: Prisma.EnumPrescriptionStatusFilter<"Prescription"> | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
@@ -709,7 +640,6 @@ export type PrescriptionCreateWithoutPatientInput = {
   updatedAt?: Date | string
   doctor: Prisma.UserCreateNestedOneWithoutIssuedPrescriptionsInput
   schedule?: Prisma.ScheduleCreateNestedOneWithoutPrescriptionsInput
-  consultancy?: Prisma.OnlineConsultancyCreateNestedOneWithoutPrescriptionsInput
   items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
 }
 
@@ -717,7 +647,6 @@ export type PrescriptionUncheckedCreateWithoutPatientInput = {
   id?: string
   doctorId: string
   scheduleId?: string | null
-  consultancyId?: string | null
   advice?: string | null
   status?: $Enums.PrescriptionStatus
   issuedAt?: Date | string
@@ -761,7 +690,6 @@ export type PrescriptionCreateWithoutScheduleInput = {
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutPrescriptionsInput
   doctor: Prisma.UserCreateNestedOneWithoutIssuedPrescriptionsInput
-  consultancy?: Prisma.OnlineConsultancyCreateNestedOneWithoutPrescriptionsInput
   items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
 }
 
@@ -769,7 +697,6 @@ export type PrescriptionUncheckedCreateWithoutScheduleInput = {
   id?: string
   patientId: string
   doctorId: string
-  consultancyId?: string | null
   advice?: string | null
   status?: $Enums.PrescriptionStatus
   issuedAt?: Date | string
@@ -814,7 +741,6 @@ export type PrescriptionCreateWithoutItemsInput = {
   patient: Prisma.PatientCreateNestedOneWithoutPrescriptionsInput
   doctor: Prisma.UserCreateNestedOneWithoutIssuedPrescriptionsInput
   schedule?: Prisma.ScheduleCreateNestedOneWithoutPrescriptionsInput
-  consultancy?: Prisma.OnlineConsultancyCreateNestedOneWithoutPrescriptionsInput
 }
 
 export type PrescriptionUncheckedCreateWithoutItemsInput = {
@@ -822,7 +748,6 @@ export type PrescriptionUncheckedCreateWithoutItemsInput = {
   patientId: string
   doctorId: string
   scheduleId?: string | null
-  consultancyId?: string | null
   advice?: string | null
   status?: $Enums.PrescriptionStatus
   issuedAt?: Date | string
@@ -856,7 +781,6 @@ export type PrescriptionUpdateWithoutItemsInput = {
   patient?: Prisma.PatientUpdateOneRequiredWithoutPrescriptionsNestedInput
   doctor?: Prisma.UserUpdateOneRequiredWithoutIssuedPrescriptionsNestedInput
   schedule?: Prisma.ScheduleUpdateOneWithoutPrescriptionsNestedInput
-  consultancy?: Prisma.OnlineConsultancyUpdateOneWithoutPrescriptionsNestedInput
 }
 
 export type PrescriptionUncheckedUpdateWithoutItemsInput = {
@@ -864,7 +788,6 @@ export type PrescriptionUncheckedUpdateWithoutItemsInput = {
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  consultancyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -872,63 +795,10 @@ export type PrescriptionUncheckedUpdateWithoutItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type PrescriptionCreateWithoutConsultancyInput = {
-  id?: string
-  advice?: string | null
-  status?: $Enums.PrescriptionStatus
-  issuedAt?: Date | string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  patient: Prisma.PatientCreateNestedOneWithoutPrescriptionsInput
-  doctor: Prisma.UserCreateNestedOneWithoutIssuedPrescriptionsInput
-  schedule?: Prisma.ScheduleCreateNestedOneWithoutPrescriptionsInput
-  items?: Prisma.PrescriptionItemCreateNestedManyWithoutPrescriptionInput
-}
-
-export type PrescriptionUncheckedCreateWithoutConsultancyInput = {
-  id?: string
-  patientId: string
-  doctorId: string
-  scheduleId?: string | null
-  advice?: string | null
-  status?: $Enums.PrescriptionStatus
-  issuedAt?: Date | string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  items?: Prisma.PrescriptionItemUncheckedCreateNestedManyWithoutPrescriptionInput
-}
-
-export type PrescriptionCreateOrConnectWithoutConsultancyInput = {
-  where: Prisma.PrescriptionWhereUniqueInput
-  create: Prisma.XOR<Prisma.PrescriptionCreateWithoutConsultancyInput, Prisma.PrescriptionUncheckedCreateWithoutConsultancyInput>
-}
-
-export type PrescriptionCreateManyConsultancyInputEnvelope = {
-  data: Prisma.PrescriptionCreateManyConsultancyInput | Prisma.PrescriptionCreateManyConsultancyInput[]
-  skipDuplicates?: boolean
-}
-
-export type PrescriptionUpsertWithWhereUniqueWithoutConsultancyInput = {
-  where: Prisma.PrescriptionWhereUniqueInput
-  update: Prisma.XOR<Prisma.PrescriptionUpdateWithoutConsultancyInput, Prisma.PrescriptionUncheckedUpdateWithoutConsultancyInput>
-  create: Prisma.XOR<Prisma.PrescriptionCreateWithoutConsultancyInput, Prisma.PrescriptionUncheckedCreateWithoutConsultancyInput>
-}
-
-export type PrescriptionUpdateWithWhereUniqueWithoutConsultancyInput = {
-  where: Prisma.PrescriptionWhereUniqueInput
-  data: Prisma.XOR<Prisma.PrescriptionUpdateWithoutConsultancyInput, Prisma.PrescriptionUncheckedUpdateWithoutConsultancyInput>
-}
-
-export type PrescriptionUpdateManyWithWhereWithoutConsultancyInput = {
-  where: Prisma.PrescriptionScalarWhereInput
-  data: Prisma.XOR<Prisma.PrescriptionUpdateManyMutationInput, Prisma.PrescriptionUncheckedUpdateManyWithoutConsultancyInput>
-}
-
 export type PrescriptionCreateManyDoctorInput = {
   id?: string
   patientId: string
   scheduleId?: string | null
-  consultancyId?: string | null
   advice?: string | null
   status?: $Enums.PrescriptionStatus
   issuedAt?: Date | string
@@ -945,7 +815,6 @@ export type PrescriptionUpdateWithoutDoctorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutPrescriptionsNestedInput
   schedule?: Prisma.ScheduleUpdateOneWithoutPrescriptionsNestedInput
-  consultancy?: Prisma.OnlineConsultancyUpdateOneWithoutPrescriptionsNestedInput
   items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
 }
 
@@ -953,7 +822,6 @@ export type PrescriptionUncheckedUpdateWithoutDoctorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  consultancyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -966,7 +834,6 @@ export type PrescriptionUncheckedUpdateManyWithoutDoctorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  consultancyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -978,7 +845,6 @@ export type PrescriptionCreateManyPatientInput = {
   id?: string
   doctorId: string
   scheduleId?: string | null
-  consultancyId?: string | null
   advice?: string | null
   status?: $Enums.PrescriptionStatus
   issuedAt?: Date | string
@@ -995,7 +861,6 @@ export type PrescriptionUpdateWithoutPatientInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   doctor?: Prisma.UserUpdateOneRequiredWithoutIssuedPrescriptionsNestedInput
   schedule?: Prisma.ScheduleUpdateOneWithoutPrescriptionsNestedInput
-  consultancy?: Prisma.OnlineConsultancyUpdateOneWithoutPrescriptionsNestedInput
   items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
 }
 
@@ -1003,7 +868,6 @@ export type PrescriptionUncheckedUpdateWithoutPatientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  consultancyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1016,7 +880,6 @@ export type PrescriptionUncheckedUpdateManyWithoutPatientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  consultancyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1028,7 +891,6 @@ export type PrescriptionCreateManyScheduleInput = {
   id?: string
   patientId: string
   doctorId: string
-  consultancyId?: string | null
   advice?: string | null
   status?: $Enums.PrescriptionStatus
   issuedAt?: Date | string
@@ -1045,7 +907,6 @@ export type PrescriptionUpdateWithoutScheduleInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutPrescriptionsNestedInput
   doctor?: Prisma.UserUpdateOneRequiredWithoutIssuedPrescriptionsNestedInput
-  consultancy?: Prisma.OnlineConsultancyUpdateOneWithoutPrescriptionsNestedInput
   items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
 }
 
@@ -1053,7 +914,6 @@ export type PrescriptionUncheckedUpdateWithoutScheduleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
-  consultancyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1066,57 +926,6 @@ export type PrescriptionUncheckedUpdateManyWithoutScheduleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
-  consultancyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
-  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type PrescriptionCreateManyConsultancyInput = {
-  id?: string
-  patientId: string
-  doctorId: string
-  scheduleId?: string | null
-  advice?: string | null
-  status?: $Enums.PrescriptionStatus
-  issuedAt?: Date | string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type PrescriptionUpdateWithoutConsultancyInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
-  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  patient?: Prisma.PatientUpdateOneRequiredWithoutPrescriptionsNestedInput
-  doctor?: Prisma.UserUpdateOneRequiredWithoutIssuedPrescriptionsNestedInput
-  schedule?: Prisma.ScheduleUpdateOneWithoutPrescriptionsNestedInput
-  items?: Prisma.PrescriptionItemUpdateManyWithoutPrescriptionNestedInput
-}
-
-export type PrescriptionUncheckedUpdateWithoutConsultancyInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
-  doctorId?: Prisma.StringFieldUpdateOperationsInput | string
-  scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
-  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.PrescriptionItemUncheckedUpdateManyWithoutPrescriptionNestedInput
-}
-
-export type PrescriptionUncheckedUpdateManyWithoutConsultancyInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  patientId?: Prisma.StringFieldUpdateOperationsInput | string
-  doctorId?: Prisma.StringFieldUpdateOperationsInput | string
-  scheduleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPrescriptionStatusFieldUpdateOperationsInput | $Enums.PrescriptionStatus
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1160,7 +969,6 @@ export type PrescriptionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   patientId?: boolean
   doctorId?: boolean
   scheduleId?: boolean
-  consultancyId?: boolean
   advice?: boolean
   status?: boolean
   issuedAt?: boolean
@@ -1169,7 +977,6 @@ export type PrescriptionSelect<ExtArgs extends runtime.Types.Extensions.Internal
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Prescription$scheduleArgs<ExtArgs>
-  consultancy?: boolean | Prisma.Prescription$consultancyArgs<ExtArgs>
   items?: boolean | Prisma.Prescription$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.PrescriptionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["prescription"]>
@@ -1179,7 +986,6 @@ export type PrescriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   patientId?: boolean
   doctorId?: boolean
   scheduleId?: boolean
-  consultancyId?: boolean
   advice?: boolean
   status?: boolean
   issuedAt?: boolean
@@ -1188,7 +994,6 @@ export type PrescriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Prescription$scheduleArgs<ExtArgs>
-  consultancy?: boolean | Prisma.Prescription$consultancyArgs<ExtArgs>
 }, ExtArgs["result"]["prescription"]>
 
 export type PrescriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1196,7 +1001,6 @@ export type PrescriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   patientId?: boolean
   doctorId?: boolean
   scheduleId?: boolean
-  consultancyId?: boolean
   advice?: boolean
   status?: boolean
   issuedAt?: boolean
@@ -1205,7 +1009,6 @@ export type PrescriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Prescription$scheduleArgs<ExtArgs>
-  consultancy?: boolean | Prisma.Prescription$consultancyArgs<ExtArgs>
 }, ExtArgs["result"]["prescription"]>
 
 export type PrescriptionSelectScalar = {
@@ -1213,7 +1016,6 @@ export type PrescriptionSelectScalar = {
   patientId?: boolean
   doctorId?: boolean
   scheduleId?: boolean
-  consultancyId?: boolean
   advice?: boolean
   status?: boolean
   issuedAt?: boolean
@@ -1221,12 +1023,11 @@ export type PrescriptionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "doctorId" | "scheduleId" | "consultancyId" | "advice" | "status" | "issuedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["prescription"]>
+export type PrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "doctorId" | "scheduleId" | "advice" | "status" | "issuedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["prescription"]>
 export type PrescriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Prescription$scheduleArgs<ExtArgs>
-  consultancy?: boolean | Prisma.Prescription$consultancyArgs<ExtArgs>
   items?: boolean | Prisma.Prescription$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.PrescriptionCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1234,13 +1035,11 @@ export type PrescriptionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Prescription$scheduleArgs<ExtArgs>
-  consultancy?: boolean | Prisma.Prescription$consultancyArgs<ExtArgs>
 }
 export type PrescriptionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   schedule?: boolean | Prisma.Prescription$scheduleArgs<ExtArgs>
-  consultancy?: boolean | Prisma.Prescription$consultancyArgs<ExtArgs>
 }
 
 export type $PrescriptionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1249,7 +1048,6 @@ export type $PrescriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     patient: Prisma.$PatientPayload<ExtArgs>
     doctor: Prisma.$UserPayload<ExtArgs>
     schedule: Prisma.$SchedulePayload<ExtArgs> | null
-    consultancy: Prisma.$OnlineConsultancyPayload<ExtArgs> | null
     items: Prisma.$PrescriptionItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1257,7 +1055,6 @@ export type $PrescriptionPayload<ExtArgs extends runtime.Types.Extensions.Intern
     patientId: string
     doctorId: string
     scheduleId: string | null
-    consultancyId: string | null
     advice: string | null
     status: $Enums.PrescriptionStatus
     issuedAt: Date
@@ -1660,7 +1457,6 @@ export interface Prisma__PrescriptionClient<T, Null = never, ExtArgs extends run
   patient<T extends Prisma.PatientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PatientDefaultArgs<ExtArgs>>): Prisma.Prisma__PatientClient<runtime.Types.Result.GetResult<Prisma.$PatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   doctor<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   schedule<T extends Prisma.Prescription$scheduleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$scheduleArgs<ExtArgs>>): Prisma.Prisma__ScheduleClient<runtime.Types.Result.GetResult<Prisma.$SchedulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  consultancy<T extends Prisma.Prescription$consultancyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$consultancyArgs<ExtArgs>>): Prisma.Prisma__OnlineConsultancyClient<runtime.Types.Result.GetResult<Prisma.$OnlineConsultancyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.Prescription$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1695,7 +1491,6 @@ export interface PrescriptionFieldRefs {
   readonly patientId: Prisma.FieldRef<"Prescription", 'String'>
   readonly doctorId: Prisma.FieldRef<"Prescription", 'String'>
   readonly scheduleId: Prisma.FieldRef<"Prescription", 'String'>
-  readonly consultancyId: Prisma.FieldRef<"Prescription", 'String'>
   readonly advice: Prisma.FieldRef<"Prescription", 'String'>
   readonly status: Prisma.FieldRef<"Prescription", 'PrescriptionStatus'>
   readonly issuedAt: Prisma.FieldRef<"Prescription", 'DateTime'>
@@ -2118,25 +1913,6 @@ export type Prescription$scheduleArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   include?: Prisma.ScheduleInclude<ExtArgs> | null
   where?: Prisma.ScheduleWhereInput
-}
-
-/**
- * Prescription.consultancy
- */
-export type Prescription$consultancyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the OnlineConsultancy
-   */
-  select?: Prisma.OnlineConsultancySelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the OnlineConsultancy
-   */
-  omit?: Prisma.OnlineConsultancyOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.OnlineConsultancyInclude<ExtArgs> | null
-  where?: Prisma.OnlineConsultancyWhereInput
 }
 
 /**

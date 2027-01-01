@@ -20,7 +20,6 @@ import {
   Stethoscope,
   UserList,
   Users,
-  VideoCamera,
   X,
   type IconProps,
 } from '@phosphor-icons/react';
@@ -104,13 +103,6 @@ const navItems: NavItem[] = [
     group: 'work',
   },
   {
-    name: 'Online consultation',
-    href: '/consultancy',
-    roles: ['PATIENT'],
-    icon: VideoCamera,
-    group: 'work',
-  },
-  {
     name: 'Visit notes',
     href: '/visit-notes',
     roles: ['PATIENT'],
@@ -125,10 +117,10 @@ const navItems: NavItem[] = [
     group: 'work',
   },
   {
-    name: 'Consultancy',
+    name: 'Consultations',
     href: '/consultations',
     roles: ['ADMIN', 'DOCTOR'],
-    icon: VideoCamera,
+    icon: ClipboardText,
     group: 'work',
   },
   {

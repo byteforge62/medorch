@@ -14,7 +14,7 @@ export async function GET(request: Request) {
 
   try {
     const { session, response } = await authorizeApiPermission(
-      ["consultancies:read:own", "triage:read"],
+      "triage:read",
       requestId,
     );
 
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
 
   try {
     const { session, response } = await authorizeApiPermission(
-      "consultancies:request",
+      "triage:read",
       requestId,
       ["PATIENT"],
       "Only patients can create a consultation request.",
