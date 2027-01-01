@@ -171,7 +171,7 @@ export const recordPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'After sign-in, the patient dashboard shows a greeting, your next appointment with a date block, procedure, time, department, theatre and status, **Before your visit** and **After your visit** notes from your doctor, later upcoming appointments, past appointments, an **Online consultation** panel with a link to the dedicated consultation page (`/consultancy`) and recent requests, a **Your prescriptions** panel, notifications with mark-read, and your record summary.',
+        text: 'After sign-in, the patient dashboard shows a greeting, your next appointment with a date block, procedure, time, department, theatre and status, later upcoming appointments, past appointments, notifications with mark-read, and your record summary. Visit notes (`/visit-notes`), prescriptions (`/prescriptions`) and online consultation (`/consultancy`) each have their own page in the sidebar.',
       },
       {
         type: 'heading',
@@ -199,7 +199,9 @@ export const recordPages: DocPage[] = [
           '**Next visit** — the nearest upcoming appointment with date, time, procedure, department, operating theatre and status, plus **View visit**.',
           '**Upcoming visits** — later scheduled appointments.',
           '**Past visits** — completed or past appointments.',
-          '**Visit record** — open `/patients/appointments/{id}` for the full reduced projection: procedure, date, start and end time, status, priority, department and theatre, before and after visit notes, the prescriptions for that visit, and a link back to the list.',
+          '**Visit record** — open `/patients/appointments/{id}` for the full reduced projection: procedure, date, start and end time, status, priority, department and theatre, with links to your visit notes and prescriptions pages.',
+          '**Visit notes** — the dedicated page at `/visit-notes` lists all before and after visit notes from your doctor.',
+          '**Prescriptions** — the dedicated page at `/prescriptions` lists all your prescriptions with medicines and advice.',
           '**Online consultation** — the dedicated page at `/consultancy`. Choose the problem area, choose an available doctor, describe the problem, discuss it in a message thread, read the scheduled time, open the meeting link, or cancel an open request.',
           '**Prescriptions** — read medicines, dosage, frequency, duration, timing note and advice, with the doctor and date.',
         ],

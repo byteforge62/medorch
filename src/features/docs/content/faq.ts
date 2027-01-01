@@ -78,7 +78,7 @@ export const faqPages: DocPage[] = [
           ],
           [
             'Who writes the notes the patient sees before and after a visit?',
-            'A doctor (or an administrator) writes them on the case record in the **Patient instructions** section. The patient reads them on the dashboard and the visit record.',
+            'A doctor (or an administrator) writes them on the case page at `/schedules/{id}/instructions`. The patient reads them on the **Visit notes** page (`/visit-notes`).',
           ],
           [
             'Can a patient get a prescription without a hospital visit?',
@@ -101,15 +101,19 @@ export const faqPages: DocPage[] = [
           ],
           [
             'How does a patient start an online consultation?',
-            'On the patient dashboard, click **Request** in the **Online consultation** panel, choose a specialist category, choose a doctor, write the reason and send the request.',
+            'Open **Online consultation** in the sidebar (`/consultancy`), click **New request**, choose the problem area, choose an available doctor, pick **Online consultation** or **Hospital visit**, describe the problem and send.',
           ],
           [
             'How does a doctor pause online consultations?',
-            'Use the **Available / Paused** switch in the **Online consultancy** panel on the doctor dashboard. Paused doctors are hidden from patients and new requests are rejected.',
+            'Use the **Available for online / Paused for online** switch on the **Consultancy** page (`/consultations`). Paused doctors are hidden from patients and new online requests are rejected. Hospital visit requests still reach them.',
           ],
           [
             'Can a patient cancel an online consultation request?',
             'Yes, while the request is Requested or Scheduled. Open requests show **Cancel request**. Closed requests cannot be changed.',
+          ],
+          [
+            'How does a patient book a hospital visit?',
+            'Open an online consultation on `/consultancy` and click **Request a hospital visit with (doctor)**, or pick **Hospital visit** in a new request. The doctor accepts with a visit time or declines with a reason.',
           ],
         ],
       },

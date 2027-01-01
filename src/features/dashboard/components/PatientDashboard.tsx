@@ -11,10 +11,7 @@ import {
   CheckCircle,
   ClockCounterClockwise,
   MapPin,
-  Pill,
   UserCircle,
-  VideoCamera,
-  XCircle,
 } from '@phosphor-icons/react';
 
 import { ScheduleStatusBadge } from '@/features/schedules/components/ScheduleStatusBadge';
@@ -73,81 +70,6 @@ type PatientAlert = {
     scheduledDate: string;
     status: PortalScheduleStatus;
   } | null;
-};
-
-type InstructionPhase = 'BEFORE' | 'AFTER';
-
-type PatientInstruction = {
-  id: string;
-  scheduleId: string;
-  phase: InstructionPhase;
-  doItems: string[];
-  dontItems: string[];
-  note: string | null;
-  updatedAt: string;
-  author: { id: string; name: string };
-  schedule: {
-    id: string;
-    procedure: string;
-    scheduledDate: string;
-    startTime: string;
-    status: PortalScheduleStatus;
-  };
-};
-
-type PrescriptionItem = {
-  id: string;
-  medicineName: string;
-  dosage: string;
-  frequency: string;
-  duration: string;
-  instructions: string | null;
-};
-
-type Prescription = {
-  id: string;
-  status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
-  advice: string | null;
-  issuedAt: string;
-  doctor: { id: string; name: string };
-  schedule: { id: string; procedure: string } | null;
-  items: PrescriptionItem[];
-};
-
-type ConsultancyStatus =
-  | 'REQUESTED'
-  | 'SCHEDULED'
-  | 'COMPLETED'
-  | 'CANCELLED'
-  | 'DECLINED';
-
-type OnlineConsultancy = {
-  id: string;
-  reason: string;
-  symptoms: string | null;
-  preferredAt: string | null;
-  scheduledAt: string | null;
-  meetingUrl: string | null;
-  status: ConsultancyStatus;
-  doctorResponse: string | null;
-  advice: string | null;
-  createdAt: string;
-  doctor: {
-    id: string;
-    name: string;
-    doctorProfile: {
-      specialization: string | null;
-      department?: { name: string } | null;
-    } | null;
-  };
-};
-
-const CONSULTANCY_STATUS_LABEL: Record<ConsultancyStatus, string> = {
-  REQUESTED: 'Requested',
-  SCHEDULED: 'Scheduled',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
-  DECLINED: 'Declined',
 };
 
 const PRIORITY_LABEL: Record<PortalPriority, string> = {
@@ -285,11 +207,6 @@ export function PatientDashboard({ userName }: { userName?: string }) {
   const [alertActionError, setAlertActionError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [reloadKey, setReloadKey] = useState(0);
-  const [instructions, setInstructions] = useState<PatientInstruction[]>([]);
-  const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
-  const [consultancies, setConsultancies] = useState<OnlineConsultancy[]>([]);
-  const [careLoading, setCareLoading] = useState(true);
-  const [busyConsultId, setBusyConsultId] = useState<string | null>(null);
 
   useAutoRefresh(() => setReloadKey((key) => key + 1));
 
@@ -366,25 +283,6 @@ export function PatientDashboard({ userName }: { userName?: string }) {
         if (!cancelled) setAlertsLoading(false);
       }
 
-      // Care details load together; one failure keeps the others visible.
-      try {
-        const [instructionData, prescriptionData, consultancyData] =
-          await Promise.all([
-            apiClient.get<PatientInstruction[]>('/api/me/instructions'),
-            apiClient.get<Prescription[]>('/api/me/prescriptions'),
-            apiClient.get<OnlineConsultancy[]>('/api/me/consultancies'),
-          ]);
-
-        if (!cancelled) {
-          setInstructions(Array.isArray(instructionData) ? instructionData : []);
-          setPrescriptions(Array.isArray(prescriptionData) ? prescriptionData : []);
-          setConsultancies(Array.isArray(consultancyData) ? consultancyData : []);
-        }
-      } catch {
-        // Keep the last good care details on screen
-      } finally {
-        if (!cancelled) setCareLoading(false);
-      }
     }
 
     void load();
@@ -398,29 +296,6 @@ export function PatientDashboard({ userName }: { userName?: string }) {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
-
-  async function cancelConsultancy(id: string) {
-    setBusyConsultId(id);
-
-    try {
-      const cancelled = await apiClient.patch<OnlineConsultancy>(
-        `/api/consultancies/${id}`,
-        { status: 'CANCELLED' },
-      );
-      setConsultancies((current) =>
-        current.map((item) => (item.id === id ? cancelled : item)),
-      );
-      toast.success('Online consultation cancelled.');
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Could not cancel the online consultation.';
-      toast.error(message);
-    } finally {
-      setBusyConsultId(null);
-    }
-  }
 
   async function markAlertRead(id: string) {
     setBusyAlertId(id);
@@ -479,16 +354,6 @@ export function PatientDashboard({ userName }: { userName?: string }) {
     ? countdown(nextAppointment.startTime, now)
     : null;
   const nextParts = nextAppointment ? dayParts(nextAppointment.startTime) : null;
-  const nextInstructions = nextAppointment
-    ? instructions.filter((item) => item.scheduleId === nextAppointment.id)
-    : [];
-  const beforeInstruction =
-    nextInstructions.find((item) => item.phase === 'BEFORE') ?? null;
-  const afterInstruction =
-    nextInstructions.find((item) => item.phase === 'AFTER') ?? null;
-  const activePrescriptions = prescriptions.filter(
-    (item) => item.status === 'ACTIVE',
-  );
   const displayName =
     patient?.name || userName || session?.user?.name || 'Patient';
   const email = session?.user?.email ?? null;
@@ -624,97 +489,6 @@ export function PatientDashboard({ userName }: { userName?: string }) {
         )}
       </section>
 
-      {/* Visit instructions from the doctor ----------------------------- */}
-      {nextAppointment && (beforeInstruction || afterInstruction) ? (
-        <section aria-labelledby="visit-instructions-heading">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2
-              id="visit-instructions-heading"
-              className="text-foreground text-[13px] font-semibold"
-            >
-              Notes for {nextAppointment.procedure}
-            </h2>
-            <span className="text-ink-subtle text-[11px]">
-              From your doctor
-            </span>
-          </div>
-
-          <div className="mt-2.5 grid gap-4 md:grid-cols-2">
-            {([beforeInstruction, afterInstruction] as const).map(
-              (instruction) =>
-                instruction ? (
-                  <article
-                    key={instruction.id}
-                    className="panel overflow-hidden"
-                  >
-                    <div className="border-border bg-surface-subtle flex items-center justify-between gap-2 border-b px-4 py-3">
-                      <h3 className="text-foreground text-[12.5px] font-semibold">
-                        {instruction.phase === 'BEFORE'
-                          ? 'Before your visit'
-                          : 'After your visit'}
-                      </h3>
-                      <span className="text-ink-subtle text-[10.5px]">
-                        {instruction.author.name}
-                      </span>
-                    </div>
-                    <div className="space-y-3 px-4 py-3.5">
-                      {instruction.doItems.length > 0 ? (
-                        <div>
-                          <p className="text-success text-[10.5px] font-semibold tracking-[0.06em] uppercase">
-                            Do
-                          </p>
-                          <ul className="mt-1.5 space-y-1.5">
-                            {instruction.doItems.map((line, index) => (
-                              <li
-                                key={`${instruction.id}-do-${index}`}
-                                className="text-ink-secondary flex items-start gap-2 text-[12.5px] leading-snug"
-                              >
-                                <CheckCircle
-                                  size={14}
-                                  className="text-success mt-0.5 shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span>{line}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ) : null}
-                      {instruction.dontItems.length > 0 ? (
-                        <div>
-                          <p className="text-danger text-[10.5px] font-semibold tracking-[0.06em] uppercase">
-                            Do not
-                          </p>
-                          <ul className="mt-1.5 space-y-1.5">
-                            {instruction.dontItems.map((line, index) => (
-                              <li
-                                key={`${instruction.id}-dont-${index}`}
-                                className="text-ink-secondary flex items-start gap-2 text-[12.5px] leading-snug"
-                              >
-                                <XCircle
-                                  size={14}
-                                  className="text-danger mt-0.5 shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span>{line}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ) : null}
-                      {instruction.note ? (
-                        <p className="text-ink-secondary border-rule-soft border-t pt-2.5 text-[12px] leading-relaxed whitespace-pre-wrap">
-                          {instruction.note}
-                        </p>
-                      ) : null}
-                    </div>
-                  </article>
-                ) : null,
-            )}
-          </div>
-        </section>
-      ) : null}
-
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         {/* Appointments ------------------------------------------------- */}
         <div className="min-w-0 space-y-6">
@@ -748,120 +522,6 @@ export function PatientDashboard({ userName }: { userName?: string }) {
                       <AppointmentRow appointment={appointment} />
                     </li>
                   ))}
-                </ul>
-              )}
-            </div>
-          </section>
-
-          <section aria-labelledby="online-consultancy-heading">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2
-                  id="online-consultancy-heading"
-                  className="text-foreground text-[13px] font-semibold"
-                >
-                  Online consultation
-                </h2>
-                <p className="text-ink-muted mt-0.5 text-[11.5px]">
-                  Talk to a doctor from home when a visit to the hospital is not
-                  needed.
-                </p>
-              </div>
-              <Link
-                href="/consultancy"
-                className="text-primary inline-flex shrink-0 items-center gap-1 text-[11.5px] font-semibold hover:underline"
-              >
-                Open consultations
-                <ArrowRight size={12} aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="panel mt-2.5 overflow-hidden">
-              {careLoading ? (
-                <div className="space-y-2 p-3">
-                  <div className="bg-surface-muted h-11 animate-pulse rounded" />
-                </div>
-              ) : consultancies.length === 0 ? (
-                <p className="text-foreground-muted px-3 py-5 text-center text-[12.5px]">
-                  No online consultations yet. Open the consultation page to
-                  start a request and discuss the problem.
-                </p>
-              ) : (
-                <ul className="divide-border divide-y">
-                  {consultancies.map((item) => {
-                    const open =
-                      item.status === 'REQUESTED' ||
-                      item.status === 'SCHEDULED';
-                    const doctorLabel =
-                      item.doctor.doctorProfile?.specialization ??
-                      item.doctor.doctorProfile?.department?.name ??
-                      null;
-                    return (
-                      <li key={item.id} className="px-4 py-3.5">
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="text-foreground text-[12.5px] font-semibold">
-                              {item.doctor.name}
-                              {doctorLabel ? ` · ${doctorLabel}` : ''}
-                            </p>
-                            <p className="text-foreground-muted mt-0.5 text-[11.5px] leading-snug">
-                              {item.reason}
-                            </p>
-                          </div>
-                          <span className="bg-surface-muted text-ink-secondary rounded-full px-2 py-0.5 text-[10px] font-semibold">
-                            {CONSULTANCY_STATUS_LABEL[item.status]}
-                          </span>
-                        </div>
-                        {item.symptoms ? (
-                          <p className="text-ink-muted mt-1.5 text-[11.5px]">
-                            Symptoms: {item.symptoms}
-                          </p>
-                        ) : null}
-                        {item.status === 'SCHEDULED' && item.scheduledAt ? (
-                          <p className="text-primary mt-1.5 text-[11.5px] font-semibold">
-                            Scheduled for{' '}
-                            {formatDate(item.scheduledAt, {
-                              dateStyle: 'medium',
-                              timeStyle: 'short',
-                            })}
-                          </p>
-                        ) : null}
-                        {item.meetingUrl && open ? (
-                          <a
-                            href={item.meetingUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-primary mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold hover:underline"
-                          >
-                            <VideoCamera size={13} aria-hidden="true" />
-                            Join video consultation
-                          </a>
-                        ) : null}
-                        {item.doctorResponse ? (
-                          <p className="text-ink-secondary mt-1.5 text-[11.5px]">
-                            Doctor: {item.doctorResponse}
-                          </p>
-                        ) : null}
-                        {item.advice ? (
-                          <p className="text-ink-secondary mt-1.5 text-[11.5px]">
-                            Advice: {item.advice}
-                          </p>
-                        ) : null}
-                        {open ? (
-                          <button
-                            type="button"
-                            disabled={busyConsultId === item.id}
-                            onClick={() => void cancelConsultancy(item.id)}
-                            className="text-danger mt-2 text-[11px] font-semibold disabled:opacity-60"
-                          >
-                            {busyConsultId === item.id
-                              ? 'Cancelling…'
-                              : 'Cancel request'}
-                          </button>
-                        ) : null}
-                      </li>
-                    );
-                  })}
                 </ul>
               )}
             </div>
@@ -907,84 +567,6 @@ export function PatientDashboard({ userName }: { userName?: string }) {
 
         {/* Side column --------------------------------------------------- */}
         <div className="min-w-0 space-y-6">
-          {/* Prescriptions ------------------------------------------------ */}
-          <section className="panel" aria-labelledby="prescriptions-heading">
-            <div className="border-border flex items-center justify-between gap-3 border-b px-4 py-3">
-              <h2
-                id="prescriptions-heading"
-                className="text-foreground inline-flex items-center gap-1.5 text-[13px] font-semibold"
-              >
-                <Pill size={15} aria-hidden="true" />
-                Your prescriptions
-              </h2>
-              <span className="text-ink-subtle text-[10.5px]">
-                {activePrescriptions.length} active
-              </span>
-            </div>
-
-            <div className="p-2">
-              {careLoading ? (
-                <div className="space-y-2 p-2">
-                  <div className="bg-surface-muted h-10 animate-pulse rounded" />
-                </div>
-              ) : prescriptions.length === 0 ? (
-                <p className="text-foreground-muted px-2 py-4 text-center text-[12px]">
-                  No prescriptions are on your record yet.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {prescriptions.slice(0, 4).map((prescription) => (
-                    <li
-                      key={prescription.id}
-                      className="border-rule-soft bg-surface-subtle rounded-[10px] border px-3 py-2.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-foreground text-[12px] font-semibold">
-                            {prescription.doctor.name}
-                          </p>
-                          <p className="text-ink-subtle text-[10.5px]">
-                            {formatDate(prescription.issuedAt, {
-                              dateStyle: 'medium',
-                            })}
-                            {prescription.schedule
-                              ? ` · ${prescription.schedule.procedure}`
-                              : ''}
-                          </p>
-                        </div>
-                        <span className="text-ink-secondary shrink-0 rounded px-1.5 py-0.5 text-[9.5px] font-semibold uppercase">
-                          {prescription.status}
-                        </span>
-                      </div>
-                      <ul className="mt-2 space-y-1">
-                        {prescription.items.map((item) => (
-                          <li
-                            key={item.id}
-                            className="text-ink-secondary text-[11.5px] leading-snug"
-                          >
-                            <span className="text-foreground font-semibold">
-                              {item.medicineName}
-                            </span>{' '}
-                            · {item.dosage} · {item.frequency} ·{' '}
-                            {item.duration}
-                            {item.instructions
-                              ? ` · ${item.instructions}`
-                              : ''}
-                          </li>
-                        ))}
-                      </ul>
-                      {prescription.advice ? (
-                        <p className="text-foreground-muted mt-1.5 text-[11px] leading-snug">
-                          {prescription.advice}
-                        </p>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </section>
-
           {/* Notifications ------------------------------------------------ */}
           <section className="panel" aria-labelledby="notifications-heading">
             <div className="border-border flex items-center justify-between gap-3 border-b px-4 py-3">
@@ -1159,8 +741,9 @@ export function PatientDashboard({ userName }: { userName?: string }) {
             </dl>
 
             <p className="text-foreground-muted border-border border-t px-4 py-3 text-[11px] leading-relaxed">
-              Your doctor shares visit instructions and prescriptions here.
-              Contact the hospital if any detail above is incorrect.
+              Your visit notes, prescriptions and online consultations have
+              their own pages in the sidebar. Contact the hospital if any detail
+              above is incorrect.
             </p>
           </section>
         </div>

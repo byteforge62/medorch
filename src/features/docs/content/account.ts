@@ -128,7 +128,7 @@ export const accountPages: DocPage[] = [
           ['Equipment status and maintenance', '**Status** and maintenance due date on `/equipment`.', 'ADMIN'],
           ['Department active state', 'Department form and pause action on `/departments`.', 'ADMIN'],
           ['Doctor profile and status', 'Profile fields and account status on `/doctors`.', 'ADMIN'],
-          ['Doctor online consultation availability', '**Available / Paused** switch in the **Online consultancy** panel on the doctor dashboard.', 'DOCTOR (own profile)'],
+          ['Doctor online consultation availability', '**Available for online / Paused for online** switch on the **Consultancy** page (`/consultations`).', 'DOCTOR (own profile)'],
           ['Account role, status and approval', 'Account detail on `/users`.', 'ADMIN'],
           ['Own profile details', 'Name, email and phone stay read-only; an administrator updates them.', 'ADMIN'],
           ['Theme, motion, layout, contrast, clock', '**Appearance** and **Workspace & display** panels on `/settings`, saved with **Save changes**.', 'Own account'],

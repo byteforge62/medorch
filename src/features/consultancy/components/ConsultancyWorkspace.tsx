@@ -6,6 +6,7 @@ import {
   ArrowRight,
   CheckCircle,
   FirstAidKit,
+  MapPin,
   Stethoscope,
   VideoCamera,
 } from '@phosphor-icons/react';
@@ -23,8 +24,11 @@ type ConsultancyStatus =
   | 'CANCELLED'
   | 'DECLINED';
 
+type ConsultancyMode = 'ONLINE' | 'OFFLINE';
+
 type OnlineConsultancy = {
   id: string;
+  mode: ConsultancyMode;
   reason: string;
   symptoms: string | null;
   preferredAt: string | null;
@@ -93,6 +97,10 @@ export function ConsultancyWorkspace() {
   const [preferredAt, setPreferredAt] = useState('');
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [mode, setMode] = useState<ConsultancyMode>('ONLINE');
+  const [prefillDoctor, setPrefillDoctor] = useState<PortalDoctor | null>(
+    null,
+  );
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [busyCancelId, setBusyCancelId] = useState<string | null>(null);
@@ -172,7 +180,8 @@ export function ConsultancyWorkspace() {
     ? (doctorsByCategory.get(category) ?? [])
     : [];
   const selectedDoctor =
-    doctors.find((doctor) => doctor.userId === doctorId) ?? null;
+    doctors.find((doctor) => doctor.userId === doctorId) ?? prefillDoctor;
+  const isVisit = mode === 'OFFLINE';
   const active = consultancies.find((item) => item.id === activeId) ?? null;
 
   function resetComposer() {
@@ -183,6 +192,30 @@ export function ConsultancyWorkspace() {
     setSymptoms('');
     setPreferredAt('');
     setFormError('');
+    setMode('ONLINE');
+    setPrefillDoctor(null);
+  }
+
+  function requestVisitWith(item: OnlineConsultancy) {
+    setCategory(
+      item.doctor.doctorProfile?.department?.name ??
+        item.doctor.doctorProfile?.specialization ??
+        '',
+    );
+    setDoctorId(item.doctor.id);
+    setPrefillDoctor({
+      userId: item.doctor.id,
+      name: item.doctor.name,
+      specialization: item.doctor.doctorProfile?.specialization ?? null,
+      department: item.doctor.doctorProfile?.department?.name ?? null,
+    });
+    setMode('OFFLINE');
+    setReason(item.reason);
+    setSymptoms('');
+    setPreferredAt('');
+    setFormError('');
+    setComposerOpen(true);
+    setStep(2);
   }
 
   async function sendRequest() {
@@ -200,6 +233,7 @@ export function ConsultancyWorkspace() {
         '/api/me/consultancies',
         {
           doctorId,
+          mode,
           reason: trimmedReason,
           symptoms: symptoms.trim() || null,
           preferredAt: preferredAt
@@ -353,6 +387,7 @@ export function ConsultancyWorkspace() {
                           onClick={() => {
                             setCategory(item);
                             setDoctorId('');
+                            setPrefillDoctor(null);
                             setStep(1);
                           }}
                           className="border-border hover:border-cobalt/35 hover:bg-cobalt-soft/20 group flex items-center gap-3 rounded-[var(--radius-md)] border px-3.5 py-3 text-left transition-colors"
@@ -452,6 +487,7 @@ export function ConsultancyWorkspace() {
                     onClick={() => {
                       setStep(1);
                       setDoctorId('');
+                      setPrefillDoctor(null);
                     }}
                     className="text-primary inline-flex items-center gap-1 text-[11.5px] font-semibold hover:underline"
                   >
@@ -460,9 +496,69 @@ export function ConsultancyWorkspace() {
                   </button>
                 </div>
 
+                <div>
+                  <p className="text-ink-secondary mb-1.5 text-[11.5px] font-semibold">
+                    How do you want to meet the doctor?
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      aria-pressed={!isVisit}
+                      disabled={saving}
+                      onClick={() => setMode('ONLINE')}
+                      className={`flex items-start gap-2.5 rounded-[var(--radius-md)] border px-3 py-2.5 text-left transition-colors ${
+                        !isVisit
+                          ? 'border-primary/35 bg-primary-soft'
+                          : 'border-border hover:bg-surface-subtle'
+                      }`}
+                    >
+                      <VideoCamera
+                        size={16}
+                        className="text-primary mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        <span className="text-foreground block text-[12px] font-semibold">
+                          Online consultation
+                        </span>
+                        <span className="text-ink-muted block text-[11px]">
+                          Talk by video from home.
+                        </span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={isVisit}
+                      disabled={saving}
+                      onClick={() => setMode('OFFLINE')}
+                      className={`flex items-start gap-2.5 rounded-[var(--radius-md)] border px-3 py-2.5 text-left transition-colors ${
+                        isVisit
+                          ? 'border-primary/35 bg-primary-soft'
+                          : 'border-border hover:bg-surface-subtle'
+                      }`}
+                    >
+                      <MapPin
+                        size={16}
+                        className="text-primary mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        <span className="text-foreground block text-[12px] font-semibold">
+                          Hospital visit
+                        </span>
+                        <span className="text-ink-muted block text-[11px]">
+                          Meet the doctor in person.
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
                 <label className="block">
                   <span className="text-ink-secondary mb-1.5 block text-[11.5px] font-semibold">
-                    Describe your main problem
+                    {isVisit
+                      ? 'Why do you need a hospital visit?'
+                      : 'Describe your main problem'}
                   </span>
                   <textarea
                     value={reason}
@@ -524,7 +620,11 @@ export function ConsultancyWorkspace() {
                     disabled={saving}
                     className="bg-primary hover:bg-primary-hover rounded-[var(--radius-control)] px-4 py-2 text-[12px] font-semibold text-white disabled:opacity-60"
                   >
-                    {saving ? 'Sending…' : 'Send request'}
+                    {saving
+                      ? 'Sending…'
+                      : isVisit
+                        ? 'Request visit'
+                        : 'Send request'}
                   </button>
                 </div>
               </form>
@@ -601,8 +701,19 @@ export function ConsultancyWorkspace() {
                           <span className="text-foreground-muted mt-0.5 block truncate text-[11.5px]">
                             {item.reason}
                           </span>
-                          <span className="text-ink-subtle mt-1 block text-[10.5px]">
-                            Requested {formatWhen(item.createdAt)}
+                          <span className="text-ink-subtle mt-1 flex items-center gap-1 text-[10.5px]">
+                            {item.mode === 'OFFLINE' ? (
+                              <>
+                                <MapPin size={11} aria-hidden="true" />
+                                Hospital visit
+                              </>
+                            ) : (
+                              <>
+                                <VideoCamera size={11} aria-hidden="true" />
+                                Online consultation
+                              </>
+                            )}
+                            {' · '}Requested {formatWhen(item.createdAt)}
                           </span>
                         </span>
                         <span
@@ -688,7 +799,9 @@ export function ConsultancyWorkspace() {
                   {active.status === 'SCHEDULED' && active.scheduledAt ? (
                     <div>
                       <dt className="text-ink-subtle text-[10.5px] font-semibold tracking-[0.08em] uppercase">
-                        Consultation time
+                        {active.mode === 'OFFLINE'
+                          ? 'Visit time'
+                          : 'Consultation time'}
                       </dt>
                       <dd className="text-primary mt-0.5 font-semibold">
                         {formatWhen(active.scheduledAt)}
@@ -697,7 +810,16 @@ export function ConsultancyWorkspace() {
                   ) : null}
                 </dl>
 
-                {active.meetingUrl &&
+                {active.mode === 'OFFLINE' &&
+                active.status === 'SCHEDULED' ? (
+                  <p className="border-border bg-surface-subtle text-ink-secondary rounded-[var(--radius-md)] border px-3 py-2 text-[11.5px]">
+                    Go to the hospital at the visit time. Show this page at the
+                    reception desk.
+                  </p>
+                ) : null}
+
+                {active.mode !== 'OFFLINE' &&
+                active.meetingUrl &&
                 (active.status === 'REQUESTED' ||
                   active.status === 'SCHEDULED') ? (
                   <a
@@ -738,6 +860,17 @@ export function ConsultancyWorkspace() {
                     active.status === 'DECLINED'
                   }
                 />
+
+                {active.mode === 'ONLINE' ? (
+                  <button
+                    type="button"
+                    onClick={() => requestVisitWith(active)}
+                    className="border-rule text-ink-secondary hover:border-primary/35 hover:text-primary inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border px-3 py-1.5 text-[11.5px] font-semibold transition-colors"
+                  >
+                    <MapPin size={13} aria-hidden="true" />
+                    Request a hospital visit with {active.doctor.name}
+                  </button>
+                ) : null}
 
                 {active.status === 'REQUESTED' ||
                 active.status === 'SCHEDULED' ? (

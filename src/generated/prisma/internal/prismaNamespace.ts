@@ -2316,6 +2316,7 @@ export const OnlineConsultancyScalarFieldEnum = {
   id: 'id',
   patientId: 'patientId',
   doctorId: 'doctorId',
+  mode: 'mode',
   reason: 'reason',
   symptoms: 'symptoms',
   preferredAt: 'preferredAt',
@@ -2658,6 +2659,20 @@ export type EnumPrescriptionStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
  * Reference to a field of type 'PrescriptionStatus[]'
  */
 export type ListEnumPrescriptionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PrescriptionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ConsultancyMode'
+ */
+export type EnumConsultancyModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsultancyMode'>
+    
+
+
+/**
+ * Reference to a field of type 'ConsultancyMode[]'
+ */
+export type ListEnumConsultancyModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsultancyMode[]'>
     
 
 

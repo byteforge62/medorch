@@ -112,6 +112,24 @@ export const interfaceTourPages: DocPage[] = [
             'Choose a problem area, choose an available doctor, describe the problem and discuss it in a message thread.',
           ],
           [
+            '**Visit notes**',
+            '`/visit-notes`',
+            'PATIENT',
+            'Read before and after visit notes from your doctor.',
+          ],
+          [
+            '**Prescriptions**',
+            '`/prescriptions`',
+            'PATIENT',
+            'Read all your prescriptions with medicines and advice.',
+          ],
+          [
+            '**Consultancy**',
+            '`/consultations`',
+            'ADMIN, DOCTOR',
+            'Answer online consultation and hospital visit requests, and switch online availability.',
+          ],
+          [
             '**Settings**',
             '`/settings`',
             'All roles',
@@ -186,7 +204,7 @@ export const interfaceTourPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'The doctor dashboard is the personal day plan. It shows your clinician strip (specialisation, department, licence and contact), metrics for open cases, in-theatre cases, priority cases and completed cases, a **next case** focus panel, a run sheet ordered by time with finished cases moved to the foot, an **Online consultancy** panel with the **Available / Paused** switch, and notifications.',
+        text: 'The doctor dashboard is the personal day plan. It shows your clinician strip (specialisation, department, licence and contact), metrics for open cases, in-theatre cases, priority cases and completed cases, a **next case** focus panel, a run sheet ordered by time with finished cases moved to the foot, notifications, and a link to the **Consultancy** page in the sidebar (`/consultations`) for online consultation and hospital visit requests and the **Available / Paused** switch.',
       },
       {
         type: 'heading',
@@ -213,7 +231,7 @@ export const interfaceTourPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'The patient dashboard greets you, shows a next-appointment card with date block, procedure, time, department, theatre and status, **Before your visit** and **After your visit** notes from the doctor, later upcoming and past appointments, an **Online consultation** panel with a link to the consultation page, a **Your prescriptions** panel, notifications with mark-read controls, and your record summary.',
+        text: 'The patient dashboard greets you, shows a next-appointment card with date block, procedure, time, department, theatre and status, later upcoming and past appointments, notifications with mark-read controls, and your record summary. Visit notes, prescriptions and online consultation are on their own pages.',
       },
       {
         type: 'heading',
@@ -251,7 +269,7 @@ export const interfaceTourPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: '`/schedules/{id}` is the full record for one case: header identity, **Case facts**, restricted **Clinical notes** (ADMIN and DOCTOR only), authored **Case notes**, **Patient instructions** (before and after visit notes for the patient), **Prescription** (for ADMIN and DOCTOR), **Case controls** for edit and status actions, **Theatre team** and **Equipment**. Use it whenever you need to change case detail or manage allocations.',
+        text: '`/schedules/{id}` is the full record for one case: header identity, **Case facts**, restricted **Clinical notes** (ADMIN and DOCTOR only), authored **Case notes**, links to the separate **Patient instructions** (`/schedules/{id}/instructions`) and **Prescriptions** (`/schedules/{id}/prescriptions`) pages, **Case controls** for edit and status actions, **Theatre team** and **Equipment**. Use it whenever you need to change case detail or manage allocations.',
       },
       {
         type: 'heading',

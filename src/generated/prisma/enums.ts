@@ -137,6 +137,14 @@ export const ConsultancyStatus = {
 export type ConsultancyStatus = (typeof ConsultancyStatus)[keyof typeof ConsultancyStatus]
 
 
+export const ConsultancyMode = {
+  ONLINE: 'ONLINE',
+  OFFLINE: 'OFFLINE'
+} as const
+
+export type ConsultancyMode = (typeof ConsultancyMode)[keyof typeof ConsultancyMode]
+
+
 export const AuditAction = {
   CREATE: 'CREATE',
   UPDATE: 'UPDATE',

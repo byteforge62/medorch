@@ -302,6 +302,7 @@ export const OnlineConsultancyScalarFieldEnum = {
   id: 'id',
   patientId: 'patientId',
   doctorId: 'doctorId',
+  mode: 'mode',
   reason: 'reason',
   symptoms: 'symptoms',
   preferredAt: 'preferredAt',

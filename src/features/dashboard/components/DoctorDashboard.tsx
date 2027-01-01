@@ -17,11 +17,9 @@ import {
   CalendarCheck,
   CheckCircle,
   Heartbeat,
-  VideoCamera,
   Warning,
 } from '@phosphor-icons/react';
 import { MetricCard } from '@/features/dashboard/components/cards';
-import { ConsultancyThread } from '@/features/consultancy/components/ConsultancyThread';
 import {
   SchedulePriorityBadge,
   ScheduleStatusBadge,
@@ -94,26 +92,15 @@ type DoctorAlert = {
   schedule: { id: string; procedure: string } | null;
 };
 
-type ConsultancyStatus =
-  | 'REQUESTED'
-  | 'SCHEDULED'
-  | 'COMPLETED'
-  | 'CANCELLED'
-  | 'DECLINED';
+function localTodayKey() {
+  const now = new Date();
 
-type DoctorConsultancy = {
-  id: string;
-  reason: string;
-  symptoms: string | null;
-  preferredAt: string | null;
-  scheduledAt: string | null;
-  meetingUrl: string | null;
-  status: ConsultancyStatus;
-  doctorResponse: string | null;
-  advice: string | null;
-  createdAt: string;
-  patient: { id: string; patientCode: string; name: string };
-};
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-');
+}
 
 function formatDate(value: string) {
   const date = new Date(value);
@@ -125,16 +112,6 @@ function formatDate(value: string) {
   return new Intl.DateTimeFormat('en-IN', {
     dateStyle: 'medium',
   }).format(date);
-}
-
-function localTodayKey() {
-  const now = new Date();
-
-  return [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0'),
-  ].join('-');
 }
 
 function timeAgo(value: string) {
@@ -176,16 +153,6 @@ export function DoctorDashboard({ userName }: { userName: string }) {
   const [alertsError, setAlertsError] = useState('');
   const [busyAlertId, setBusyAlertId] = useState<string | null>(null);
   const [alertActionError, setAlertActionError] = useState('');
-  const [consultancies, setConsultancies] = useState<DoctorConsultancy[]>([]);
-  const [consultAvailability, setConsultAvailability] = useState<
-    boolean | null
-  >(null);
-  const [availabilitySaving, setAvailabilitySaving] = useState(false);
-  const [consultSavingId, setConsultSavingId] = useState<string | null>(null);
-  const [consultThreadId, setConsultThreadId] = useState<string | null>(null);
-  const [consultDraft, setConsultDraft] = useState<
-    Record<string, { scheduledAt: string; meetingUrl: string }>
-  >({});
   const toast = useToast();
   const { preferences } = usePreferences();
   const showPreviews = preferences.showAlertPreviews;
@@ -302,109 +269,6 @@ export function DoctorDashboard({ userName }: { userName: string }) {
       cancelled = true;
     };
   }, [reloadKey]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadConsultancies() {
-      try {
-        const data = await apiClient.get<DoctorConsultancy[]>(
-          '/api/consultancies',
-        );
-        if (!cancelled) {
-          setConsultancies(Array.isArray(data) ? data : []);
-        }
-      } catch {
-        // Keep the last good list on screen
-      }
-    }
-
-    void loadConsultancies();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadKey]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadAvailability() {
-      try {
-        const data = await apiClient.get<{ available: boolean }>(
-          '/api/me/consultancy-availability',
-        );
-        if (!cancelled) {
-          setConsultAvailability(Boolean(data?.available));
-        }
-      } catch {
-        // Keep the last known availability on screen
-      }
-    }
-
-    void loadAvailability();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadKey]);
-
-  async function toggleConsultAvailability() {
-    if (consultAvailability === null) return;
-
-    setAvailabilitySaving(true);
-
-    try {
-      const data = await apiClient.patch<{ available: boolean }>(
-        '/api/me/consultancy-availability',
-        { available: !consultAvailability },
-      );
-      setConsultAvailability(Boolean(data?.available));
-      toast.success(
-        data?.available
-          ? 'You are available for online consultations.'
-          : 'Online consultation requests are paused.',
-      );
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Could not change your availability.',
-      );
-    } finally {
-      setAvailabilitySaving(false);
-    }
-  }
-
-  async function updateConsultancy(
-    id: string,
-    body: {
-      status: 'SCHEDULED' | 'COMPLETED' | 'DECLINED' | 'CANCELLED';
-      scheduledAt?: string | null;
-      meetingUrl?: string | null;
-    },
-  ) {
-    setConsultSavingId(id);
-
-    try {
-      const updated = await apiClient.patch<DoctorConsultancy>(
-        `/api/consultancies/${id}`,
-        body,
-      );
-      setConsultancies((current) =>
-        current.map((item) => (item.id === id ? updated : item)),
-      );
-      toast.success('Online consultation updated.');
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Could not update the online consultation.',
-      );
-    } finally {
-      setConsultSavingId(null);
-    }
-  }
 
   async function markAlertRead(id: string) {
     setBusyAlertId(id);
@@ -809,259 +673,6 @@ export function DoctorDashboard({ userName }: { userName: string }) {
           </ul>
         )}
       </section>
-      {/* Online consultancy ------------------------------------------- */}
-      <section className="panel overflow-hidden" aria-labelledby="consultancy-heading">
-        <div className="border-border flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
-          <div>
-            <h2
-              id="consultancy-heading"
-              className="text-foreground inline-flex items-center gap-1.5 text-[13px] font-semibold"
-            >
-              <VideoCamera size={15} aria-hidden="true" />
-              Online consultancy
-            </h2>
-            <p className="text-ink-muted mt-0.5 text-[11.5px]">
-              Patient requests for a remote consultation. Answer with a time
-              and a video link, or decline.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-2">
-            <span className="text-ink-subtle font-mono text-[10px] tracking-[0.12em] uppercase">
-              {consultancies.filter((item) => item.status === 'REQUESTED').length}{' '}
-              pending
-            </span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={consultAvailability === true}
-              aria-label="Available for online consultations"
-              disabled={consultAvailability === null || availabilitySaving}
-              onClick={() => void toggleConsultAvailability()}
-              className="inline-flex items-center gap-2 text-[11.5px] font-semibold disabled:opacity-60"
-            >
-              <span className="text-ink-secondary">
-                {consultAvailability === null
-                  ? 'Checking…'
-                  : consultAvailability
-                    ? 'Available'
-                    : 'Paused'}
-              </span>
-              <span
-                aria-hidden="true"
-                className={`relative h-5 w-9 rounded-full transition-colors ${
-                  consultAvailability ? 'bg-success' : 'bg-surface-muted'
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
-                    consultAvailability ? 'translate-x-4' : ''
-                  }`}
-                />
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {consultAvailability === false ? (
-          <p className="border-border bg-surface-subtle text-ink-secondary border-b px-4 py-2.5 text-[11.5px] sm:px-5">
-            You are paused. Patients cannot see you in the doctor list and new
-            online consultation requests are rejected. Turn the switch on when
-            you are free.
-          </p>
-        ) : null}
-
-        {consultancies.length === 0 ? (
-          <p className="text-foreground-muted px-4 py-5 text-[12px] sm:px-5">
-            No online consultation requests yet.
-          </p>
-        ) : (
-          <ul className="divide-border divide-y">
-            {consultancies.map((item) => {
-              const draft = consultDraft[item.id] ?? {
-                scheduledAt: item.scheduledAt
-                  ? item.scheduledAt.slice(0, 16)
-                  : '',
-                meetingUrl: item.meetingUrl ?? '',
-              };
-              const busy = consultSavingId === item.id;
-              const open =
-                item.status === 'REQUESTED' || item.status === 'SCHEDULED';
-
-              return (
-                <li key={item.id} className="px-4 py-4 sm:px-5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-foreground text-[12.5px] font-semibold">
-                        {item.patient.name}{' '}
-                        <span className="text-ink-subtle font-mono text-[10.5px] font-normal">
-                          {item.patient.patientCode}
-                        </span>
-                      </p>
-                      <p className="text-foreground-muted mt-0.5 text-[12px]">
-                        {item.reason}
-                      </p>
-                    </div>
-                    <span className="bg-surface-muted text-ink-secondary rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase">
-                      {item.status}
-                    </span>
-                  </div>
-
-                  {item.symptoms ? (
-                    <p className="text-ink-muted mt-1.5 text-[11.5px]">
-                      Symptoms: {item.symptoms}
-                    </p>
-                  ) : null}
-                  {item.preferredAt ? (
-                    <p className="text-ink-muted mt-1 text-[11.5px]">
-                      Preferred time:{' '}
-                      {formatDate(item.preferredAt)}{' '}
-                      {formatTime(item.preferredAt)}
-                    </p>
-                  ) : null}
-
-                  {item.status === 'SCHEDULED' && item.scheduledAt ? (
-                    <p className="text-primary mt-1.5 text-[11.5px] font-semibold">
-                      Scheduled: {formatDate(item.scheduledAt)}{' '}
-                      {formatTime(item.scheduledAt)}
-                    </p>
-                  ) : null}
-                  {item.meetingUrl && open ? (
-                    <a
-                      href={item.meetingUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary mt-1 inline-flex items-center gap-1 text-[11.5px] font-semibold hover:underline"
-                    >
-                      <VideoCamera size={12} aria-hidden="true" />
-                      Meeting link
-                    </a>
-                  ) : null}
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setConsultThreadId((current) =>
-                        current === item.id ? null : item.id,
-                      )
-                    }
-                    aria-expanded={consultThreadId === item.id}
-                    className="text-primary mt-2 text-[11.5px] font-semibold hover:underline"
-                  >
-                    {consultThreadId === item.id
-                      ? 'Hide discussion'
-                      : 'Discussion'}
-                  </button>
-                  {consultThreadId === item.id ? (
-                    <div className="mt-2">
-                      <ConsultancyThread
-                        consultancyId={item.id}
-                        viewerRole="DOCTOR"
-                        closed={!open}
-                      />
-                    </div>
-                  ) : null}
-
-                  {open ? (
-                    <div className="mt-3 space-y-2">
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        <label className="block">
-                          <span className="text-ink-secondary mb-1 block text-[11px] font-semibold">
-                            Consultation time
-                          </span>
-                          <input
-                            type="datetime-local"
-                            value={draft.scheduledAt}
-                            onChange={(event) =>
-                              setConsultDraft((current) => ({
-                                ...current,
-                                [item.id]: {
-                                  ...draft,
-                                  scheduledAt: event.target.value,
-                                },
-                              }))
-                            }
-                            disabled={busy}
-                            className="control text-ink h-9 w-full px-2.5 text-[12px] outline-none"
-                          />
-                        </label>
-                        <label className="block">
-                          <span className="text-ink-secondary mb-1 block text-[11px] font-semibold">
-                            Meeting link (optional)
-                          </span>
-                          <input
-                            type="url"
-                            value={draft.meetingUrl}
-                            onChange={(event) =>
-                              setConsultDraft((current) => ({
-                                ...current,
-                                [item.id]: {
-                                  ...draft,
-                                  meetingUrl: event.target.value,
-                                },
-                              }))
-                            }
-                            placeholder="https://…"
-                            disabled={busy}
-                            className="control text-ink placeholder:text-ink-subtle h-9 w-full px-2.5 text-[12px] outline-none"
-                          />
-                        </label>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          disabled={busy || !draft.scheduledAt}
-                          onClick={() =>
-                            void updateConsultancy(item.id, {
-                              status: 'SCHEDULED',
-                              scheduledAt: new Date(
-                                draft.scheduledAt,
-                              ).toISOString(),
-                              meetingUrl: draft.meetingUrl.trim() || null,
-                            })
-                          }
-                          className="bg-primary hover:bg-primary-hover rounded-[var(--radius-control)] px-3 py-1.5 text-[11.5px] font-semibold text-white disabled:opacity-50"
-                        >
-                          {busy ? 'Saving…' : 'Schedule'}
-                        </button>
-                        {item.status === 'SCHEDULED' ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() =>
-                              void updateConsultancy(item.id, {
-                                status: 'COMPLETED',
-                              })
-                            }
-                            className="border-rule text-ink-secondary hover:text-foreground rounded-[var(--radius-control)] border px-3 py-1.5 text-[11.5px] font-semibold disabled:opacity-50"
-                          >
-                            Mark completed
-                          </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() =>
-                            void updateConsultancy(item.id, {
-                              status:
-                                item.status === 'REQUESTED'
-                                  ? 'DECLINED'
-                                  : 'CANCELLED',
-                            })
-                          }
-                          className="text-danger px-2 py-1.5 text-[11.5px] font-semibold disabled:opacity-50"
-                        >
-                          {item.status === 'REQUESTED' ? 'Decline' : 'Cancel'}
-                        </button>
-                      </div>
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
       {/* Notifications ------------------------------------------------ */}
       <section className="panel" aria-labelledby="notifications-heading">
         <div className="border-border flex items-center justify-between gap-3 border-b px-4 py-3">

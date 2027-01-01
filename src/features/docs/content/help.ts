@@ -244,7 +244,7 @@ export const helpPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'Open `/dashboard`. The next appointment shows **Before your visit** and **After your visit** cards with a **Do** list, a **Do not** list and an optional note. Open the visit record at `/patients/appointments/{id}` to read the notes again later. Each card names the doctor who wrote it.',
+        text: 'Open **Visit notes** in the sidebar (`/visit-notes`). Each note shows the visit, **Before your visit** or **After your visit**, a **Do** list, a **Do not** list, an optional note and the doctor who wrote it.',
       },
       {
         type: 'heading',
@@ -253,7 +253,7 @@ export const helpPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'The **Your prescriptions** panel on the dashboard lists your prescriptions with the doctor, date, linked visit, medicines (name, dosage, frequency, duration, timing note) and advice. A prescription linked to a visit also appears on the visit record.',
+        text: 'Open **Prescriptions** in the sidebar (`/prescriptions`). Each prescription shows the doctor, date, linked visit or online consultation, medicines (name, dosage, frequency, duration, timing note) and advice.',
       },
       {
         type: 'heading',
@@ -277,7 +277,7 @@ export const helpPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'A doctor can pause online consultations with the **Available / Paused** switch on the doctor dashboard. Paused doctors are hidden from the patient doctor list, and a direct request to them is rejected. If no doctor is available, the form says so. Try again later or choose another category.',
+        text: 'A doctor can pause online consultations with the **Available for online / Paused for online** switch on the **Consultancy** page (`/consultations`). Paused doctors are hidden from the patient doctor list, and an online request to them is rejected. A hospital visit request still reaches a paused doctor. If no doctor is available, try again later or choose another category.',
       },
       {
         type: 'heading',
@@ -288,7 +288,7 @@ export const helpPages: DocPage[] = [
         type: 'list',
         items: [
           '**Requested** — the request waits for the doctor.',
-          '**Scheduled** — the doctor set a time and an optional meeting link. Use **Join video consultation** when a link is present.',
+          '**Scheduled** — the doctor accepted the request with a time. An online consultation can also have a meeting link. Use **Join video consultation** when a link is present. A hospital visit shows the visit time instead.',
           '**Completed** — the consultation is closed. Advice added by the doctor stays visible.',
           '**Cancelled** — the patient or the doctor cancelled before completion.',
           '**Declined** — the doctor declined the request and may add a short response.',
@@ -301,7 +301,25 @@ export const helpPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'Yes. Select the request on the consultation page (`/consultancy`), or find it in the **Online consultation** panel on the dashboard, and click **Cancel request**. A completed, declined or cancelled request cannot be changed again, and its discussion becomes read-only.',
+        text: 'Yes. Select the request on the consultation page (`/consultancy`) and click **Cancel request**. A completed, declined or cancelled request cannot be changed again, and its discussion becomes read-only.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        text: 'I am not satisfied with the online consultation. Can I visit the doctor?',
+      },
+      {
+        type: 'paragraph',
+        text: 'Yes. Open the online consultation on `/consultancy` and click **Request a hospital visit with (doctor)**. The problem reason is filled in for you. You can also choose **Hospital visit** when you start a new request. The doctor accepts the visit with a time, or declines it with a reason. The reason appears on the consultation page.',
+      },
+      {
+        type: 'heading',
+        level: 3,
+        text: 'Why did the doctor decline my request?',
+      },
+      {
+        type: 'paragraph',
+        text: 'Open the declined request on `/consultancy`. The **Doctor** line shows the reply or the decline reason. You can send a message in the discussion only while the request is open. If the request is closed, start a new request or choose another doctor.',
       },
       {
         type: 'heading',
@@ -310,7 +328,7 @@ export const helpPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'A doctor can issue a prescription for a case or for an online consultation. When a prescription is issued, the patient receives an alert and the prescription appears in **Your prescriptions**. A prescription can be Active, Completed or Cancelled.',
+        text: 'A doctor can issue a prescription for a case or for an online consultation. When a prescription is issued, the patient receives an alert and the prescription appears on the **Prescriptions** page (`/prescriptions`). A prescription can be Active, Completed or Cancelled.',
       },
       {
         type: 'heading',

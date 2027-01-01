@@ -29,6 +29,7 @@ export type OnlineConsultancyMinAggregateOutputType = {
   id: string | null
   patientId: string | null
   doctorId: string | null
+  mode: $Enums.ConsultancyMode | null
   reason: string | null
   symptoms: string | null
   preferredAt: Date | null
@@ -46,6 +47,7 @@ export type OnlineConsultancyMaxAggregateOutputType = {
   id: string | null
   patientId: string | null
   doctorId: string | null
+  mode: $Enums.ConsultancyMode | null
   reason: string | null
   symptoms: string | null
   preferredAt: Date | null
@@ -63,6 +65,7 @@ export type OnlineConsultancyCountAggregateOutputType = {
   id: number
   patientId: number
   doctorId: number
+  mode: number
   reason: number
   symptoms: number
   preferredAt: number
@@ -82,6 +85,7 @@ export type OnlineConsultancyMinAggregateInputType = {
   id?: true
   patientId?: true
   doctorId?: true
+  mode?: true
   reason?: true
   symptoms?: true
   preferredAt?: true
@@ -99,6 +103,7 @@ export type OnlineConsultancyMaxAggregateInputType = {
   id?: true
   patientId?: true
   doctorId?: true
+  mode?: true
   reason?: true
   symptoms?: true
   preferredAt?: true
@@ -116,6 +121,7 @@ export type OnlineConsultancyCountAggregateInputType = {
   id?: true
   patientId?: true
   doctorId?: true
+  mode?: true
   reason?: true
   symptoms?: true
   preferredAt?: true
@@ -206,6 +212,7 @@ export type OnlineConsultancyGroupByOutputType = {
   id: string
   patientId: string
   doctorId: string
+  mode: $Enums.ConsultancyMode
   reason: string
   symptoms: string | null
   preferredAt: Date | null
@@ -244,6 +251,7 @@ export type OnlineConsultancyWhereInput = {
   id?: Prisma.StringFilter<"OnlineConsultancy"> | string
   patientId?: Prisma.StringFilter<"OnlineConsultancy"> | string
   doctorId?: Prisma.StringFilter<"OnlineConsultancy"> | string
+  mode?: Prisma.EnumConsultancyModeFilter<"OnlineConsultancy"> | $Enums.ConsultancyMode
   reason?: Prisma.StringFilter<"OnlineConsultancy"> | string
   symptoms?: Prisma.StringNullableFilter<"OnlineConsultancy"> | string | null
   preferredAt?: Prisma.DateTimeNullableFilter<"OnlineConsultancy"> | Date | string | null
@@ -265,6 +273,7 @@ export type OnlineConsultancyOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   symptoms?: Prisma.SortOrderInput | Prisma.SortOrder
   preferredAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -289,6 +298,7 @@ export type OnlineConsultancyWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.OnlineConsultancyWhereInput | Prisma.OnlineConsultancyWhereInput[]
   patientId?: Prisma.StringFilter<"OnlineConsultancy"> | string
   doctorId?: Prisma.StringFilter<"OnlineConsultancy"> | string
+  mode?: Prisma.EnumConsultancyModeFilter<"OnlineConsultancy"> | $Enums.ConsultancyMode
   reason?: Prisma.StringFilter<"OnlineConsultancy"> | string
   symptoms?: Prisma.StringNullableFilter<"OnlineConsultancy"> | string | null
   preferredAt?: Prisma.DateTimeNullableFilter<"OnlineConsultancy"> | Date | string | null
@@ -310,6 +320,7 @@ export type OnlineConsultancyOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   symptoms?: Prisma.SortOrderInput | Prisma.SortOrder
   preferredAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -333,6 +344,7 @@ export type OnlineConsultancyScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"OnlineConsultancy"> | string
   patientId?: Prisma.StringWithAggregatesFilter<"OnlineConsultancy"> | string
   doctorId?: Prisma.StringWithAggregatesFilter<"OnlineConsultancy"> | string
+  mode?: Prisma.EnumConsultancyModeWithAggregatesFilter<"OnlineConsultancy"> | $Enums.ConsultancyMode
   reason?: Prisma.StringWithAggregatesFilter<"OnlineConsultancy"> | string
   symptoms?: Prisma.StringNullableWithAggregatesFilter<"OnlineConsultancy"> | string | null
   preferredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OnlineConsultancy"> | Date | string | null
@@ -348,6 +360,7 @@ export type OnlineConsultancyScalarWhereWithAggregatesInput = {
 
 export type OnlineConsultancyCreateInput = {
   id?: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -369,6 +382,7 @@ export type OnlineConsultancyUncheckedCreateInput = {
   id?: string
   patientId: string
   doctorId: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -386,6 +400,7 @@ export type OnlineConsultancyUncheckedCreateInput = {
 
 export type OnlineConsultancyUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -407,6 +422,7 @@ export type OnlineConsultancyUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -426,6 +442,7 @@ export type OnlineConsultancyCreateManyInput = {
   id?: string
   patientId: string
   doctorId: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -441,6 +458,7 @@ export type OnlineConsultancyCreateManyInput = {
 
 export type OnlineConsultancyUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -458,6 +476,7 @@ export type OnlineConsultancyUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -490,6 +509,7 @@ export type OnlineConsultancyCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   symptoms?: Prisma.SortOrder
   preferredAt?: Prisma.SortOrder
@@ -507,6 +527,7 @@ export type OnlineConsultancyMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   symptoms?: Prisma.SortOrder
   preferredAt?: Prisma.SortOrder
@@ -524,6 +545,7 @@ export type OnlineConsultancyMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
   doctorId?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   symptoms?: Prisma.SortOrder
   preferredAt?: Prisma.SortOrder
@@ -642,6 +664,10 @@ export type OnlineConsultancyUpdateOneWithoutPrescriptionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OnlineConsultancyUpdateToOneWithWhereWithoutPrescriptionsInput, Prisma.OnlineConsultancyUpdateWithoutPrescriptionsInput>, Prisma.OnlineConsultancyUncheckedUpdateWithoutPrescriptionsInput>
 }
 
+export type EnumConsultancyModeFieldUpdateOperationsInput = {
+  set?: $Enums.ConsultancyMode
+}
+
 export type EnumConsultancyStatusFieldUpdateOperationsInput = {
   set?: $Enums.ConsultancyStatus
 }
@@ -662,6 +688,7 @@ export type OnlineConsultancyUpdateOneRequiredWithoutMessagesNestedInput = {
 
 export type OnlineConsultancyCreateWithoutDoctorInput = {
   id?: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -681,6 +708,7 @@ export type OnlineConsultancyCreateWithoutDoctorInput = {
 export type OnlineConsultancyUncheckedCreateWithoutDoctorInput = {
   id?: string
   patientId: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -729,6 +757,7 @@ export type OnlineConsultancyScalarWhereInput = {
   id?: Prisma.StringFilter<"OnlineConsultancy"> | string
   patientId?: Prisma.StringFilter<"OnlineConsultancy"> | string
   doctorId?: Prisma.StringFilter<"OnlineConsultancy"> | string
+  mode?: Prisma.EnumConsultancyModeFilter<"OnlineConsultancy"> | $Enums.ConsultancyMode
   reason?: Prisma.StringFilter<"OnlineConsultancy"> | string
   symptoms?: Prisma.StringNullableFilter<"OnlineConsultancy"> | string | null
   preferredAt?: Prisma.DateTimeNullableFilter<"OnlineConsultancy"> | Date | string | null
@@ -744,6 +773,7 @@ export type OnlineConsultancyScalarWhereInput = {
 
 export type OnlineConsultancyCreateWithoutPatientInput = {
   id?: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -763,6 +793,7 @@ export type OnlineConsultancyCreateWithoutPatientInput = {
 export type OnlineConsultancyUncheckedCreateWithoutPatientInput = {
   id?: string
   doctorId: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -806,6 +837,7 @@ export type OnlineConsultancyUpdateManyWithWhereWithoutPatientInput = {
 
 export type OnlineConsultancyCreateWithoutPrescriptionsInput = {
   id?: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -826,6 +858,7 @@ export type OnlineConsultancyUncheckedCreateWithoutPrescriptionsInput = {
   id?: string
   patientId: string
   doctorId: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -858,6 +891,7 @@ export type OnlineConsultancyUpdateToOneWithWhereWithoutPrescriptionsInput = {
 
 export type OnlineConsultancyUpdateWithoutPrescriptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -878,6 +912,7 @@ export type OnlineConsultancyUncheckedUpdateWithoutPrescriptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -894,6 +929,7 @@ export type OnlineConsultancyUncheckedUpdateWithoutPrescriptionsInput = {
 
 export type OnlineConsultancyCreateWithoutMessagesInput = {
   id?: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -914,6 +950,7 @@ export type OnlineConsultancyUncheckedCreateWithoutMessagesInput = {
   id?: string
   patientId: string
   doctorId: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -946,6 +983,7 @@ export type OnlineConsultancyUpdateToOneWithWhereWithoutMessagesInput = {
 
 export type OnlineConsultancyUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -966,6 +1004,7 @@ export type OnlineConsultancyUncheckedUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -983,6 +1022,7 @@ export type OnlineConsultancyUncheckedUpdateWithoutMessagesInput = {
 export type OnlineConsultancyCreateManyDoctorInput = {
   id?: string
   patientId: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -998,6 +1038,7 @@ export type OnlineConsultancyCreateManyDoctorInput = {
 
 export type OnlineConsultancyUpdateWithoutDoctorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1017,6 +1058,7 @@ export type OnlineConsultancyUpdateWithoutDoctorInput = {
 export type OnlineConsultancyUncheckedUpdateWithoutDoctorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1035,6 +1077,7 @@ export type OnlineConsultancyUncheckedUpdateWithoutDoctorInput = {
 export type OnlineConsultancyUncheckedUpdateManyWithoutDoctorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1051,6 +1094,7 @@ export type OnlineConsultancyUncheckedUpdateManyWithoutDoctorInput = {
 export type OnlineConsultancyCreateManyPatientInput = {
   id?: string
   doctorId: string
+  mode?: $Enums.ConsultancyMode
   reason: string
   symptoms?: string | null
   preferredAt?: Date | string | null
@@ -1066,6 +1110,7 @@ export type OnlineConsultancyCreateManyPatientInput = {
 
 export type OnlineConsultancyUpdateWithoutPatientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1085,6 +1130,7 @@ export type OnlineConsultancyUpdateWithoutPatientInput = {
 export type OnlineConsultancyUncheckedUpdateWithoutPatientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1103,6 +1149,7 @@ export type OnlineConsultancyUncheckedUpdateWithoutPatientInput = {
 export type OnlineConsultancyUncheckedUpdateManyWithoutPatientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   doctorId?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumConsultancyModeFieldUpdateOperationsInput | $Enums.ConsultancyMode
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   symptoms?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   preferredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1160,6 +1207,7 @@ export type OnlineConsultancySelect<ExtArgs extends runtime.Types.Extensions.Int
   id?: boolean
   patientId?: boolean
   doctorId?: boolean
+  mode?: boolean
   reason?: boolean
   symptoms?: boolean
   preferredAt?: boolean
@@ -1182,6 +1230,7 @@ export type OnlineConsultancySelectCreateManyAndReturn<ExtArgs extends runtime.T
   id?: boolean
   patientId?: boolean
   doctorId?: boolean
+  mode?: boolean
   reason?: boolean
   symptoms?: boolean
   preferredAt?: boolean
@@ -1201,6 +1250,7 @@ export type OnlineConsultancySelectUpdateManyAndReturn<ExtArgs extends runtime.T
   id?: boolean
   patientId?: boolean
   doctorId?: boolean
+  mode?: boolean
   reason?: boolean
   symptoms?: boolean
   preferredAt?: boolean
@@ -1220,6 +1270,7 @@ export type OnlineConsultancySelectScalar = {
   id?: boolean
   patientId?: boolean
   doctorId?: boolean
+  mode?: boolean
   reason?: boolean
   symptoms?: boolean
   preferredAt?: boolean
@@ -1233,7 +1284,7 @@ export type OnlineConsultancySelectScalar = {
   updatedAt?: boolean
 }
 
-export type OnlineConsultancyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "doctorId" | "reason" | "symptoms" | "preferredAt" | "scheduledAt" | "meetingUrl" | "status" | "doctorResponse" | "advice" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["onlineConsultancy"]>
+export type OnlineConsultancyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "doctorId" | "mode" | "reason" | "symptoms" | "preferredAt" | "scheduledAt" | "meetingUrl" | "status" | "doctorResponse" | "advice" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["onlineConsultancy"]>
 export type OnlineConsultancyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1262,6 +1313,7 @@ export type $OnlineConsultancyPayload<ExtArgs extends runtime.Types.Extensions.I
     id: string
     patientId: string
     doctorId: string
+    mode: $Enums.ConsultancyMode
     reason: string
     symptoms: string | null
     preferredAt: Date | null
@@ -1703,6 +1755,7 @@ export interface OnlineConsultancyFieldRefs {
   readonly id: Prisma.FieldRef<"OnlineConsultancy", 'String'>
   readonly patientId: Prisma.FieldRef<"OnlineConsultancy", 'String'>
   readonly doctorId: Prisma.FieldRef<"OnlineConsultancy", 'String'>
+  readonly mode: Prisma.FieldRef<"OnlineConsultancy", 'ConsultancyMode'>
   readonly reason: Prisma.FieldRef<"OnlineConsultancy", 'String'>
   readonly symptoms: Prisma.FieldRef<"OnlineConsultancy", 'String'>
   readonly preferredAt: Prisma.FieldRef<"OnlineConsultancy", 'DateTime'>

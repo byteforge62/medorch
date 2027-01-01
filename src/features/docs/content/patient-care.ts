@@ -30,7 +30,7 @@ export const patientCarePages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'A doctor writes two instruction sheets for a case: one for **before the visit** and one for **after the visit**. Each sheet has a **Do** list, a **Do not** list and an optional note. The patient reads them on the dashboard for the next appointment and on the visit record at `/patients/appointments/{id}`.',
+        text: 'A doctor writes two instruction sheets for a case: one for **before the visit** and one for **after the visit**. Each sheet has a **Do** list, a **Do not** list and an optional note. The patient reads them on the **Visit notes** page (`/visit-notes`).',
       },
       {
         type: 'table',
@@ -42,7 +42,7 @@ export const patientCarePages: DocPage[] = [
           ],
           [
             'Who writes it',
-            'ADMIN and DOCTOR on the case record at `/schedules/{id}`.',
+'ADMIN and DOCTOR on the dedicated instructions page at `/schedules/{id}/instructions`.',
           ],
           [
             'Input rules',
@@ -62,8 +62,8 @@ export const patientCarePages: DocPage[] = [
         type: 'steps',
         items: [
           {
-            title: 'Doctor: open the case record',
-            body: 'Open `/schedules/{id}` and scroll to **Patient instructions**.',
+            title: 'Doctor: open the instructions page',
+            body: 'Open the case, then click **Patient instructions** (or open `/schedules/{id}/instructions`).',
           },
           {
             title: 'Doctor: fill the sheet',
@@ -71,7 +71,7 @@ export const patientCarePages: DocPage[] = [
           },
           {
             title: 'Patient: read the notes',
-            body: 'Open `/dashboard`. The next appointment shows **Before your visit** and **After your visit** cards when the doctor has saved them. Open the visit record to read them again later.',
+            body: 'Open **Visit notes** in the sidebar (`/visit-notes`). All before and after visit notes for your appointments are listed there.',
           },
         ],
       },
@@ -100,8 +100,8 @@ export const patientCarePages: DocPage[] = [
       {
         type: 'list',
         items: [
-          'On the case record, **Prescription** lists the prescriptions for that case and lets an authorised doctor add up to 20 medicines per prescription.',
-          'The patient sees prescriptions on the dashboard (**Your prescriptions**) and on the visit record when the prescription belongs to that appointment.',
+          'On the dedicated prescriptions page of a case (`/schedules/{id}/prescriptions`), an authorised doctor sees the issued prescriptions and adds up to 20 medicines per prescription.',
+          'The patient reads all prescriptions on the **Prescriptions** page (`/prescriptions`).',
           'When a prescription is issued, the linked patient account receives an alert.',
           'Patients read their own prescriptions through `/api/me/prescriptions`; they cannot create, edit or delete one.',
         ],
@@ -113,7 +113,7 @@ export const patientCarePages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'An online consultation is a remote request that the patient starts on the dedicated **Online consultation** page (`/consultancy`) when a hospital visit is not needed. The page guides the patient through three steps: choose the problem area, choose an available doctor in that area, then describe the problem. After the request, the patient and the doctor discuss the problem in a private message thread on the same page. The doctor schedules a time and a video link, or declines the request.',
+        text: 'An online consultation is a remote request that the patient starts on the dedicated **Online consultation** page (`/consultancy`) when a hospital visit is not needed. The page guides the patient through three steps: choose the problem area, choose an available doctor in that area, then describe the problem. After the request, the patient and the doctor discuss the problem in a private message thread on the same page. The doctor schedules a time and a video link, or declines the request. The same flow also handles a **hospital visit** request: the patient asks for an in-person visit, and the doctor accepts it with a visit time, or declines it with a reason.',
       },
       {
         type: 'heading',
@@ -124,8 +124,8 @@ export const patientCarePages: DocPage[] = [
         type: 'list',
         items: [
           'Every doctor profile has one availability flag for online consultations. The default is **Available**.',
-          'On the doctor dashboard, the **Online consultancy** panel has an **Available / Paused** switch. It calls `GET` and `PATCH /api/me/consultancy-availability` with `{ "available": true | false }`.',
-          'When a doctor is **Paused**, `GET /api/me/doctors` does not include that doctor, so the patient doctor list and category counts hide them.',
+          'The **Consultancy** page (`/consultations`) has an **Available for online / Paused for online** switch. It calls `GET` and `PATCH /api/me/consultancy-availability` with `{ "available": true | false }`.',
+          'When a doctor is **Paused**, `GET /api/me/doctors` does not include that doctor, so the patient doctor list and category counts hide them for online consultations. Hospital visit requests still reach a paused doctor.',
           'A direct request to a paused doctor is rejected with status `409`: "This doctor is not accepting online consultations right now."',
           'Existing requests stay visible to the doctor so they can still be answered or closed.',
         ],
@@ -140,7 +140,7 @@ export const patientCarePages: DocPage[] = [
         items: [
           {
             title: 'Open the consultation page',
-            body: 'Click **Online consultation** in the sidebar, or click **Open consultations** in the **Online consultation** panel on `/dashboard`. The page is `/consultancy`.',
+            body: 'Click **Online consultation** in the sidebar. The page is `/consultancy`.',
           },
           {
             title: 'Choose the problem area',
@@ -151,8 +151,16 @@ export const patientCarePages: DocPage[] = [
             body: 'Step 2 lists only the available doctors in the chosen area, with name and specialisation. Click **Change problem area** to go back.',
           },
           {
+            title: 'Choose online or hospital visit',
+            body: 'Step 3 offers **Online consultation** (video from home) or **Hospital visit** (meet the doctor in person).',
+          },
+          {
             title: 'Describe the problem',
-            body: 'Step 3 asks for the reason (required, 3–1,000 characters), optional symptoms and an optional preferred time. Click **Send request**.',
+            body: 'Step 3 asks for the reason (required, 3–1,000 characters), optional symptoms and an optional preferred time. Click **Send request** or **Request visit**.',
+          },
+          {
+            title: 'Not satisfied? Request a visit',
+            body: 'On an online consultation, click **Request a hospital visit with (doctor)**. The form opens with the same doctor and the problem filled in. A hospital visit request is not blocked when the doctor paused online consultations.',
           },
           {
             title: 'Discuss the problem',
@@ -169,11 +177,29 @@ export const patientCarePages: DocPage[] = [
         ],
       },
       {
+        type: 'heading',
+        level: 3,
+        text: 'Hospital visit request rules',
+      },
+      {
+        type: 'list',
+        items: [
+          'The request type is stored in `mode`: `ONLINE` (default) or `OFFLINE`.',
+          'A hospital visit request uses the same fields and statuses as an online consultation. The **Consultancy** page labels it **Hospital visit**.',
+          'Pausing online consultations does not block a hospital visit request. The doctor must still be an `ACTIVE` account with a doctor profile.',
+          'The doctor accepts a visit with a visit time (**Accept visit**). There is no meeting link field for a visit.',
+          'The doctor can decline with a reason. The patient reads the reason on the consultation page.',
+          'An accepted visit shows the visit time and a note to go to the hospital at that time. There is no **Join video consultation** button.',
+          'The patient can send **Request a hospital visit with (doctor)** from any online consultation. The form opens at step 3 with the same doctor and the problem reason filled in.',
+          'Alerts use the words "hospital visit" for a visit request, its schedule, completion, cancellation and decline.',
+        ],
+      },
+      {
         type: 'table',
         headers: ['Status', 'Meaning'],
         rows: [
           ['`REQUESTED`', 'The patient sent the request. It waits for the doctor.'],
-          ['`SCHEDULED`', 'The doctor set a date, time and optional meeting link.'],
+          ['`SCHEDULED`', 'The doctor accepted the request with a date and time. An online consultation can also have a meeting link. A hospital visit shows a visit time.'],
           ['`COMPLETED`', 'The consultation is closed. Advice added by the doctor stays readable.'],
           ['`CANCELLED`', 'The patient or the doctor cancelled the request before completion.'],
           ['`DECLINED`', 'The doctor declined the request. The doctor can add a short response.'],
@@ -189,11 +215,11 @@ export const patientCarePages: DocPage[] = [
         items: [
           {
             title: 'Read the request',
-            body: 'On `/dashboard`, the **Online consultancy** panel lists requests for the signed-in doctor. The consultations API also lets an administrator read and answer any request.',
+            body: 'Open **Consultancy** in the sidebar (`/consultations`). It lists requests for the signed-in doctor and the availability switch. The consultations API also lets an administrator read and answer any request.',
           },
           {
-            title: 'Schedule or decline',
-            body: 'Set the **Consultation time** and an optional **Meeting link**, then click **Schedule**. Click **Decline** to refuse a new request.',
+            title: 'Accept or decline',
+            body: 'Set the **Consultation time** (or visit time) and, for an online consultation, an optional **Meeting link**, then click **Schedule** or **Accept visit**. To refuse a new request, write the **Reply or decline reason** and click **Decline**. The patient sees the reason on the consultation page.',
           },
           {
             title: 'Complete or cancel',
@@ -201,11 +227,11 @@ export const patientCarePages: DocPage[] = [
           },
           {
             title: 'Reply in the discussion',
-            body: 'Click **Discussion** on a request in the **Online consultancy** panel to open the message thread. Write a reply and click **Send**. Closed requests show the thread as read-only.',
+            body: 'Click **Discussion** on a request on the **Consultancy** page (`/consultations`) to open the message thread. Write a reply and click **Send**. Closed requests show the thread as read-only.',
           },
           {
             title: 'Issue a prescription (optional)',
-            body: '`POST /api/consultancies/{id}/prescriptions` creates a prescription linked to the consultation. The patient sees it in the prescriptions panel and on their dashboard.',
+            body: '`POST /api/consultancies/{id}/prescriptions` creates a prescription linked to the consultation. The patient sees it on the **Prescriptions** page (`/prescriptions`).',
           },
         ],
       },
@@ -238,7 +264,7 @@ export const patientCarePages: DocPage[] = [
         type: 'list',
         items: [
           'The patient record is always resolved from the signed-in account or from the schedule or consultation. A caller-supplied patient id is never accepted.',
-          'A doctor must be an `ACTIVE` account with a doctor profile and the availability flag on to receive a new request.',
+          'A doctor must be an `ACTIVE` account with a doctor profile to receive a hospital visit request. For an online consultation, the availability flag must also be on.',
           'The doctor can answer only requests addressed to them; an administrator can answer any request.',
           'Every save writes an audit record with the actor, action and time.',
         ],
@@ -399,7 +425,7 @@ export const patientCarePages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'Doctors also have an online consultation switch. It is on the dashboard in the **Online consultancy** panel, not on Settings. See [Patient notes, prescriptions & online consultation](/docs/patient-care).',
+        text: 'Doctors also have an online consultation switch. It is on the dedicated **Consultancy** page (`/consultations`), not on Settings. See [Patient notes, prescriptions & online consultation](/docs/patient-care).',
       },
       {
         type: 'cards',
