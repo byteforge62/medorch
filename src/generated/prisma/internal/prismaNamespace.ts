@@ -412,6 +412,9 @@ export const ModelName = {
   Prescription: 'Prescription',
   PrescriptionItem: 'PrescriptionItem',
   OnlineConsultancy: 'OnlineConsultancy',
+  SymptomTag: 'SymptomTag',
+  Consultation: 'Consultation',
+  ConsultationEvent: 'ConsultationEvent',
   ConsultancyMessage: 'ConsultancyMessage',
   Alert: 'Alert',
   AuditLog: 'AuditLog',
@@ -434,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "doctorProfile" | "patient" | "department" | "oTRoom" | "equipment" | "schedule" | "scheduleStaff" | "scheduleConfirmation" | "scheduleEquipment" | "scheduleNote" | "patientInstruction" | "prescription" | "prescriptionItem" | "onlineConsultancy" | "consultancyMessage" | "alert" | "auditLog" | "emailVerificationToken" | "passwordResetToken" | "userPreference" | "verificationEmailRequest"
+    modelProps: "user" | "doctorProfile" | "patient" | "department" | "oTRoom" | "equipment" | "schedule" | "scheduleStaff" | "scheduleConfirmation" | "scheduleEquipment" | "scheduleNote" | "patientInstruction" | "prescription" | "prescriptionItem" | "onlineConsultancy" | "symptomTag" | "consultation" | "consultationEvent" | "consultancyMessage" | "alert" | "auditLog" | "emailVerificationToken" | "passwordResetToken" | "userPreference" | "verificationEmailRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1548,6 +1551,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SymptomTag: {
+      payload: Prisma.$SymptomTagPayload<ExtArgs>
+      fields: Prisma.SymptomTagFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SymptomTagFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SymptomTagFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload>
+        }
+        findFirst: {
+          args: Prisma.SymptomTagFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SymptomTagFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload>
+        }
+        findMany: {
+          args: Prisma.SymptomTagFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload>[]
+        }
+        create: {
+          args: Prisma.SymptomTagCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload>
+        }
+        createMany: {
+          args: Prisma.SymptomTagCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SymptomTagCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload>[]
+        }
+        delete: {
+          args: Prisma.SymptomTagDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload>
+        }
+        update: {
+          args: Prisma.SymptomTagUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload>
+        }
+        deleteMany: {
+          args: Prisma.SymptomTagDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SymptomTagUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SymptomTagUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload>[]
+        }
+        upsert: {
+          args: Prisma.SymptomTagUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymptomTagPayload>
+        }
+        aggregate: {
+          args: Prisma.SymptomTagAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSymptomTag>
+        }
+        groupBy: {
+          args: Prisma.SymptomTagGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SymptomTagGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SymptomTagCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SymptomTagCountAggregateOutputType> | number
+        }
+      }
+    }
+    Consultation: {
+      payload: Prisma.$ConsultationPayload<ExtArgs>
+      fields: Prisma.ConsultationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConsultationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConsultationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload>
+        }
+        findFirst: {
+          args: Prisma.ConsultationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConsultationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload>
+        }
+        findMany: {
+          args: Prisma.ConsultationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload>[]
+        }
+        create: {
+          args: Prisma.ConsultationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload>
+        }
+        createMany: {
+          args: Prisma.ConsultationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ConsultationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload>[]
+        }
+        delete: {
+          args: Prisma.ConsultationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload>
+        }
+        update: {
+          args: Prisma.ConsultationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ConsultationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConsultationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConsultationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload>[]
+        }
+        upsert: {
+          args: Prisma.ConsultationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationPayload>
+        }
+        aggregate: {
+          args: Prisma.ConsultationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConsultation>
+        }
+        groupBy: {
+          args: Prisma.ConsultationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConsultationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConsultationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConsultationCountAggregateOutputType> | number
+        }
+      }
+    }
+    ConsultationEvent: {
+      payload: Prisma.$ConsultationEventPayload<ExtArgs>
+      fields: Prisma.ConsultationEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConsultationEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConsultationEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload>
+        }
+        findFirst: {
+          args: Prisma.ConsultationEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConsultationEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload>
+        }
+        findMany: {
+          args: Prisma.ConsultationEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload>[]
+        }
+        create: {
+          args: Prisma.ConsultationEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload>
+        }
+        createMany: {
+          args: Prisma.ConsultationEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ConsultationEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload>[]
+        }
+        delete: {
+          args: Prisma.ConsultationEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload>
+        }
+        update: {
+          args: Prisma.ConsultationEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.ConsultationEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConsultationEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConsultationEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.ConsultationEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultationEventPayload>
+        }
+        aggregate: {
+          args: Prisma.ConsultationEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConsultationEvent>
+        }
+        groupBy: {
+          args: Prisma.ConsultationEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConsultationEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConsultationEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConsultationEventCountAggregateOutputType> | number
+        }
+      }
+    }
     ConsultancyMessage: {
       payload: Prisma.$ConsultancyMessagePayload<ExtArgs>
       fields: Prisma.ConsultancyMessageFieldRefs
@@ -2334,6 +2559,49 @@ export const OnlineConsultancyScalarFieldEnum = {
 export type OnlineConsultancyScalarFieldEnum = (typeof OnlineConsultancyScalarFieldEnum)[keyof typeof OnlineConsultancyScalarFieldEnum]
 
 
+export const SymptomTagScalarFieldEnum = {
+  id: 'id',
+  keyword: 'keyword',
+  bodyArea: 'bodyArea',
+  departmentId: 'departmentId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SymptomTagScalarFieldEnum = (typeof SymptomTagScalarFieldEnum)[keyof typeof SymptomTagScalarFieldEnum]
+
+
+export const ConsultationScalarFieldEnum = {
+  id: 'id',
+  patientId: 'patientId',
+  chiefComplaint: 'chiefComplaint',
+  selectedTags: 'selectedTags',
+  departmentId: 'departmentId',
+  doctorId: 'doctorId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConsultationScalarFieldEnum = (typeof ConsultationScalarFieldEnum)[keyof typeof ConsultationScalarFieldEnum]
+
+
+export const ConsultationEventScalarFieldEnum = {
+  id: 'id',
+  consultationId: 'consultationId',
+  actorId: 'actorId',
+  type: 'type',
+  fromDepartmentId: 'fromDepartmentId',
+  toDepartmentId: 'toDepartmentId',
+  fromDoctorId: 'fromDoctorId',
+  toDoctorId: 'toDoctorId',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type ConsultationEventScalarFieldEnum = (typeof ConsultationEventScalarFieldEnum)[keyof typeof ConsultationEventScalarFieldEnum]
+
+
 export const ConsultancyMessageScalarFieldEnum = {
   id: 'id',
   consultancyId: 'consultancyId',
@@ -2692,6 +2960,20 @@ export type ListEnumConsultancyStatusFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'ConsultationStatus'
+ */
+export type EnumConsultationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsultationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ConsultationStatus[]'
+ */
+export type ListEnumConsultationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsultationStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'AlertType'
  */
 export type EnumAlertTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AlertType'>
@@ -2940,6 +3222,9 @@ export type GlobalOmitConfig = {
   prescription?: Prisma.PrescriptionOmit
   prescriptionItem?: Prisma.PrescriptionItemOmit
   onlineConsultancy?: Prisma.OnlineConsultancyOmit
+  symptomTag?: Prisma.SymptomTagOmit
+  consultation?: Prisma.ConsultationOmit
+  consultationEvent?: Prisma.ConsultationEventOmit
   consultancyMessage?: Prisma.ConsultancyMessageOmit
   alert?: Prisma.AlertOmit
   auditLog?: Prisma.AuditLogOmit

@@ -132,6 +132,20 @@ const navItems: NavItem[] = [
     group: 'work',
   },
   {
+    name: 'Triage queue',
+    href: '/consultations',
+    roles: ['OT_STAFF'],
+    icon: FirstAidKit,
+    group: 'work',
+  },
+  {
+    name: 'Consultations',
+    href: '/consultations',
+    roles: ['PATIENT'],
+    icon: ClipboardText,
+    group: 'work',
+  },
+  {
     name: 'Accounts',
     href: '/users',
     roles: ['ADMIN'],

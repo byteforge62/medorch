@@ -203,6 +203,8 @@ export type DepartmentWhereInput = {
   otRooms?: Prisma.OTRoomListRelationFilter
   equipment?: Prisma.EquipmentListRelationFilter
   schedules?: Prisma.ScheduleListRelationFilter
+  symptomTags?: Prisma.SymptomTagListRelationFilter
+  consultations?: Prisma.ConsultationListRelationFilter
 }
 
 export type DepartmentOrderByWithRelationInput = {
@@ -218,6 +220,8 @@ export type DepartmentOrderByWithRelationInput = {
   otRooms?: Prisma.OTRoomOrderByRelationAggregateInput
   equipment?: Prisma.EquipmentOrderByRelationAggregateInput
   schedules?: Prisma.ScheduleOrderByRelationAggregateInput
+  symptomTags?: Prisma.SymptomTagOrderByRelationAggregateInput
+  consultations?: Prisma.ConsultationOrderByRelationAggregateInput
 }
 
 export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
@@ -236,6 +240,8 @@ export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
   otRooms?: Prisma.OTRoomListRelationFilter
   equipment?: Prisma.EquipmentListRelationFilter
   schedules?: Prisma.ScheduleListRelationFilter
+  symptomTags?: Prisma.SymptomTagListRelationFilter
+  consultations?: Prisma.ConsultationListRelationFilter
 }, "id" | "name" | "headDoctorId">
 
 export type DepartmentOrderByWithAggregationInput = {
@@ -276,6 +282,8 @@ export type DepartmentCreateInput = {
   otRooms?: Prisma.OTRoomCreateNestedManyWithoutDepartmentInput
   equipment?: Prisma.EquipmentCreateNestedManyWithoutDepartmentInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateInput = {
@@ -290,6 +298,8 @@ export type DepartmentUncheckedCreateInput = {
   otRooms?: Prisma.OTRoomUncheckedCreateNestedManyWithoutDepartmentInput
   equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutDepartmentInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagUncheckedCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUpdateInput = {
@@ -304,6 +314,8 @@ export type DepartmentUpdateInput = {
   otRooms?: Prisma.OTRoomUpdateManyWithoutDepartmentNestedInput
   equipment?: Prisma.EquipmentUpdateManyWithoutDepartmentNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateInput = {
@@ -318,6 +330,8 @@ export type DepartmentUncheckedUpdateInput = {
   otRooms?: Prisma.OTRoomUncheckedUpdateManyWithoutDepartmentNestedInput
   equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutDepartmentNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUncheckedUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateManyInput = {
@@ -481,6 +495,36 @@ export type DepartmentUpdateOneRequiredWithoutSchedulesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutSchedulesInput, Prisma.DepartmentUpdateWithoutSchedulesInput>, Prisma.DepartmentUncheckedUpdateWithoutSchedulesInput>
 }
 
+export type DepartmentCreateNestedOneWithoutSymptomTagsInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutSymptomTagsInput, Prisma.DepartmentUncheckedCreateWithoutSymptomTagsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutSymptomTagsInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentUpdateOneRequiredWithoutSymptomTagsNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutSymptomTagsInput, Prisma.DepartmentUncheckedCreateWithoutSymptomTagsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutSymptomTagsInput
+  upsert?: Prisma.DepartmentUpsertWithoutSymptomTagsInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutSymptomTagsInput, Prisma.DepartmentUpdateWithoutSymptomTagsInput>, Prisma.DepartmentUncheckedUpdateWithoutSymptomTagsInput>
+}
+
+export type DepartmentCreateNestedOneWithoutConsultationsInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutConsultationsInput, Prisma.DepartmentUncheckedCreateWithoutConsultationsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutConsultationsInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentUpdateOneWithoutConsultationsNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutConsultationsInput, Prisma.DepartmentUncheckedCreateWithoutConsultationsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutConsultationsInput
+  upsert?: Prisma.DepartmentUpsertWithoutConsultationsInput
+  disconnect?: Prisma.DepartmentWhereInput | boolean
+  delete?: Prisma.DepartmentWhereInput | boolean
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutConsultationsInput, Prisma.DepartmentUpdateWithoutConsultationsInput>, Prisma.DepartmentUncheckedUpdateWithoutConsultationsInput>
+}
+
 export type DepartmentCreateWithoutDoctorsInput = {
   id?: string
   name: string
@@ -492,6 +536,8 @@ export type DepartmentCreateWithoutDoctorsInput = {
   otRooms?: Prisma.OTRoomCreateNestedManyWithoutDepartmentInput
   equipment?: Prisma.EquipmentCreateNestedManyWithoutDepartmentInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutDoctorsInput = {
@@ -505,6 +551,8 @@ export type DepartmentUncheckedCreateWithoutDoctorsInput = {
   otRooms?: Prisma.OTRoomUncheckedCreateNestedManyWithoutDepartmentInput
   equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutDepartmentInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagUncheckedCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutDoctorsInput = {
@@ -523,6 +571,8 @@ export type DepartmentCreateWithoutHeadDoctorInput = {
   otRooms?: Prisma.OTRoomCreateNestedManyWithoutDepartmentInput
   equipment?: Prisma.EquipmentCreateNestedManyWithoutDepartmentInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutHeadDoctorInput = {
@@ -536,6 +586,8 @@ export type DepartmentUncheckedCreateWithoutHeadDoctorInput = {
   otRooms?: Prisma.OTRoomUncheckedCreateNestedManyWithoutDepartmentInput
   equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutDepartmentInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagUncheckedCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutHeadDoctorInput = {
@@ -565,6 +617,8 @@ export type DepartmentUpdateWithoutDoctorsInput = {
   otRooms?: Prisma.OTRoomUpdateManyWithoutDepartmentNestedInput
   equipment?: Prisma.EquipmentUpdateManyWithoutDepartmentNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutDoctorsInput = {
@@ -578,6 +632,8 @@ export type DepartmentUncheckedUpdateWithoutDoctorsInput = {
   otRooms?: Prisma.OTRoomUncheckedUpdateManyWithoutDepartmentNestedInput
   equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutDepartmentNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUncheckedUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUpsertWithoutHeadDoctorInput = {
@@ -602,6 +658,8 @@ export type DepartmentUpdateWithoutHeadDoctorInput = {
   otRooms?: Prisma.OTRoomUpdateManyWithoutDepartmentNestedInput
   equipment?: Prisma.EquipmentUpdateManyWithoutDepartmentNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutHeadDoctorInput = {
@@ -615,6 +673,8 @@ export type DepartmentUncheckedUpdateWithoutHeadDoctorInput = {
   otRooms?: Prisma.OTRoomUncheckedUpdateManyWithoutDepartmentNestedInput
   equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutDepartmentNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUncheckedUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutOtRoomsInput = {
@@ -628,6 +688,8 @@ export type DepartmentCreateWithoutOtRoomsInput = {
   doctors?: Prisma.DoctorProfileCreateNestedManyWithoutDepartmentInput
   equipment?: Prisma.EquipmentCreateNestedManyWithoutDepartmentInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutOtRoomsInput = {
@@ -641,6 +703,8 @@ export type DepartmentUncheckedCreateWithoutOtRoomsInput = {
   doctors?: Prisma.DoctorProfileUncheckedCreateNestedManyWithoutDepartmentInput
   equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutDepartmentInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagUncheckedCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutOtRoomsInput = {
@@ -670,6 +734,8 @@ export type DepartmentUpdateWithoutOtRoomsInput = {
   doctors?: Prisma.DoctorProfileUpdateManyWithoutDepartmentNestedInput
   equipment?: Prisma.EquipmentUpdateManyWithoutDepartmentNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutOtRoomsInput = {
@@ -683,6 +749,8 @@ export type DepartmentUncheckedUpdateWithoutOtRoomsInput = {
   doctors?: Prisma.DoctorProfileUncheckedUpdateManyWithoutDepartmentNestedInput
   equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutDepartmentNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUncheckedUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutEquipmentInput = {
@@ -696,6 +764,8 @@ export type DepartmentCreateWithoutEquipmentInput = {
   doctors?: Prisma.DoctorProfileCreateNestedManyWithoutDepartmentInput
   otRooms?: Prisma.OTRoomCreateNestedManyWithoutDepartmentInput
   schedules?: Prisma.ScheduleCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutEquipmentInput = {
@@ -709,6 +779,8 @@ export type DepartmentUncheckedCreateWithoutEquipmentInput = {
   doctors?: Prisma.DoctorProfileUncheckedCreateNestedManyWithoutDepartmentInput
   otRooms?: Prisma.OTRoomUncheckedCreateNestedManyWithoutDepartmentInput
   schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagUncheckedCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutEquipmentInput = {
@@ -738,6 +810,8 @@ export type DepartmentUpdateWithoutEquipmentInput = {
   doctors?: Prisma.DoctorProfileUpdateManyWithoutDepartmentNestedInput
   otRooms?: Prisma.OTRoomUpdateManyWithoutDepartmentNestedInput
   schedules?: Prisma.ScheduleUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutEquipmentInput = {
@@ -751,6 +825,8 @@ export type DepartmentUncheckedUpdateWithoutEquipmentInput = {
   doctors?: Prisma.DoctorProfileUncheckedUpdateManyWithoutDepartmentNestedInput
   otRooms?: Prisma.OTRoomUncheckedUpdateManyWithoutDepartmentNestedInput
   schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUncheckedUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutSchedulesInput = {
@@ -764,6 +840,8 @@ export type DepartmentCreateWithoutSchedulesInput = {
   doctors?: Prisma.DoctorProfileCreateNestedManyWithoutDepartmentInput
   otRooms?: Prisma.OTRoomCreateNestedManyWithoutDepartmentInput
   equipment?: Prisma.EquipmentCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutSchedulesInput = {
@@ -777,6 +855,8 @@ export type DepartmentUncheckedCreateWithoutSchedulesInput = {
   doctors?: Prisma.DoctorProfileUncheckedCreateNestedManyWithoutDepartmentInput
   otRooms?: Prisma.OTRoomUncheckedCreateNestedManyWithoutDepartmentInput
   equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagUncheckedCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutSchedulesInput = {
@@ -806,6 +886,8 @@ export type DepartmentUpdateWithoutSchedulesInput = {
   doctors?: Prisma.DoctorProfileUpdateManyWithoutDepartmentNestedInput
   otRooms?: Prisma.OTRoomUpdateManyWithoutDepartmentNestedInput
   equipment?: Prisma.EquipmentUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutSchedulesInput = {
@@ -819,6 +901,160 @@ export type DepartmentUncheckedUpdateWithoutSchedulesInput = {
   doctors?: Prisma.DoctorProfileUncheckedUpdateManyWithoutDepartmentNestedInput
   otRooms?: Prisma.OTRoomUncheckedUpdateManyWithoutDepartmentNestedInput
   equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUncheckedUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentCreateWithoutSymptomTagsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  headDoctor?: Prisma.DoctorProfileCreateNestedOneWithoutHeadedDepartmentInput
+  doctors?: Prisma.DoctorProfileCreateNestedManyWithoutDepartmentInput
+  otRooms?: Prisma.OTRoomCreateNestedManyWithoutDepartmentInput
+  equipment?: Prisma.EquipmentCreateNestedManyWithoutDepartmentInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutSymptomTagsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  headDoctorId?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  doctors?: Prisma.DoctorProfileUncheckedCreateNestedManyWithoutDepartmentInput
+  otRooms?: Prisma.OTRoomUncheckedCreateNestedManyWithoutDepartmentInput
+  equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutDepartmentInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutDepartmentInput
+  consultations?: Prisma.ConsultationUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutSymptomTagsInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutSymptomTagsInput, Prisma.DepartmentUncheckedCreateWithoutSymptomTagsInput>
+}
+
+export type DepartmentUpsertWithoutSymptomTagsInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutSymptomTagsInput, Prisma.DepartmentUncheckedUpdateWithoutSymptomTagsInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutSymptomTagsInput, Prisma.DepartmentUncheckedCreateWithoutSymptomTagsInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutSymptomTagsInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutSymptomTagsInput, Prisma.DepartmentUncheckedUpdateWithoutSymptomTagsInput>
+}
+
+export type DepartmentUpdateWithoutSymptomTagsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  headDoctor?: Prisma.DoctorProfileUpdateOneWithoutHeadedDepartmentNestedInput
+  doctors?: Prisma.DoctorProfileUpdateManyWithoutDepartmentNestedInput
+  otRooms?: Prisma.OTRoomUpdateManyWithoutDepartmentNestedInput
+  equipment?: Prisma.EquipmentUpdateManyWithoutDepartmentNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutSymptomTagsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headDoctorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  doctors?: Prisma.DoctorProfileUncheckedUpdateManyWithoutDepartmentNestedInput
+  otRooms?: Prisma.OTRoomUncheckedUpdateManyWithoutDepartmentNestedInput
+  equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutDepartmentNestedInput
+  consultations?: Prisma.ConsultationUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentCreateWithoutConsultationsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  headDoctor?: Prisma.DoctorProfileCreateNestedOneWithoutHeadedDepartmentInput
+  doctors?: Prisma.DoctorProfileCreateNestedManyWithoutDepartmentInput
+  otRooms?: Prisma.OTRoomCreateNestedManyWithoutDepartmentInput
+  equipment?: Prisma.EquipmentCreateNestedManyWithoutDepartmentInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutConsultationsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  headDoctorId?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  doctors?: Prisma.DoctorProfileUncheckedCreateNestedManyWithoutDepartmentInput
+  otRooms?: Prisma.OTRoomUncheckedCreateNestedManyWithoutDepartmentInput
+  equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutDepartmentInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutDepartmentInput
+  symptomTags?: Prisma.SymptomTagUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutConsultationsInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutConsultationsInput, Prisma.DepartmentUncheckedCreateWithoutConsultationsInput>
+}
+
+export type DepartmentUpsertWithoutConsultationsInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutConsultationsInput, Prisma.DepartmentUncheckedUpdateWithoutConsultationsInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutConsultationsInput, Prisma.DepartmentUncheckedCreateWithoutConsultationsInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutConsultationsInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutConsultationsInput, Prisma.DepartmentUncheckedUpdateWithoutConsultationsInput>
+}
+
+export type DepartmentUpdateWithoutConsultationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  headDoctor?: Prisma.DoctorProfileUpdateOneWithoutHeadedDepartmentNestedInput
+  doctors?: Prisma.DoctorProfileUpdateManyWithoutDepartmentNestedInput
+  otRooms?: Prisma.OTRoomUpdateManyWithoutDepartmentNestedInput
+  equipment?: Prisma.EquipmentUpdateManyWithoutDepartmentNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutConsultationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headDoctorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  doctors?: Prisma.DoctorProfileUncheckedUpdateManyWithoutDepartmentNestedInput
+  otRooms?: Prisma.OTRoomUncheckedUpdateManyWithoutDepartmentNestedInput
+  equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutDepartmentNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutDepartmentNestedInput
+  symptomTags?: Prisma.SymptomTagUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 
@@ -831,6 +1067,8 @@ export type DepartmentCountOutputType = {
   otRooms: number
   equipment: number
   schedules: number
+  symptomTags: number
+  consultations: number
 }
 
 export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -838,6 +1076,8 @@ export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   otRooms?: boolean | DepartmentCountOutputTypeCountOtRoomsArgs
   equipment?: boolean | DepartmentCountOutputTypeCountEquipmentArgs
   schedules?: boolean | DepartmentCountOutputTypeCountSchedulesArgs
+  symptomTags?: boolean | DepartmentCountOutputTypeCountSymptomTagsArgs
+  consultations?: boolean | DepartmentCountOutputTypeCountConsultationsArgs
 }
 
 /**
@@ -878,6 +1118,20 @@ export type DepartmentCountOutputTypeCountSchedulesArgs<ExtArgs extends runtime.
   where?: Prisma.ScheduleWhereInput
 }
 
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountSymptomTagsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SymptomTagWhereInput
+}
+
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountConsultationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConsultationWhereInput
+}
+
 
 export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -892,6 +1146,8 @@ export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   otRooms?: boolean | Prisma.Department$otRoomsArgs<ExtArgs>
   equipment?: boolean | Prisma.Department$equipmentArgs<ExtArgs>
   schedules?: boolean | Prisma.Department$schedulesArgs<ExtArgs>
+  symptomTags?: boolean | Prisma.Department$symptomTagsArgs<ExtArgs>
+  consultations?: boolean | Prisma.Department$consultationsArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["department"]>
 
@@ -934,6 +1190,8 @@ export type DepartmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   otRooms?: boolean | Prisma.Department$otRoomsArgs<ExtArgs>
   equipment?: boolean | Prisma.Department$equipmentArgs<ExtArgs>
   schedules?: boolean | Prisma.Department$schedulesArgs<ExtArgs>
+  symptomTags?: boolean | Prisma.Department$symptomTagsArgs<ExtArgs>
+  consultations?: boolean | Prisma.Department$consultationsArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DepartmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -951,6 +1209,8 @@ export type $DepartmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     otRooms: Prisma.$OTRoomPayload<ExtArgs>[]
     equipment: Prisma.$EquipmentPayload<ExtArgs>[]
     schedules: Prisma.$SchedulePayload<ExtArgs>[]
+    symptomTags: Prisma.$SymptomTagPayload<ExtArgs>[]
+    consultations: Prisma.$ConsultationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1359,6 +1619,8 @@ export interface Prisma__DepartmentClient<T, Null = never, ExtArgs extends runti
   otRooms<T extends Prisma.Department$otRoomsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$otRoomsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OTRoomPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   equipment<T extends Prisma.Department$equipmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$equipmentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EquipmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   schedules<T extends Prisma.Department$schedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$schedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  symptomTags<T extends Prisma.Department$symptomTagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$symptomTagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SymptomTagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  consultations<T extends Prisma.Department$consultationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$consultationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsultationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1908,6 +2170,54 @@ export type Department$schedulesArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ScheduleScalarFieldEnum | Prisma.ScheduleScalarFieldEnum[]
+}
+
+/**
+ * Department.symptomTags
+ */
+export type Department$symptomTagsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SymptomTag
+   */
+  select?: Prisma.SymptomTagSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SymptomTag
+   */
+  omit?: Prisma.SymptomTagOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SymptomTagInclude<ExtArgs> | null
+  where?: Prisma.SymptomTagWhereInput
+  orderBy?: Prisma.SymptomTagOrderByWithRelationInput | Prisma.SymptomTagOrderByWithRelationInput[]
+  cursor?: Prisma.SymptomTagWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SymptomTagScalarFieldEnum | Prisma.SymptomTagScalarFieldEnum[]
+}
+
+/**
+ * Department.consultations
+ */
+export type Department$consultationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Consultation
+   */
+  select?: Prisma.ConsultationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Consultation
+   */
+  omit?: Prisma.ConsultationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConsultationInclude<ExtArgs> | null
+  where?: Prisma.ConsultationWhereInput
+  orderBy?: Prisma.ConsultationOrderByWithRelationInput | Prisma.ConsultationOrderByWithRelationInput[]
+  cursor?: Prisma.ConsultationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConsultationScalarFieldEnum | Prisma.ConsultationScalarFieldEnum[]
 }
 
 /**

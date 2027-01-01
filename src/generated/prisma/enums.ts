@@ -145,6 +145,17 @@ export const ConsultancyMode = {
 export type ConsultancyMode = (typeof ConsultancyMode)[keyof typeof ConsultancyMode]
 
 
+export const ConsultationStatus = {
+  PENDING_TRIAGE: 'PENDING_TRIAGE',
+  ASSIGNED: 'ASSIGNED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type ConsultationStatus = (typeof ConsultationStatus)[keyof typeof ConsultationStatus]
+
+
 export const AuditAction = {
   CREATE: 'CREATE',
   UPDATE: 'UPDATE',

@@ -96,6 +96,24 @@ export type PrescriptionItem = Prisma.PrescriptionItemModel
  */
 export type OnlineConsultancy = Prisma.OnlineConsultancyModel
 /**
+ * Model SymptomTag
+ * Bridge table that maps layman symptom keywords and body areas to a
+ * department. The patient booking form uses it to resolve a department.
+ */
+export type SymptomTag = Prisma.SymptomTagModel
+/**
+ * Model Consultation
+ * A patient consultation request with a free-text chief complaint. Requests
+ * without a clear department stay in PENDING_TRIAGE until staff assign one.
+ */
+export type Consultation = Prisma.ConsultationModel
+/**
+ * Model ConsultationEvent
+ * Triage and referral trail for a consultation. The complaint itself is never
+ * changed, so the full history stays with the patient.
+ */
+export type ConsultationEvent = Prisma.ConsultationEventModel
+/**
  * Model ConsultancyMessage
  * One message in the discussion between the patient and the doctor for an
  * online consultation.

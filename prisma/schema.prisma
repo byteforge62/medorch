@@ -102,6 +102,15 @@ enum ConsultancyMode {
   OFFLINE
 }
 
+/// Triage states for a patient consultation request.
+enum ConsultationStatus {
+  PENDING_TRIAGE
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
 enum AuditAction {
   CREATE
   UPDATE
@@ -144,6 +153,8 @@ model User {
   issuedPrescriptions Prescription[]       @relation("PrescriptionDoctor")
   onlineConsultancies OnlineConsultancy[]  @relation("ConsultancyDoctor")
   consultancyMessages ConsultancyMessage[]  @relation("ConsultancyMessageSender")
+  triageConsultations Consultation[]      @relation("ConsultationDoctor")
+  consultationEvents  ConsultationEvent[] @relation("ConsultationEventActor")
   alerts           Alert[]
   auditLogs        AuditLog[]
 
@@ -188,6 +199,7 @@ model Patient {
   schedules Schedule[]
   prescriptions Prescription[]
   consultancies OnlineConsultancy[]
+  consultations Consultation[]
 
   @@index([name])
   @@index([phone])
@@ -207,6 +219,8 @@ model Department {
   otRooms    OTRoom[]
   equipment  Equipment[]
   schedules  Schedule[]
+  symptomTags SymptomTag[]
+  consultations Consultation[]
 
   @@index([isActive])
 }
@@ -455,6 +469,70 @@ model OnlineConsultancy {
   @@index([patientId])
   @@index([doctorId])
   @@index([status])
+}
+
+/// Bridge table that maps layman symptom keywords and body areas to a
+/// department. The patient booking form uses it to resolve a department.
+model SymptomTag {
+  id           String   @id @default(uuid())
+  keyword      String
+  bodyArea     String
+  departmentId String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@unique([keyword, bodyArea])
+  @@index([bodyArea])
+  @@index([departmentId])
+}
+
+/// A patient consultation request with a free-text chief complaint. Requests
+/// without a clear department stay in PENDING_TRIAGE until staff assign one.
+model Consultation {
+  id             String             @id @default(uuid())
+  patientId      String
+  chiefComplaint String
+  /// Keywords picked from the symptom picker; kept when the case is referred.
+  selectedTags   String[]           @default([])
+  departmentId   String?
+  doctorId       String?
+  status         ConsultationStatus @default(PENDING_TRIAGE)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  patient    Patient    @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  doctor     User?      @relation("ConsultationDoctor", fields: [doctorId], references: [id], onDelete: SetNull)
+  history    ConsultationEvent[]
+
+  @@index([patientId])
+  @@index([departmentId])
+  @@index([doctorId])
+  @@index([status])
+}
+
+/// Triage and referral trail for a consultation. The complaint itself is never
+/// changed, so the full history stays with the patient.
+model ConsultationEvent {
+  id               String   @id @default(uuid())
+  consultationId   String
+  actorId          String?
+  /// TRIAGE_ASSIGNED or REFERRED
+  type             String
+  fromDepartmentId String?
+  toDepartmentId   String?
+  fromDoctorId     String?
+  toDoctorId       String?
+  note             String?
+  createdAt        DateTime @default(now())
+
+  consultation Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  actor        User?        @relation("ConsultationEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([consultationId, createdAt])
+  @@index([actorId])
 }
 
 /// One message in the discussion between the patient and the doctor for an

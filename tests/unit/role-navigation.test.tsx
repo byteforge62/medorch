@@ -66,13 +66,20 @@ const EXPECTED: Record<UserRole, { allowed: string[]; forbidden: string[] }> = {
       '/departments',
       '/doctors',
       '/equipment',
+      '/consultations',
       '/docs/workspace',
       '/settings',
     ],
     forbidden: ['/users', '/audit', '/patients', '/patients/appointments'],
   },
   [UserRole.PATIENT]: {
-    allowed: ['/dashboard', '/patients/appointments', '/docs/workspace', '/settings'],
+    allowed: [
+      '/dashboard',
+      '/patients/appointments',
+      '/consultations',
+      '/docs/workspace',
+      '/settings',
+    ],
     forbidden: [
       '/users',
       '/audit',

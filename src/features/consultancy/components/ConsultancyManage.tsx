@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import { VideoCamera } from '@phosphor-icons/react';
 
 import { apiClient } from '@/lib/api/client';
@@ -8,6 +9,8 @@ import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import { useToast } from '@/components/ui/ToastProvider';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ConsultancyThread } from './ConsultancyThread';
+import { TriageQueue } from '@/features/triage/components/TriageQueue';
+import { ConsultationReferrals } from '@/features/triage/components/ConsultationReferrals';
 
 type ConsultancyStatus =
   | 'REQUESTED'
@@ -57,6 +60,8 @@ function formatTime(value: string) {
 
 export function ConsultancyManage() {
   const toast = useToast();
+  const { data: session } = useSession();
+  const role = session?.user?.role;
   const [consultancies, setConsultancies] = useState<DoctorConsultancy[]>([]);
   const [loading, setLoading] = useState(true);
   const [availability, setAvailability] = useState<boolean | null>(null);
@@ -246,6 +251,14 @@ export function ConsultancyManage() {
           new online requests are rejected. Hospital visit requests still reach
           you. Turn the switch on when you are free.
         </p>
+      ) : null}
+
+      {role === 'ADMIN' ? <TriageQueue /> : null}
+
+      {role === 'DOCTOR' || role === 'ADMIN' ? (
+        <ConsultationReferrals
+          canRefer={role === 'DOCTOR' || role === 'ADMIN'}
+        />
       ) : null}
 
       <section className="panel overflow-hidden" aria-labelledby="requests-heading">

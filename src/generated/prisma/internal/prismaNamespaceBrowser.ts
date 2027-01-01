@@ -66,6 +66,9 @@ export const ModelName = {
   Prescription: 'Prescription',
   PrescriptionItem: 'PrescriptionItem',
   OnlineConsultancy: 'OnlineConsultancy',
+  SymptomTag: 'SymptomTag',
+  Consultation: 'Consultation',
+  ConsultationEvent: 'ConsultationEvent',
   ConsultancyMessage: 'ConsultancyMessage',
   Alert: 'Alert',
   AuditLog: 'AuditLog',
@@ -318,6 +321,49 @@ export const OnlineConsultancyScalarFieldEnum = {
 } as const
 
 export type OnlineConsultancyScalarFieldEnum = (typeof OnlineConsultancyScalarFieldEnum)[keyof typeof OnlineConsultancyScalarFieldEnum]
+
+
+export const SymptomTagScalarFieldEnum = {
+  id: 'id',
+  keyword: 'keyword',
+  bodyArea: 'bodyArea',
+  departmentId: 'departmentId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SymptomTagScalarFieldEnum = (typeof SymptomTagScalarFieldEnum)[keyof typeof SymptomTagScalarFieldEnum]
+
+
+export const ConsultationScalarFieldEnum = {
+  id: 'id',
+  patientId: 'patientId',
+  chiefComplaint: 'chiefComplaint',
+  selectedTags: 'selectedTags',
+  departmentId: 'departmentId',
+  doctorId: 'doctorId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConsultationScalarFieldEnum = (typeof ConsultationScalarFieldEnum)[keyof typeof ConsultationScalarFieldEnum]
+
+
+export const ConsultationEventScalarFieldEnum = {
+  id: 'id',
+  consultationId: 'consultationId',
+  actorId: 'actorId',
+  type: 'type',
+  fromDepartmentId: 'fromDepartmentId',
+  toDepartmentId: 'toDepartmentId',
+  fromDoctorId: 'fromDoctorId',
+  toDoctorId: 'toDoctorId',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type ConsultationEventScalarFieldEnum = (typeof ConsultationEventScalarFieldEnum)[keyof typeof ConsultationEventScalarFieldEnum]
 
 
 export const ConsultancyMessageScalarFieldEnum = {
