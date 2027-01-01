@@ -1,7 +1,8 @@
 import type { UserRole } from "@/generated/prisma/enums";
 import {
-  countSymptomTags,
+  countSymptomTagsWithRegion,
   createConsultationRecord,
+  deleteLegacySymptomTags,
   createDepartmentByName,
   createSymptomTags,
   findActiveDepartments,
@@ -27,34 +28,217 @@ type Actor = { id: string; role: UserRole };
 
 const GENERAL_MEDICINE_NAME = "General Medicine";
 
-/// Default layman keywords mapped to a department name fragment. A tag is
-/// created only when a matching department exists.
+/// Departments used by the symptom triage layer. Missing ones are created.
+const TRIAGE_DEPARTMENTS: { name: string; description: string }[] = [
+  { name: "Cardiology", description: "Heart and circulation care." },
+  { name: "Pulmonology", description: "Lung and breathing care." },
+  { name: "Gastroenterology", description: "Stomach, gut and liver care." },
+  { name: "Orthopedics", description: "Bone, joint and muscle care." },
+  { name: "Neurology", description: "Brain, nerve and headache care." },
+  { name: "Dermatology", description: "Skin, hair and nail care." },
+  { name: "ENT", description: "Ear, nose and throat care." },
+  { name: "Ophthalmology", description: "Eye care." },
+  { name: "Urology", description: "Kidney, urinary and male reproductive care." },
+  { name: "Gynecology", description: "Women's health and pregnancy care." },
+  {
+    name: GENERAL_MEDICINE_NAME,
+    description: "First point of care for general and unclear problems.",
+  },
+];
+
+/// Everyday symptoms and common conditions, mapped to the body map region
+/// slug and to a standard hospital department. Ultra-rare diseases are left
+/// out on purpose.
 const DEFAULT_SYMPTOM_TAGS: {
-  keyword: string;
+  regionSlug: string;
   bodyArea: string;
-  departmentPattern: string;
+  keyword: string;
+  department: string;
 }[] = [
-  { keyword: "knee pain", bodyArea: "Legs and knees", departmentPattern: "orthop" },
-  { keyword: "back pain", bodyArea: "Back", departmentPattern: "orthop" },
-  { keyword: "shoulder pain", bodyArea: "Arms and shoulders", departmentPattern: "orthop" },
-  { keyword: "joint pain", bodyArea: "Joints", departmentPattern: "orthop" },
-  { keyword: "bone fracture", bodyArea: "Bones", departmentPattern: "orthop" },
-  { keyword: "chest pain", bodyArea: "Chest", departmentPattern: "cardio" },
-  { keyword: "heart racing", bodyArea: "Chest", departmentPattern: "cardio" },
-  { keyword: "shortness of breath", bodyArea: "Chest", departmentPattern: "cardio" },
-  { keyword: "high blood pressure", bodyArea: "Chest", departmentPattern: "cardio" },
-  { keyword: "headache", bodyArea: "Head", departmentPattern: "neuro" },
-  { keyword: "dizziness", bodyArea: "Head", departmentPattern: "neuro" },
-  { keyword: "numbness in hands", bodyArea: "Hands", departmentPattern: "neuro" },
-  { keyword: "seizure", bodyArea: "Head", departmentPattern: "neuro" },
-  { keyword: "stomach pain", bodyArea: "Abdomen", departmentPattern: "general surgery" },
-  { keyword: "wound", bodyArea: "Skin", departmentPattern: "general surgery" },
-  { keyword: "lump", bodyArea: "Skin", departmentPattern: "general surgery" },
-  { keyword: "fever", bodyArea: "Whole body", departmentPattern: "general medicine" },
-  { keyword: "cough", bodyArea: "Chest", departmentPattern: "general medicine" },
-  { keyword: "cold and flu", bodyArea: "Nose and throat", departmentPattern: "general medicine" },
-  { keyword: "skin rash", bodyArea: "Skin", departmentPattern: "general medicine" },
-  { keyword: "body ache", bodyArea: "Whole body", departmentPattern: "general medicine" },
+  // Head and face (external)
+  { regionSlug: "head_face", bodyArea: "Head and face", keyword: "Headache", department: "Neurology" },
+  { regionSlug: "head_face", bodyArea: "Head and face", keyword: "Migraine", department: "Neurology" },
+  { regionSlug: "head_face", bodyArea: "Head and face", keyword: "Face rash", department: "Dermatology" },
+  { regionSlug: "head_face", bodyArea: "Head and face", keyword: "Hair loss", department: "Dermatology" },
+  { regionSlug: "head_face", bodyArea: "Head and face", keyword: "Facial swelling", department: "General Medicine" },
+  { regionSlug: "head_face", bodyArea: "Head and face", keyword: "Jaw pain", department: "ENT" },
+  { regionSlug: "head_face", bodyArea: "Head and face", keyword: "Toothache", department: "General Medicine" },
+  // Eyes and ears (external)
+  { regionSlug: "eyes_ears", bodyArea: "Eyes and ears", keyword: "Blurred vision", department: "Ophthalmology" },
+  { regionSlug: "eyes_ears", bodyArea: "Eyes and ears", keyword: "Eye pain", department: "Ophthalmology" },
+  { regionSlug: "eyes_ears", bodyArea: "Eyes and ears", keyword: "Red eye", department: "Ophthalmology" },
+  { regionSlug: "eyes_ears", bodyArea: "Eyes and ears", keyword: "Watery eyes", department: "Ophthalmology" },
+  { regionSlug: "eyes_ears", bodyArea: "Eyes and ears", keyword: "Eye discharge", department: "Ophthalmology" },
+  { regionSlug: "eyes_ears", bodyArea: "Eyes and ears", keyword: "Ear pain", department: "ENT" },
+  { regionSlug: "eyes_ears", bodyArea: "Eyes and ears", keyword: "Hearing loss", department: "ENT" },
+  { regionSlug: "eyes_ears", bodyArea: "Eyes and ears", keyword: "Ringing in ears", department: "ENT" },
+  { regionSlug: "eyes_ears", bodyArea: "Eyes and ears", keyword: "Ear discharge", department: "ENT" },
+  // Throat and neck (external)
+  { regionSlug: "throat_neck", bodyArea: "Throat and neck", keyword: "Sore throat", department: "ENT" },
+  { regionSlug: "throat_neck", bodyArea: "Throat and neck", keyword: "Hoarse voice", department: "ENT" },
+  { regionSlug: "throat_neck", bodyArea: "Throat and neck", keyword: "Blocked nose", department: "ENT" },
+  { regionSlug: "throat_neck", bodyArea: "Throat and neck", keyword: "Nosebleed", department: "ENT" },
+  { regionSlug: "throat_neck", bodyArea: "Throat and neck", keyword: "Sinus pressure", department: "ENT" },
+  { regionSlug: "throat_neck", bodyArea: "Throat and neck", keyword: "Trouble swallowing", department: "ENT" },
+  { regionSlug: "throat_neck", bodyArea: "Throat and neck", keyword: "Neck pain", department: "Orthopedics" },
+  { regionSlug: "throat_neck", bodyArea: "Throat and neck", keyword: "Neck stiffness", department: "Orthopedics" },
+  { regionSlug: "throat_neck", bodyArea: "Throat and neck", keyword: "Swollen glands", department: "General Medicine" },
+  { regionSlug: "throat_neck", bodyArea: "Throat and neck", keyword: "Thyroid swelling", department: "General Medicine" },
+  // Shoulders
+  { regionSlug: "shoulders", bodyArea: "Shoulders", keyword: "Shoulder pain", department: "Orthopedics" },
+  { regionSlug: "shoulders", bodyArea: "Shoulders", keyword: "Frozen shoulder", department: "Orthopedics" },
+  { regionSlug: "shoulders", bodyArea: "Shoulders", keyword: "Shoulder stiffness", department: "Orthopedics" },
+  { regionSlug: "shoulders", bodyArea: "Shoulders", keyword: "Shoulder injury", department: "Orthopedics" },
+  // Chest (external)
+  { regionSlug: "chest", bodyArea: "Chest", keyword: "Chest pain", department: "Cardiology" },
+  { regionSlug: "chest", bodyArea: "Chest", keyword: "Chest tightness", department: "Cardiology" },
+  { regionSlug: "chest", bodyArea: "Chest", keyword: "Chest wall pain", department: "Orthopedics" },
+  { regionSlug: "chest", bodyArea: "Chest", keyword: "Chest injury", department: "General Medicine" },
+  { regionSlug: "chest", bodyArea: "Chest", keyword: "Breast pain", department: "Gynecology" },
+  { regionSlug: "chest", bodyArea: "Chest", keyword: "Breast lump", department: "General Medicine" },
+  // Upper arms
+  { regionSlug: "upper_arms", bodyArea: "Upper arms", keyword: "Upper arm pain", department: "Orthopedics" },
+  { regionSlug: "upper_arms", bodyArea: "Upper arms", keyword: "Arm injury", department: "Orthopedics" },
+  { regionSlug: "upper_arms", bodyArea: "Upper arms", keyword: "Arm swelling", department: "General Medicine" },
+  { regionSlug: "upper_arms", bodyArea: "Upper arms", keyword: "Muscle pull in arm", department: "Orthopedics" },
+  // Lower arms
+  { regionSlug: "lower_arms", bodyArea: "Lower arms", keyword: "Elbow pain", department: "Orthopedics" },
+  { regionSlug: "lower_arms", bodyArea: "Lower arms", keyword: "Forearm pain", department: "Orthopedics" },
+  { regionSlug: "lower_arms", bodyArea: "Lower arms", keyword: "Wrist pain", department: "Orthopedics" },
+  { regionSlug: "lower_arms", bodyArea: "Lower arms", keyword: "Wrist sprain", department: "Orthopedics" },
+  { regionSlug: "lower_arms", bodyArea: "Lower arms", keyword: "Arm numbness", department: "Neurology" },
+  // Hands
+  { regionSlug: "hands", bodyArea: "Hands", keyword: "Hand pain", department: "Orthopedics" },
+  { regionSlug: "hands", bodyArea: "Hands", keyword: "Finger stiffness", department: "Orthopedics" },
+  { regionSlug: "hands", bodyArea: "Hands", keyword: "Hand numbness", department: "Neurology" },
+  { regionSlug: "hands", bodyArea: "Hands", keyword: "Hand tremor", department: "Neurology" },
+  { regionSlug: "hands", bodyArea: "Hands", keyword: "Hand rash", department: "Dermatology" },
+  { regionSlug: "hands", bodyArea: "Hands", keyword: "Nail infection", department: "Dermatology" },
+  { regionSlug: "hands", bodyArea: "Hands", keyword: "Hand swelling", department: "General Medicine" },
+  // Abdomen (external)
+  { regionSlug: "abdomen", bodyArea: "Abdomen", keyword: "Stomach pain", department: "Gastroenterology" },
+  { regionSlug: "abdomen", bodyArea: "Abdomen", keyword: "Abdominal cramps", department: "Gastroenterology" },
+  { regionSlug: "abdomen", bodyArea: "Abdomen", keyword: "Bloating", department: "Gastroenterology" },
+  { regionSlug: "abdomen", bodyArea: "Abdomen", keyword: "Indigestion", department: "Gastroenterology" },
+  { regionSlug: "abdomen", bodyArea: "Abdomen", keyword: "Diarrhea", department: "Gastroenterology" },
+  { regionSlug: "abdomen", bodyArea: "Abdomen", keyword: "Constipation", department: "Gastroenterology" },
+  { regionSlug: "abdomen", bodyArea: "Abdomen", keyword: "Vomiting", department: "Gastroenterology" },
+  { regionSlug: "abdomen", bodyArea: "Abdomen", keyword: "Nausea", department: "Gastroenterology" },
+  { regionSlug: "abdomen", bodyArea: "Abdomen", keyword: "Loss of appetite", department: "Gastroenterology" },
+  // Upper back
+  { regionSlug: "upper_back", bodyArea: "Upper back", keyword: "Upper back pain", department: "Orthopedics" },
+  { regionSlug: "upper_back", bodyArea: "Upper back", keyword: "Back muscle strain", department: "Orthopedics" },
+  { regionSlug: "upper_back", bodyArea: "Upper back", keyword: "Shoulder blade pain", department: "Orthopedics" },
+  // Lower back
+  { regionSlug: "lower_back", bodyArea: "Lower back", keyword: "Lower back pain", department: "Orthopedics" },
+  { regionSlug: "lower_back", bodyArea: "Lower back", keyword: "Back stiffness", department: "Orthopedics" },
+  { regionSlug: "lower_back", bodyArea: "Lower back", keyword: "Sciatica", department: "Orthopedics" },
+  { regionSlug: "lower_back", bodyArea: "Lower back", keyword: "Slipped disc", department: "Orthopedics" },
+  // Pelvis and hips (external)
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Hip pain", department: "Orthopedics" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Pelvic pain", department: "Gynecology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Groin pain", department: "Urology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Painful urination", department: "Urology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Frequent urination", department: "Urology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Blood in urine", department: "Urology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Testicle pain", department: "Urology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Genital itching", department: "Urology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Genital discharge", department: "Urology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Menstrual cramps", department: "Gynecology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Irregular periods", department: "Gynecology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Vaginal discharge", department: "Gynecology" },
+  { regionSlug: "pelvis", bodyArea: "Pelvis and hips", keyword: "Pregnancy symptoms", department: "Gynecology" },
+  // Legs and knees
+  { regionSlug: "knee_joint", bodyArea: "Legs and knees", keyword: "Knee pain", department: "Orthopedics" },
+  { regionSlug: "knee_joint", bodyArea: "Legs and knees", keyword: "Knee swelling", department: "Orthopedics" },
+  { regionSlug: "knee_joint", bodyArea: "Legs and knees", keyword: "Knee stiffness", department: "Orthopedics" },
+  { regionSlug: "knee_joint", bodyArea: "Legs and knees", keyword: "Knee injury", department: "Orthopedics" },
+  { regionSlug: "knee_joint", bodyArea: "Legs and knees", keyword: "Leg pain", department: "Orthopedics" },
+  { regionSlug: "knee_joint", bodyArea: "Legs and knees", keyword: "Calf muscle cramp", department: "Orthopedics" },
+  { regionSlug: "knee_joint", bodyArea: "Legs and knees", keyword: "Shin pain", department: "Orthopedics" },
+  { regionSlug: "knee_joint", bodyArea: "Legs and knees", keyword: "Leg swelling", department: "General Medicine" },
+  { regionSlug: "knee_joint", bodyArea: "Legs and knees", keyword: "Varicose veins", department: "General Medicine" },
+  // Feet
+  { regionSlug: "feet", bodyArea: "Feet", keyword: "Foot pain", department: "Orthopedics" },
+  { regionSlug: "feet", bodyArea: "Feet", keyword: "Ankle pain", department: "Orthopedics" },
+  { regionSlug: "feet", bodyArea: "Feet", keyword: "Ankle sprain", department: "Orthopedics" },
+  { regionSlug: "feet", bodyArea: "Feet", keyword: "Heel pain", department: "Orthopedics" },
+  { regionSlug: "feet", bodyArea: "Feet", keyword: "Toe pain", department: "Orthopedics" },
+  { regionSlug: "feet", bodyArea: "Feet", keyword: "Ingrown toenail", department: "Dermatology" },
+  { regionSlug: "feet", bodyArea: "Feet", keyword: "Foot swelling", department: "General Medicine" },
+  // Brain and nerves (internal)
+  { regionSlug: "head_neuro", bodyArea: "Brain and nerves", keyword: "Headache", department: "Neurology" },
+  { regionSlug: "head_neuro", bodyArea: "Brain and nerves", keyword: "Dizziness", department: "Neurology" },
+  { regionSlug: "head_neuro", bodyArea: "Brain and nerves", keyword: "Fainting", department: "Neurology" },
+  { regionSlug: "head_neuro", bodyArea: "Brain and nerves", keyword: "Seizure", department: "Neurology" },
+  { regionSlug: "head_neuro", bodyArea: "Brain and nerves", keyword: "Memory loss", department: "Neurology" },
+  { regionSlug: "head_neuro", bodyArea: "Brain and nerves", keyword: "Numbness in hands", department: "Neurology" },
+  { regionSlug: "head_neuro", bodyArea: "Brain and nerves", keyword: "Numbness in feet", department: "Neurology" },
+  { regionSlug: "head_neuro", bodyArea: "Brain and nerves", keyword: "Tingling in feet", department: "Neurology" },
+  { regionSlug: "head_neuro", bodyArea: "Brain and nerves", keyword: "Muscle weakness", department: "Neurology" },
+  { regionSlug: "head_neuro", bodyArea: "Brain and nerves", keyword: "Sleep problems", department: "Neurology" },
+  // Heart (internal)
+  { regionSlug: "chest_heart", bodyArea: "Heart", keyword: "Chest pain", department: "Cardiology" },
+  { regionSlug: "chest_heart", bodyArea: "Heart", keyword: "Palpitations", department: "Cardiology" },
+  { regionSlug: "chest_heart", bodyArea: "Heart", keyword: "High blood pressure", department: "Cardiology" },
+  { regionSlug: "chest_heart", bodyArea: "Heart", keyword: "Irregular heartbeat", department: "Cardiology" },
+  { regionSlug: "chest_heart", bodyArea: "Heart", keyword: "Chest tightness on walking", department: "Cardiology" },
+  { regionSlug: "chest_heart", bodyArea: "Heart", keyword: "Swelling in ankles", department: "Cardiology" },
+  // Lungs (internal)
+  { regionSlug: "chest_lungs", bodyArea: "Lungs", keyword: "Cough", department: "Pulmonology" },
+  { regionSlug: "chest_lungs", bodyArea: "Lungs", keyword: "Dry cough", department: "Pulmonology" },
+  { regionSlug: "chest_lungs", bodyArea: "Lungs", keyword: "Shortness of breath", department: "Pulmonology" },
+  { regionSlug: "chest_lungs", bodyArea: "Lungs", keyword: "Wheezing", department: "Pulmonology" },
+  { regionSlug: "chest_lungs", bodyArea: "Lungs", keyword: "Asthma symptoms", department: "Pulmonology" },
+  { regionSlug: "chest_lungs", bodyArea: "Lungs", keyword: "Chest tightness", department: "Pulmonology" },
+  { regionSlug: "chest_lungs", bodyArea: "Lungs", keyword: "Phlegm", department: "Pulmonology" },
+  { regionSlug: "chest_lungs", bodyArea: "Lungs", keyword: "Repeated chest infection", department: "Pulmonology" },
+  // Stomach and gut (internal)
+  { regionSlug: "abdomen_stomach", bodyArea: "Stomach and gut", keyword: "Stomach pain", department: "Gastroenterology" },
+  { regionSlug: "abdomen_stomach", bodyArea: "Stomach and gut", keyword: "Acidity", department: "Gastroenterology" },
+  { regionSlug: "abdomen_stomach", bodyArea: "Stomach and gut", keyword: "Heartburn", department: "Gastroenterology" },
+  { regionSlug: "abdomen_stomach", bodyArea: "Stomach and gut", keyword: "Bloating", department: "Gastroenterology" },
+  { regionSlug: "abdomen_stomach", bodyArea: "Stomach and gut", keyword: "Nausea", department: "Gastroenterology" },
+  { regionSlug: "abdomen_stomach", bodyArea: "Stomach and gut", keyword: "Vomiting", department: "Gastroenterology" },
+  { regionSlug: "abdomen_stomach", bodyArea: "Stomach and gut", keyword: "Diarrhea", department: "Gastroenterology" },
+  { regionSlug: "abdomen_stomach", bodyArea: "Stomach and gut", keyword: "Constipation", department: "Gastroenterology" },
+  { regionSlug: "abdomen_stomach", bodyArea: "Stomach and gut", keyword: "Blood in stool", department: "Gastroenterology" },
+  // Liver (internal)
+  { regionSlug: "abdomen_liver", bodyArea: "Liver", keyword: "Liver pain", department: "Gastroenterology" },
+  { regionSlug: "abdomen_liver", bodyArea: "Liver", keyword: "Jaundice", department: "Gastroenterology" },
+  { regionSlug: "abdomen_liver", bodyArea: "Liver", keyword: "Fatty liver", department: "Gastroenterology" },
+  { regionSlug: "abdomen_liver", bodyArea: "Liver", keyword: "Hepatitis symptoms", department: "Gastroenterology" },
+  { regionSlug: "abdomen_liver", bodyArea: "Liver", keyword: "Right upper abdomen pain", department: "Gastroenterology" },
+  // Kidneys and urinary (internal)
+  { regionSlug: "abdomen_kidneys", bodyArea: "Kidneys and urinary", keyword: "Kidney pain", department: "Urology" },
+  { regionSlug: "abdomen_kidneys", bodyArea: "Kidneys and urinary", keyword: "Kidney stone pain", department: "Urology" },
+  { regionSlug: "abdomen_kidneys", bodyArea: "Kidneys and urinary", keyword: "Urine infection", department: "Urology" },
+  { regionSlug: "abdomen_kidneys", bodyArea: "Kidneys and urinary", keyword: "Burning urination", department: "Urology" },
+  { regionSlug: "abdomen_kidneys", bodyArea: "Kidneys and urinary", keyword: "Blood in urine", department: "Urology" },
+  { regionSlug: "abdomen_kidneys", bodyArea: "Kidneys and urinary", keyword: "Frequent urination", department: "Urology" },
+  { regionSlug: "abdomen_kidneys", bodyArea: "Kidneys and urinary", keyword: "Flank pain", department: "Urology" },
+  // Reproductive and pelvic (internal)
+  { regionSlug: "pelvis_reproductive", bodyArea: "Reproductive and pelvic", keyword: "Pelvic pain", department: "Gynecology" },
+  { regionSlug: "pelvis_reproductive", bodyArea: "Reproductive and pelvic", keyword: "Menstrual cramps", department: "Gynecology" },
+  { regionSlug: "pelvis_reproductive", bodyArea: "Reproductive and pelvic", keyword: "Heavy periods", department: "Gynecology" },
+  { regionSlug: "pelvis_reproductive", bodyArea: "Reproductive and pelvic", keyword: "Irregular periods", department: "Gynecology" },
+  { regionSlug: "pelvis_reproductive", bodyArea: "Reproductive and pelvic", keyword: "Pregnancy symptoms", department: "Gynecology" },
+  { regionSlug: "pelvis_reproductive", bodyArea: "Reproductive and pelvic", keyword: "Trouble conceiving", department: "Gynecology" },
+  { regionSlug: "pelvis_reproductive", bodyArea: "Reproductive and pelvic", keyword: "Testicle pain", department: "Urology" },
+  { regionSlug: "pelvis_reproductive", bodyArea: "Reproductive and pelvic", keyword: "Genital itching", department: "Urology" },
+  { regionSlug: "pelvis_reproductive", bodyArea: "Reproductive and pelvic", keyword: "Genital discharge", department: "Urology" },
+  { regionSlug: "pelvis_reproductive", bodyArea: "Reproductive and pelvic", keyword: "Painful urination", department: "Urology" },
+  // Whole body (fallback)
+  { regionSlug: "whole_body", bodyArea: "Whole body", keyword: "Fever", department: "General Medicine" },
+  { regionSlug: "whole_body", bodyArea: "Whole body", keyword: "Body ache", department: "General Medicine" },
+  { regionSlug: "whole_body", bodyArea: "Whole body", keyword: "Tiredness", department: "General Medicine" },
+  { regionSlug: "whole_body", bodyArea: "Whole body", keyword: "Weight loss", department: "General Medicine" },
+  { regionSlug: "whole_body", bodyArea: "Whole body", keyword: "Cold and flu", department: "General Medicine" },
+  { regionSlug: "whole_body", bodyArea: "Whole body", keyword: "Allergy", department: "General Medicine" },
+  { regionSlug: "whole_body", bodyArea: "Whole body", keyword: "Skin rash", department: "Dermatology" },
+  { regionSlug: "whole_body", bodyArea: "Whole body", keyword: "Itching", department: "Dermatology" },
+  { regionSlug: "whole_body", bodyArea: "Whole body", keyword: "Acne", department: "Dermatology" },
+  { regionSlug: "whole_body", bodyArea: "Whole body", keyword: "Eczema flare", department: "Dermatology" },
 ];
 
 async function ensureGeneralMedicineDepartment() {
@@ -70,29 +254,51 @@ async function ensureGeneralMedicineDepartment() {
   );
 }
 
+async function ensureTriageDepartments() {
+  const departments = await findActiveDepartments();
+  const byName = new Map(
+    departments.map((department) => [
+      department.name.toLowerCase(),
+      department.id,
+    ]),
+  );
+
+  for (const seed of TRIAGE_DEPARTMENTS) {
+    if (byName.has(seed.name.toLowerCase())) continue;
+    const existing = await findDepartmentByName(seed.name);
+    const department =
+      existing ?? (await createDepartmentByName(seed.name, seed.description));
+    byName.set(seed.name.toLowerCase(), department.id);
+  }
+
+  return byName;
+}
+
 async function ensureDefaultSymptomTags() {
-  if ((await countSymptomTags()) > 0) {
+  if ((await countSymptomTagsWithRegion()) > 0) {
     return;
   }
 
-  await ensureGeneralMedicineDepartment();
-  const departments = await findActiveDepartments();
+  // Remove the first generation of tags that had no body map region.
+  await deleteLegacySymptomTags();
 
-  const tags: { keyword: string; bodyArea: string; departmentId: string }[] =
-    [];
+  const departmentIds = await ensureTriageDepartments();
+  const tags: {
+    regionSlug: string;
+    keyword: string;
+    bodyArea: string;
+    departmentId: string;
+  }[] = [];
 
   for (const tag of DEFAULT_SYMPTOM_TAGS) {
-    const match = departments.find((department) =>
-      department.name.toLowerCase().includes(tag.departmentPattern),
-    );
-
-    if (match) {
-      tags.push({
-        keyword: tag.keyword,
-        bodyArea: tag.bodyArea,
-        departmentId: match.id,
-      });
-    }
+    const departmentId = departmentIds.get(tag.department.toLowerCase());
+    if (!departmentId) continue;
+    tags.push({
+      regionSlug: tag.regionSlug,
+      keyword: tag.keyword,
+      bodyArea: tag.bodyArea,
+      departmentId,
+    });
   }
 
   if (tags.length > 0) {
@@ -106,6 +312,7 @@ export async function listSymptomTags(query?: string) {
 
   return tags.map((tag) => ({
     id: tag.id,
+    regionSlug: tag.regionSlug,
     keyword: tag.keyword,
     bodyArea: tag.bodyArea,
     departmentId: tag.departmentId,

@@ -472,9 +472,10 @@ model OnlineConsultancy {
 }
 
 /// Bridge table that maps layman symptom keywords and body areas to a
-/// department. The patient booking form uses it to resolve a department.
+/// department. regionSlug matches the data-region value on the body map.
 model SymptomTag {
   id           String   @id @default(uuid())
+  regionSlug   String   @default("")
   keyword      String
   bodyArea     String
   departmentId String
@@ -483,7 +484,8 @@ model SymptomTag {
 
   department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
 
-  @@unique([keyword, bodyArea])
+  @@unique([regionSlug, keyword])
+  @@index([regionSlug])
   @@index([bodyArea])
   @@index([departmentId])
 }

@@ -15,7 +15,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 /**
  * Model SymptomTag
  * Bridge table that maps layman symptom keywords and body areas to a
- * department. The patient booking form uses it to resolve a department.
+ * department. regionSlug matches the data-region value on the body map.
  */
 export type SymptomTagModel = runtime.Types.Result.DefaultSelection<Prisma.$SymptomTagPayload>
 
@@ -27,6 +27,7 @@ export type AggregateSymptomTag = {
 
 export type SymptomTagMinAggregateOutputType = {
   id: string | null
+  regionSlug: string | null
   keyword: string | null
   bodyArea: string | null
   departmentId: string | null
@@ -36,6 +37,7 @@ export type SymptomTagMinAggregateOutputType = {
 
 export type SymptomTagMaxAggregateOutputType = {
   id: string | null
+  regionSlug: string | null
   keyword: string | null
   bodyArea: string | null
   departmentId: string | null
@@ -45,6 +47,7 @@ export type SymptomTagMaxAggregateOutputType = {
 
 export type SymptomTagCountAggregateOutputType = {
   id: number
+  regionSlug: number
   keyword: number
   bodyArea: number
   departmentId: number
@@ -56,6 +59,7 @@ export type SymptomTagCountAggregateOutputType = {
 
 export type SymptomTagMinAggregateInputType = {
   id?: true
+  regionSlug?: true
   keyword?: true
   bodyArea?: true
   departmentId?: true
@@ -65,6 +69,7 @@ export type SymptomTagMinAggregateInputType = {
 
 export type SymptomTagMaxAggregateInputType = {
   id?: true
+  regionSlug?: true
   keyword?: true
   bodyArea?: true
   departmentId?: true
@@ -74,6 +79,7 @@ export type SymptomTagMaxAggregateInputType = {
 
 export type SymptomTagCountAggregateInputType = {
   id?: true
+  regionSlug?: true
   keyword?: true
   bodyArea?: true
   departmentId?: true
@@ -156,6 +162,7 @@ export type SymptomTagGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 
 export type SymptomTagGroupByOutputType = {
   id: string
+  regionSlug: string
   keyword: string
   bodyArea: string
   departmentId: string
@@ -186,6 +193,7 @@ export type SymptomTagWhereInput = {
   OR?: Prisma.SymptomTagWhereInput[]
   NOT?: Prisma.SymptomTagWhereInput | Prisma.SymptomTagWhereInput[]
   id?: Prisma.StringFilter<"SymptomTag"> | string
+  regionSlug?: Prisma.StringFilter<"SymptomTag"> | string
   keyword?: Prisma.StringFilter<"SymptomTag"> | string
   bodyArea?: Prisma.StringFilter<"SymptomTag"> | string
   departmentId?: Prisma.StringFilter<"SymptomTag"> | string
@@ -196,6 +204,7 @@ export type SymptomTagWhereInput = {
 
 export type SymptomTagOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  regionSlug?: Prisma.SortOrder
   keyword?: Prisma.SortOrder
   bodyArea?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
@@ -206,20 +215,22 @@ export type SymptomTagOrderByWithRelationInput = {
 
 export type SymptomTagWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  keyword_bodyArea?: Prisma.SymptomTagKeywordBodyAreaCompoundUniqueInput
+  regionSlug_keyword?: Prisma.SymptomTagRegionSlugKeywordCompoundUniqueInput
   AND?: Prisma.SymptomTagWhereInput | Prisma.SymptomTagWhereInput[]
   OR?: Prisma.SymptomTagWhereInput[]
   NOT?: Prisma.SymptomTagWhereInput | Prisma.SymptomTagWhereInput[]
+  regionSlug?: Prisma.StringFilter<"SymptomTag"> | string
   keyword?: Prisma.StringFilter<"SymptomTag"> | string
   bodyArea?: Prisma.StringFilter<"SymptomTag"> | string
   departmentId?: Prisma.StringFilter<"SymptomTag"> | string
   createdAt?: Prisma.DateTimeFilter<"SymptomTag"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SymptomTag"> | Date | string
   department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
-}, "id" | "keyword_bodyArea">
+}, "id" | "regionSlug_keyword">
 
 export type SymptomTagOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  regionSlug?: Prisma.SortOrder
   keyword?: Prisma.SortOrder
   bodyArea?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
@@ -235,6 +246,7 @@ export type SymptomTagScalarWhereWithAggregatesInput = {
   OR?: Prisma.SymptomTagScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SymptomTagScalarWhereWithAggregatesInput | Prisma.SymptomTagScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"SymptomTag"> | string
+  regionSlug?: Prisma.StringWithAggregatesFilter<"SymptomTag"> | string
   keyword?: Prisma.StringWithAggregatesFilter<"SymptomTag"> | string
   bodyArea?: Prisma.StringWithAggregatesFilter<"SymptomTag"> | string
   departmentId?: Prisma.StringWithAggregatesFilter<"SymptomTag"> | string
@@ -244,6 +256,7 @@ export type SymptomTagScalarWhereWithAggregatesInput = {
 
 export type SymptomTagCreateInput = {
   id?: string
+  regionSlug?: string
   keyword: string
   bodyArea: string
   createdAt?: Date | string
@@ -253,6 +266,7 @@ export type SymptomTagCreateInput = {
 
 export type SymptomTagUncheckedCreateInput = {
   id?: string
+  regionSlug?: string
   keyword: string
   bodyArea: string
   departmentId: string
@@ -262,6 +276,7 @@ export type SymptomTagUncheckedCreateInput = {
 
 export type SymptomTagUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  regionSlug?: Prisma.StringFieldUpdateOperationsInput | string
   keyword?: Prisma.StringFieldUpdateOperationsInput | string
   bodyArea?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -271,6 +286,7 @@ export type SymptomTagUpdateInput = {
 
 export type SymptomTagUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  regionSlug?: Prisma.StringFieldUpdateOperationsInput | string
   keyword?: Prisma.StringFieldUpdateOperationsInput | string
   bodyArea?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -280,6 +296,7 @@ export type SymptomTagUncheckedUpdateInput = {
 
 export type SymptomTagCreateManyInput = {
   id?: string
+  regionSlug?: string
   keyword: string
   bodyArea: string
   departmentId: string
@@ -289,6 +306,7 @@ export type SymptomTagCreateManyInput = {
 
 export type SymptomTagUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  regionSlug?: Prisma.StringFieldUpdateOperationsInput | string
   keyword?: Prisma.StringFieldUpdateOperationsInput | string
   bodyArea?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -297,6 +315,7 @@ export type SymptomTagUpdateManyMutationInput = {
 
 export type SymptomTagUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  regionSlug?: Prisma.StringFieldUpdateOperationsInput | string
   keyword?: Prisma.StringFieldUpdateOperationsInput | string
   bodyArea?: Prisma.StringFieldUpdateOperationsInput | string
   departmentId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -314,13 +333,14 @@ export type SymptomTagOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type SymptomTagKeywordBodyAreaCompoundUniqueInput = {
+export type SymptomTagRegionSlugKeywordCompoundUniqueInput = {
+  regionSlug: string
   keyword: string
-  bodyArea: string
 }
 
 export type SymptomTagCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  regionSlug?: Prisma.SortOrder
   keyword?: Prisma.SortOrder
   bodyArea?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
@@ -330,6 +350,7 @@ export type SymptomTagCountOrderByAggregateInput = {
 
 export type SymptomTagMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  regionSlug?: Prisma.SortOrder
   keyword?: Prisma.SortOrder
   bodyArea?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
@@ -339,6 +360,7 @@ export type SymptomTagMaxOrderByAggregateInput = {
 
 export type SymptomTagMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  regionSlug?: Prisma.SortOrder
   keyword?: Prisma.SortOrder
   bodyArea?: Prisma.SortOrder
   departmentId?: Prisma.SortOrder
@@ -390,6 +412,7 @@ export type SymptomTagUncheckedUpdateManyWithoutDepartmentNestedInput = {
 
 export type SymptomTagCreateWithoutDepartmentInput = {
   id?: string
+  regionSlug?: string
   keyword: string
   bodyArea: string
   createdAt?: Date | string
@@ -398,6 +421,7 @@ export type SymptomTagCreateWithoutDepartmentInput = {
 
 export type SymptomTagUncheckedCreateWithoutDepartmentInput = {
   id?: string
+  regionSlug?: string
   keyword: string
   bodyArea: string
   createdAt?: Date | string
@@ -435,6 +459,7 @@ export type SymptomTagScalarWhereInput = {
   OR?: Prisma.SymptomTagScalarWhereInput[]
   NOT?: Prisma.SymptomTagScalarWhereInput | Prisma.SymptomTagScalarWhereInput[]
   id?: Prisma.StringFilter<"SymptomTag"> | string
+  regionSlug?: Prisma.StringFilter<"SymptomTag"> | string
   keyword?: Prisma.StringFilter<"SymptomTag"> | string
   bodyArea?: Prisma.StringFilter<"SymptomTag"> | string
   departmentId?: Prisma.StringFilter<"SymptomTag"> | string
@@ -444,6 +469,7 @@ export type SymptomTagScalarWhereInput = {
 
 export type SymptomTagCreateManyDepartmentInput = {
   id?: string
+  regionSlug?: string
   keyword: string
   bodyArea: string
   createdAt?: Date | string
@@ -452,6 +478,7 @@ export type SymptomTagCreateManyDepartmentInput = {
 
 export type SymptomTagUpdateWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  regionSlug?: Prisma.StringFieldUpdateOperationsInput | string
   keyword?: Prisma.StringFieldUpdateOperationsInput | string
   bodyArea?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -460,6 +487,7 @@ export type SymptomTagUpdateWithoutDepartmentInput = {
 
 export type SymptomTagUncheckedUpdateWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  regionSlug?: Prisma.StringFieldUpdateOperationsInput | string
   keyword?: Prisma.StringFieldUpdateOperationsInput | string
   bodyArea?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -468,6 +496,7 @@ export type SymptomTagUncheckedUpdateWithoutDepartmentInput = {
 
 export type SymptomTagUncheckedUpdateManyWithoutDepartmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  regionSlug?: Prisma.StringFieldUpdateOperationsInput | string
   keyword?: Prisma.StringFieldUpdateOperationsInput | string
   bodyArea?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -478,6 +507,7 @@ export type SymptomTagUncheckedUpdateManyWithoutDepartmentInput = {
 
 export type SymptomTagSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  regionSlug?: boolean
   keyword?: boolean
   bodyArea?: boolean
   departmentId?: boolean
@@ -488,6 +518,7 @@ export type SymptomTagSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type SymptomTagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  regionSlug?: boolean
   keyword?: boolean
   bodyArea?: boolean
   departmentId?: boolean
@@ -498,6 +529,7 @@ export type SymptomTagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
 
 export type SymptomTagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  regionSlug?: boolean
   keyword?: boolean
   bodyArea?: boolean
   departmentId?: boolean
@@ -508,6 +540,7 @@ export type SymptomTagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
 
 export type SymptomTagSelectScalar = {
   id?: boolean
+  regionSlug?: boolean
   keyword?: boolean
   bodyArea?: boolean
   departmentId?: boolean
@@ -515,7 +548,7 @@ export type SymptomTagSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SymptomTagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "keyword" | "bodyArea" | "departmentId" | "createdAt" | "updatedAt", ExtArgs["result"]["symptomTag"]>
+export type SymptomTagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "regionSlug" | "keyword" | "bodyArea" | "departmentId" | "createdAt" | "updatedAt", ExtArgs["result"]["symptomTag"]>
 export type SymptomTagInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
 }
@@ -533,6 +566,7 @@ export type $SymptomTagPayload<ExtArgs extends runtime.Types.Extensions.Internal
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    regionSlug: string
     keyword: string
     bodyArea: string
     departmentId: string
@@ -963,6 +997,7 @@ export interface Prisma__SymptomTagClient<T, Null = never, ExtArgs extends runti
  */
 export interface SymptomTagFieldRefs {
   readonly id: Prisma.FieldRef<"SymptomTag", 'String'>
+  readonly regionSlug: Prisma.FieldRef<"SymptomTag", 'String'>
   readonly keyword: Prisma.FieldRef<"SymptomTag", 'String'>
   readonly bodyArea: Prisma.FieldRef<"SymptomTag", 'String'>
   readonly departmentId: Prisma.FieldRef<"SymptomTag", 'String'>

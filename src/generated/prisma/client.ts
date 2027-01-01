@@ -122,7 +122,7 @@ export type OnlineConsultancy = Prisma.OnlineConsultancyModel
 /**
  * Model SymptomTag
  * Bridge table that maps layman symptom keywords and body areas to a
- * department. The patient booking form uses it to resolve a department.
+ * department. regionSlug matches the data-region value on the body map.
  */
 export type SymptomTag = Prisma.SymptomTagModel
 /**

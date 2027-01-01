@@ -325,6 +325,7 @@ export type OnlineConsultancyScalarFieldEnum = (typeof OnlineConsultancyScalarFi
 
 export const SymptomTagScalarFieldEnum = {
   id: 'id',
+  regionSlug: 'regionSlug',
   keyword: 'keyword',
   bodyArea: 'bodyArea',
   departmentId: 'departmentId',

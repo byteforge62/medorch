@@ -74,6 +74,7 @@ export async function findSymptomTags(query?: string) {
     orderBy: [{ bodyArea: "asc" }, { keyword: "asc" }],
     select: {
       id: true,
+      regionSlug: true,
       keyword: true,
       bodyArea: true,
       departmentId: true,
@@ -88,8 +89,12 @@ export async function findSymptomTags(query?: string) {
   });
 }
 
-export async function countSymptomTags() {
-  return prisma.symptomTag.count();
+export async function countSymptomTagsWithRegion() {
+  return prisma.symptomTag.count({ where: { NOT: { regionSlug: "" } } });
+}
+
+export async function deleteLegacySymptomTags() {
+  await prisma.symptomTag.deleteMany({ where: { regionSlug: "" } });
 }
 
 export async function findSymptomTagsByIds(ids: string[]) {
@@ -99,6 +104,7 @@ export async function findSymptomTagsByIds(ids: string[]) {
     where: { id: { in: ids } },
     select: {
       id: true,
+      regionSlug: true,
       keyword: true,
       bodyArea: true,
       departmentId: true,
@@ -136,7 +142,12 @@ export async function createDepartmentByName(name: string, description: string) 
 }
 
 export async function createSymptomTags(
-  tags: { keyword: string; bodyArea: string; departmentId: string }[],
+  tags: {
+    regionSlug: string;
+    keyword: string;
+    bodyArea: string;
+    departmentId: string;
+  }[],
 ) {
   await prisma.symptomTag.createMany({
     data: tags,

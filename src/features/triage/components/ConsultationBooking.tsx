@@ -1,16 +1,21 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
-import { ClipboardText, FirstAidKit } from '@phosphor-icons/react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+  ClipboardText,
+  FirstAidKit,
+  Question,
+  X,
+} from '@phosphor-icons/react';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { apiClient } from '@/lib/api/client';
 import { useAutoRefresh } from '@/lib/hooks/useAutoRefresh';
 import { useToast } from '@/components/ui/ToastProvider';
 import {
-  SymptomPicker,
-  type SymptomSelection,
-} from './SymptomPicker';
+  BODY_REGIONS,
+  BodySymptomSelector,
+} from './BodySymptomSelector';
 
 type ConsultationStatus =
   | 'PENDING_TRIAGE'
@@ -53,6 +58,15 @@ export type ConsultationRecord = {
   history: ConsultationEvent[];
 };
 
+type SymptomTagOption = {
+  id: string;
+  regionSlug: string;
+  keyword: string;
+  bodyArea: string;
+  departmentId: string;
+  departmentName: string;
+};
+
 export const CONSULTATION_STATUS_LABEL: Record<
   ConsultationStatus,
   string
@@ -84,14 +98,16 @@ function formatWhen(value: string) {
 export function ConsultationBooking() {
   const toast = useToast();
   const [consultations, setConsultations] = useState<ConsultationRecord[]>([]);
+  const [tags, setTags] = useState<SymptomTagOption[]>([]);
+  const [tagsLoading, setTagsLoading] = useState(true);
+  const [tagsFailed, setTagsFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [chiefComplaint, setChiefComplaint] = useState('');
-  const [selection, setSelection] = useState<SymptomSelection>({
-    tagIds: [],
-    notSure: false,
-  });
+  const [region, setRegion] = useState<string | null>(null);
+  const [tagIds, setTagIds] = useState<string[]>([]);
+  const [notSure, setNotSure] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -129,6 +145,58 @@ export function ConsultationBooking() {
     };
   }, [reloadKey]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadTags() {
+      try {
+        const data = await apiClient.get<SymptomTagOption[]>(
+          '/api/triage/symptoms',
+        );
+        if (!cancelled) {
+          setTags(Array.isArray(data) ? data : []);
+          setTagsFailed(false);
+        }
+      } catch {
+        if (!cancelled) setTagsFailed(true);
+      } finally {
+        if (!cancelled) setTagsLoading(false);
+      }
+    }
+
+    void loadTags();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const regionTags = useMemo(
+    () =>
+      region ? tags.filter((tag) => tag.regionSlug === region) : [],
+    [tags, region],
+  );
+
+  const selectedTags = useMemo(
+    () => tags.filter((tag) => tagIds.includes(tag.id)),
+    [tags, tagIds],
+  );
+
+  function toggleTag(id: string) {
+    setTagIds((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
+    );
+    setNotSure(false);
+  }
+
+  function chooseNotSure() {
+    setTagIds([]);
+    setRegion(null);
+    setNotSure((current) => !current);
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     const complaint = chiefComplaint.trim();
@@ -146,13 +214,15 @@ export function ConsultationBooking() {
         '/api/consultations',
         {
           chiefComplaint: complaint,
-          selectedTagIds: selection.tagIds,
-          notSure: selection.notSure,
+          selectedTagIds: tagIds,
+          notSure,
         },
       );
       setConsultations((current) => [created, ...current]);
       setChiefComplaint('');
-      setSelection({ tagIds: [], notSure: false });
+      setTagIds([]);
+      setRegion(null);
+      setNotSure(false);
       toast.success(
         created.status === 'PENDING_TRIAGE'
           ? 'Request sent. The triage team will assign it.'
@@ -180,8 +250,8 @@ export function ConsultationBooking() {
           Tell us what is wrong
         </h1>
         <p className="mt-2 max-w-[58ch] text-[13px] leading-[1.6] text-white/65">
-          Search a symptom or body part. We find the right department for you.
-          If you are not sure, choose &ldquo;I&apos;m not sure&rdquo;.
+          Tap the body part or organ that hurts. We show common symptoms and
+          find the right department for you.
         </p>
       </header>
 
@@ -197,11 +267,135 @@ export function ConsultationBooking() {
             Book a consultation
           </h2>
           <p className="text-ink-muted mt-0.5 text-[11.5px]">
-            Describe your problem and pick the symptoms that match.
+            Pick a body part or an organ, then choose your symptoms. The
+            department is chosen for you.
           </p>
         </div>
 
         <form className="space-y-4 px-4 py-4 sm:px-5" onSubmit={submit}>
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+            <div className="space-y-2">
+              <BodySymptomSelector
+                selectedRegion={region}
+                onSelectRegion={(slug) => {
+                  setRegion(slug);
+                  if (slug) setNotSure(false);
+                }}
+              />
+              <button
+                type="button"
+                aria-pressed={notSure}
+                onClick={chooseNotSure}
+                className={`inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${
+                  notSure
+                    ? 'border-primary/35 bg-primary-soft text-primary'
+                    : 'border-border text-ink-secondary hover:bg-surface-subtle'
+                }`}
+              >
+                <Question size={13} aria-hidden="true" />
+                I&apos;m not sure / Whole body
+              </button>
+            </div>
+
+            <div className="border-border bg-surface-subtle min-h-56 space-y-3 rounded-[var(--radius-panel)] border p-3.5">
+              {notSure ? (
+                <div className="space-y-1.5">
+                  <p className="text-foreground text-[12px] font-semibold">
+                    No problem.
+                  </p>
+                  <p className="text-ink-secondary text-[11.5px]">
+                    Your request goes to the General Medicine department. You
+                    can also describe your problem below.
+                  </p>
+                </div>
+              ) : region ? (
+                <>
+                  <div>
+                    <p className="text-foreground text-[12px] font-semibold">
+                      {BODY_REGIONS[region]?.label ?? 'Selected area'}
+                    </p>
+                    <p className="text-ink-muted text-[11px]">
+                      Choose the symptoms that match you.
+                    </p>
+                  </div>
+                  {tagsLoading ? (
+                    <div className="space-y-1.5">
+                      <div className="bg-surface-muted h-7 w-24 animate-pulse rounded-full" />
+                      <div className="bg-surface-muted h-7 w-32 animate-pulse rounded-full" />
+                    </div>
+                  ) : tagsFailed ? (
+                    <p className="text-danger text-[11.5px]">
+                      The symptom list did not load. You can still describe
+                      your problem below.
+                    </p>
+                  ) : regionTags.length === 0 ? (
+                    <p className="text-ink-muted text-[11.5px]">
+                      No common symptom is listed for this area. Describe your
+                      problem below and the triage team will route it.
+                    </p>
+                  ) : (
+                    <ul className="flex flex-wrap gap-1.5">
+                      {regionTags.map((tag) => {
+                        const selected = tagIds.includes(tag.id);
+                        return (
+                          <li key={tag.id}>
+                            <button
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => toggleTag(tag.id)}
+                              className={`rounded-full border px-2.5 py-1 text-[11.5px] transition-colors ${
+                                selected
+                                  ? 'border-primary/35 bg-primary text-white font-semibold'
+                                  : 'border-border bg-sheet text-ink-secondary hover:bg-surface-subtle'
+                              }`}
+                            >
+                              {tag.keyword}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </>
+              ) : (
+                <div className="space-y-1.5">
+                  <p className="text-foreground text-[12px] font-semibold">
+                    Pick a body part or organ
+                  </p>
+                  <p className="text-ink-secondary text-[11.5px]">
+                    Tap the front or back body map. Common symptoms for that
+                    area appear here.
+                  </p>
+                </div>
+              )}
+
+              {selectedTags.length > 0 ? (
+                <div className="border-border space-y-1.5 border-t pt-2.5">
+                  <p className="text-ink-subtle text-[10.5px] font-semibold tracking-[0.08em] uppercase">
+                    Selected symptoms
+                  </p>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {selectedTags.map((tag) => (
+                      <li key={tag.id}>
+                        <button
+                          type="button"
+                          onClick={() => toggleTag(tag.id)}
+                          className="bg-primary-soft text-primary inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                        >
+                          {tag.keyword}
+                          <X size={11} aria-hidden="true" />
+                          <span className="sr-only">
+                            Remove {tag.keyword}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          </div>
+
           <label className="block">
             <span className="text-ink-secondary mb-1.5 block text-[11.5px] font-semibold">
               What is your main problem?
@@ -216,18 +410,11 @@ export function ConsultationBooking() {
               className="control text-ink placeholder:text-ink-subtle h-auto min-h-20 w-full resize-y px-3 py-2 text-[12.5px] outline-none"
               required
             />
+            <span className="text-ink-muted mt-1 block text-[11px]">
+              You can write your problem without picking a body part. The
+              triage team will assign the department.
+            </span>
           </label>
-
-          <div>
-            <p className="text-ink-secondary mb-1.5 text-[11.5px] font-semibold">
-              Symptoms or body part (optional)
-            </p>
-            <SymptomPicker value={selection} onChange={setSelection} />
-            <p className="text-ink-muted mt-1.5 text-[11px]">
-              The department is chosen for you. If nothing matches, describe the
-              problem above and submit it. The triage team will route it.
-            </p>
-          </div>
 
           {formError ? (
             <p role="alert" className="text-danger text-[11.5px]">
