@@ -106,6 +106,12 @@ export const interfaceTourPages: DocPage[] = [
             'Filter and read the chronological ledger of who changed what and when.',
           ],
           [
+            '**Online consultation**',
+            '`/consultancy`',
+            'PATIENT',
+            'Choose a problem area, choose an available doctor, describe the problem and discuss it in a message thread.',
+          ],
+          [
             '**Settings**',
             '`/settings`',
             'All roles',
@@ -207,7 +213,7 @@ export const interfaceTourPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'The patient dashboard greets you, shows a next-appointment card with date block, procedure, time, department, theatre and status, **Before your visit** and **After your visit** notes from the doctor, later upcoming and past appointments, an **Online consultation** panel to request a remote consultation, a **Your prescriptions** panel, notifications with mark-read controls, and your record summary.',
+        text: 'The patient dashboard greets you, shows a next-appointment card with date block, procedure, time, department, theatre and status, **Before your visit** and **After your visit** notes from the doctor, later upcoming and past appointments, an **Online consultation** panel with a link to the consultation page, a **Your prescriptions** panel, notifications with mark-read controls, and your record summary.',
       },
       {
         type: 'heading',

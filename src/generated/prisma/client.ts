@@ -120,6 +120,12 @@ export type PrescriptionItem = Prisma.PrescriptionItemModel
  */
 export type OnlineConsultancy = Prisma.OnlineConsultancyModel
 /**
+ * Model ConsultancyMessage
+ * One message in the discussion between the patient and the doctor for an
+ * online consultation.
+ */
+export type ConsultancyMessage = Prisma.ConsultancyMessageModel
+/**
  * Model Alert
  * 
  */

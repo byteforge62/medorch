@@ -6,7 +6,7 @@ export const patientCarePages: DocPage[] = [
     category: 'core-features',
     title: 'Patient notes, prescriptions & online consultation',
     description:
-      'How doctors add before-visit and after-visit notes, issue prescriptions, and answer online consultation requests that patients start from their dashboard.',
+      'How doctors add before-visit and after-visit notes, issue prescriptions, and answer online consultation requests that patients start from the consultation page.',
     keywords: [
       'patient care',
       'instructions',
@@ -113,7 +113,7 @@ export const patientCarePages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'An online consultation is a remote request that the patient starts when a hospital visit is not needed. The patient picks a specialist category, picks a doctor in that category, and sends the reason and symptoms. The doctor answers with a time and a video link, or declines the request.',
+        text: 'An online consultation is a remote request that the patient starts on the dedicated **Online consultation** page (`/consultancy`) when a hospital visit is not needed. The page guides the patient through three steps: choose the problem area, choose an available doctor in that area, then describe the problem. After the request, the patient and the doctor discuss the problem in a private message thread on the same page. The doctor schedules a time and a video link, or declines the request.',
       },
       {
         type: 'heading',
@@ -139,20 +139,24 @@ export const patientCarePages: DocPage[] = [
         type: 'steps',
         items: [
           {
-            title: 'Open Online consultation',
-            body: 'On `/dashboard`, find the **Online consultation** panel and click **Request**.',
+            title: 'Open the consultation page',
+            body: 'Click **Online consultation** in the sidebar, or click **Open consultations** in the **Online consultation** panel on `/dashboard`. The page is `/consultancy`.',
           },
           {
-            title: 'Choose a specialist category',
-            body: 'Step 1 lists the departments of available doctors, for example Orthopaedics. Paused doctors and empty categories do not appear.',
+            title: 'Choose the problem area',
+            body: 'Click **New request**. Step 1 shows one card for each department of the available doctors, for example Orthopaedics, with the number of available doctors. Paused doctors and empty categories do not appear.',
           },
           {
             title: 'Choose a doctor',
-            body: 'Step 2 lists only the doctors in the chosen category. The list stays disabled until a category is selected.',
+            body: 'Step 2 lists only the available doctors in the chosen area, with name and specialisation. Click **Change problem area** to go back.',
           },
           {
             title: 'Describe the problem',
             body: 'Step 3 asks for the reason (required, 3–1,000 characters), optional symptoms and an optional preferred time. Click **Send request**.',
+          },
+          {
+            title: 'Discuss the problem',
+            body: 'The new request opens in **Consultation and discussion**. Write messages to the doctor in the **Problem discussion** thread. The doctor receives an alert for each message, and the patient receives an alert for each doctor reply.',
           },
           {
             title: 'Wait for the doctor',
@@ -160,7 +164,7 @@ export const patientCarePages: DocPage[] = [
           },
           {
             title: 'Join or cancel',
-            body: 'When the doctor sets a time and a meeting link, the panel shows the time and a **Join video consultation** link. The patient can cancel an open request at any time.',
+            body: 'When the doctor sets a time and a meeting link, the page shows the time and a **Join video consultation** button. The patient can cancel an open request at any time.',
           },
         ],
       },
@@ -196,6 +200,10 @@ export const patientCarePages: DocPage[] = [
             body: 'For a scheduled request, click **Mark completed** after the call, or **Cancel** if it will not happen.',
           },
           {
+            title: 'Reply in the discussion',
+            body: 'Click **Discussion** on a request in the **Online consultancy** panel to open the message thread. Write a reply and click **Send**. Closed requests show the thread as read-only.',
+          },
+          {
             title: 'Issue a prescription (optional)',
             body: '`POST /api/consultancies/{id}/prescriptions` creates a prescription linked to the consultation. The patient sees it in the prescriptions panel and on their dashboard.',
           },
@@ -205,7 +213,7 @@ export const patientCarePages: DocPage[] = [
         type: 'callout',
         tone: 'note',
         title: 'Closed requests cannot change',
-        body: 'Once a request is Completed, Cancelled or Declined it is closed. Scheduling or completing it again returns `409 CONSULTANCY_CLOSED`.',
+        body: 'Once a request is Completed, Cancelled or Declined it is closed. Scheduling, completing or sending a message on it returns `409 CONSULTANCY_CLOSED`.',
       },
       {
         type: 'heading',
@@ -223,6 +231,7 @@ export const patientCarePages: DocPage[] = [
           ['Online consultations (read all)', 'Yes', 'Own requests only', '—', 'Own requests only'],
           ['Online consultations (answer, schedule, close)', 'Yes', 'Own requests only', '—', 'Cancel own open request only'],
           ['Online consultations (request)', '—', '—', '—', 'Yes'],
+          ['Consultation discussion (read, write)', 'Any request', 'Own requests only', '—', 'Own open requests only'],
         ],
       },
       {
@@ -249,6 +258,7 @@ export const patientCarePages: DocPage[] = [
           ['`/api/prescriptions/{id}`', '`PATCH`', 'ADMIN, issuing doctor', 'Change a prescription status to `ACTIVE`, `COMPLETED` or `CANCELLED`.'],
           ['`/api/consultancies`', '`GET`', 'ADMIN, DOCTOR', 'List online consultations. A doctor sees only their own.'],
           ['`/api/consultancies/{id}`', '`PATCH`', 'ADMIN, assigned doctor, patient (cancel)', 'Set status and, for scheduling, the time and meeting link.'],
+          ['`/api/consultancies/{id}/messages`', '`GET`, `POST`', 'ADMIN, assigned doctor, patient (own)', 'Read or add a message in the problem discussion.'],
           ['`/api/me/instructions`', '`GET`', 'PATIENT', 'Read notes for the signed-in patient’s appointments.'],
           ['`/api/me/prescriptions`', '`GET`', 'PATIENT', 'Read the signed-in patient’s prescriptions.'],
           ['`/api/me/consultancies`', '`GET`, `POST`', 'PATIENT', 'List or create online consultation requests.'],

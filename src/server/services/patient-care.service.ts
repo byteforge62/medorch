@@ -1,11 +1,13 @@
 import "server-only";
 
 import {
+  createConsultancyMessageRecord,
   createConsultancyRecord,
   createPrescriptionRecord,
   findConsultancies,
   findConsultanciesForPatientUserId,
   findConsultancyById,
+  findConsultancyMessages,
   findDoctorConsultancyAvailability,
   findDoctorUserForConsultancy,
   findInstructionsForPatientUserId,
@@ -229,7 +231,10 @@ export async function requestOnlineConsultancy(
     throw new Error("DOCTOR_INACTIVE");
   }
 
-  if (!doctor.doctorProfile.onlineConsultancyAvailable) {
+  const mode = input.mode ?? "ONLINE";
+
+  // Pausing online consultations does not stop hospital visit requests.
+  if (mode === "ONLINE" && !doctor.doctorProfile.onlineConsultancyAvailable) {
     throw new Error("DOCTOR_UNAVAILABLE");
   }
 
@@ -237,6 +242,7 @@ export async function requestOnlineConsultancy(
     patientId: patient.id,
     doctorId: doctor.id,
     actorUserId: userId,
+    mode,
     reason: input.reason,
     symptoms: input.symptoms ?? null,
     preferredAt: input.preferredAt ?? null,
@@ -246,8 +252,14 @@ export async function requestOnlineConsultancy(
     {
       userId: doctor.id,
       type: "SYSTEM",
-      title: "New online consultation request",
-      message: `${patient.name} asked for an online consultation.`,
+      title:
+        mode === "OFFLINE"
+          ? "New hospital visit request"
+          : "New online consultation request",
+      message:
+        mode === "OFFLINE"
+          ? `${patient.name} asked for a hospital visit.`
+          : `${patient.name} asked for an online consultation.`,
     },
     userId,
     doctor.id,
@@ -358,24 +370,34 @@ export async function updateOnlineConsultancy(
   );
 
   if (consultancy.patient.userId) {
+    const label =
+      consultancy.mode === "OFFLINE" ? "hospital visit" : "online consultation";
+    const Label =
+      consultancy.mode === "OFFLINE" ? "Hospital visit" : "Online consultation";
     const titles: Record<ConsultancyStatus, string> = {
-      REQUESTED: "Online consultation updated",
-      SCHEDULED: "Online consultation scheduled",
-      COMPLETED: "Online consultation completed",
-      CANCELLED: "Online consultation cancelled",
-      DECLINED: "Online consultation declined",
+      REQUESTED: `${Label} updated`,
+      SCHEDULED: `${Label} scheduled`,
+      COMPLETED: `${Label} completed`,
+      CANCELLED: `${Label} cancelled`,
+      DECLINED: `${Label} declined`,
     };
 
     const messages: Record<ConsultancyStatus, string> = {
-      REQUESTED: "Your online consultation request was updated.",
-      SCHEDULED: `Your online consultation is scheduled${
+      REQUESTED: `Your ${label} request was updated.`,
+      SCHEDULED: `Your ${label} is scheduled${
         updated.scheduledAt
           ? ` for ${updated.scheduledAt.toISOString()}`
           : ""
       }.`,
-      COMPLETED: "Your online consultation is complete. Open it to read the doctor's advice.",
-      CANCELLED: "Your online consultation was cancelled.",
-      DECLINED: "Your doctor declined the online consultation request.",
+      COMPLETED:
+        consultancy.mode === "OFFLINE"
+          ? "Your hospital visit is complete. Open it to read the doctor's advice."
+          : "Your online consultation is complete. Open it to read the doctor's advice.",
+      CANCELLED: `Your ${label} was cancelled.`,
+      DECLINED:
+        consultancy.mode === "OFFLINE"
+          ? "Your doctor declined the hospital visit request. Open it to read the reason."
+          : "Your doctor declined the online consultation request. Open it to read the reason.",
     };
 
     await createAlert(
@@ -391,6 +413,94 @@ export async function updateOnlineConsultancy(
   }
 
   return updated;
+}
+
+/* ------------------------ Consultation discussion ---------------------- */
+
+function canAccessConsultancy(
+  consultancy: {
+    doctorId: string;
+    patient: { userId: string | null };
+  },
+  actor: Actor,
+) {
+  if (actor.role === "ADMIN") return true;
+  if (actor.role === "DOCTOR") return consultancy.doctorId === actor.id;
+  if (actor.role === "PATIENT") return consultancy.patient.userId === actor.id;
+  return false;
+}
+
+export async function getConsultancyMessages(
+  consultancyId: string,
+  actor: Actor,
+) {
+  const consultancy = await findConsultancyById(consultancyId);
+
+  if (!consultancy) {
+    throw new Error("CONSULTANCY_NOT_FOUND");
+  }
+
+  if (!canAccessConsultancy(consultancy, actor)) {
+    throw new Error("CONSULTANCY_FORBIDDEN");
+  }
+
+  return findConsultancyMessages(consultancyId);
+}
+
+export async function sendConsultancyMessage(
+  consultancyId: string,
+  actor: Actor,
+  body: string,
+) {
+  const consultancy = await findConsultancyById(consultancyId);
+
+  if (!consultancy) {
+    throw new Error("CONSULTANCY_NOT_FOUND");
+  }
+
+  if (!canAccessConsultancy(consultancy, actor)) {
+    throw new Error("CONSULTANCY_FORBIDDEN");
+  }
+
+  if (TERMINAL_CONSULTANCY_STATUSES.includes(consultancy.status)) {
+    throw new Error("CONSULTANCY_CLOSED");
+  }
+
+  const message = await createConsultancyMessageRecord({
+    consultancyId,
+    senderId: actor.id,
+    senderRole: actor.role,
+    body,
+  });
+
+  if (actor.role === "PATIENT" && consultancy.doctorId) {
+    await createAlert(
+      {
+        userId: consultancy.doctorId,
+        type: "SYSTEM",
+        title: "New message on an online consultation",
+        message: `${consultancy.patient.name} sent a message about the online consultation.`,
+      },
+      actor.id,
+      consultancy.doctorId,
+    );
+  } else if (
+    actor.role !== "PATIENT" &&
+    consultancy.patient.userId
+  ) {
+    await createAlert(
+      {
+        userId: consultancy.patient.userId,
+        type: "SYSTEM",
+        title: "New message from your doctor",
+        message: `Your doctor sent a message about your online consultation.`,
+      },
+      actor.id,
+      consultancy.patient.name,
+    );
+  }
+
+  return message;
 }
 
 /* ------------------------------- Portal -------------------------------- */

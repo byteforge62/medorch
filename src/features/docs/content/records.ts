@@ -171,7 +171,7 @@ export const recordPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'After sign-in, the patient dashboard shows a greeting, your next appointment with a date block, procedure, time, department, theatre and status, **Before your visit** and **After your visit** notes from your doctor, later upcoming appointments, past appointments, an **Online consultation** panel with a request form and past requests, a **Your prescriptions** panel, notifications with mark-read, and your record summary.',
+        text: 'After sign-in, the patient dashboard shows a greeting, your next appointment with a date block, procedure, time, department, theatre and status, **Before your visit** and **After your visit** notes from your doctor, later upcoming appointments, past appointments, an **Online consultation** panel with a link to the dedicated consultation page (`/consultancy`) and recent requests, a **Your prescriptions** panel, notifications with mark-read, and your record summary.',
       },
       {
         type: 'heading',
@@ -200,7 +200,7 @@ export const recordPages: DocPage[] = [
           '**Upcoming visits** — later scheduled appointments.',
           '**Past visits** — completed or past appointments.',
           '**Visit record** — open `/patients/appointments/{id}` for the full reduced projection: procedure, date, start and end time, status, priority, department and theatre, before and after visit notes, the prescriptions for that visit, and a link back to the list.',
-          '**Online consultation** — start a remote consultation with a doctor in a specialist category, read the scheduled time, open the meeting link, or cancel an open request.',
+          '**Online consultation** — the dedicated page at `/consultancy`. Choose the problem area, choose an available doctor, describe the problem, discuss it in a message thread, read the scheduled time, open the meeting link, or cancel an open request.',
           '**Prescriptions** — read medicines, dosage, frequency, duration, timing note and advice, with the doctor and date.',
         ],
       },
@@ -221,7 +221,7 @@ export const recordPages: DocPage[] = [
           'No internal clinical notes, case notes, other patients, staff lists, equipment lists or audit records. Patients see only the notes and prescriptions their doctor shares with them.',
           'No patient registry or general schedule endpoints. The portal calls `/api/me/appointments`, `/api/me/instructions`, `/api/me/prescriptions`, `/api/me/consultancies` and `/api/me/doctors`, all scoped to the signed-in user id with no caller-supplied patient id.',
           'No name, email or phone editing and no appointment cancellation. Patients change their own password and appearance or privacy preferences in **Settings** (`/settings`). Password reset is also available through the forgot-password flow.',
-          'No free-text chat. A patient can request an online consultation and cancel it, but alerts are otherwise read and marked read; patients cannot create alerts.',
+          'No general chat with staff. A patient can write messages only inside an open online consultation discussion. Alerts are otherwise read and marked read; patients cannot create alerts.',
         ],
       },
       {
@@ -246,7 +246,7 @@ export const recordPages: DocPage[] = [
           },
           {
             title: 'Request an online consultation',
-            body: 'On the dashboard, open **Online consultation**, click **Request**, choose a specialist category, choose a doctor, write the reason and send. The doctor answers with a time and a meeting link, or declines. See [Patient notes, prescriptions & online consultation](/docs/patient-care).',
+            body: 'Open **Online consultation** in the sidebar (`/consultancy`), click **New request**, choose the problem area, choose an available doctor, describe the problem and send. Then discuss the problem with the doctor in the message thread. The doctor answers with a time and a meeting link, or declines. See [Patient notes, prescriptions & online consultation](/docs/patient-care).',
           },
         ],
       },

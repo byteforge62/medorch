@@ -338,6 +338,7 @@ const doctorPages: DocPage[] = [
           { title: 'Read the request', body: 'The panel shows the patient, reason, symptoms and preferred time.' },
           { title: 'Schedule or decline', body: 'Set the **Consultation time** and an optional **Meeting link**, then click **Schedule**. Click **Decline** to refuse a new request.' },
           { title: 'Complete or cancel', body: 'For a scheduled request, click **Mark completed** after the call, or **Cancel** if it will not happen.' },
+          { title: 'Reply to the patient', body: 'Click **Discussion** on a request to open the message thread, write a reply and click **Send**. Closed requests are read-only.' },
         ],
       },
       {
@@ -639,15 +640,16 @@ const patientPages: DocPage[] = [
       { type: 'heading', level: 2, text: 'Start an online consultation' },
       {
         type: 'paragraph',
-        text: 'Use an online consultation when you need advice and a hospital visit is not needed. The request starts from your dashboard.',
+        text: 'Use an online consultation when you need advice and a hospital visit is not needed. Open the dedicated **Online consultation** page from the sidebar (`/consultancy`).',
       },
       {
         type: 'steps',
         items: [
-          { title: 'Click Request', body: 'In the **Online consultation** panel, click **Request**.' },
-          { title: 'Choose a specialist category', body: 'Step 1 lists problem areas from the doctors\u2019 departments, for example Orthopaedics. Only categories with an available doctor are shown.' },
-          { title: 'Choose a doctor', body: 'Step 2 lists only the doctors in that category. It stays disabled until you choose a category.' },
+          { title: 'Open the consultation page', body: 'Click **Online consultation** in the sidebar (`/consultancy`), then click **New request**.' },
+          { title: 'Choose the problem area', body: 'Step 1 shows one card for each problem area, for example Orthopaedics, with the number of available doctors. Only areas with an available doctor are shown.' },
+          { title: 'Choose a doctor', body: 'Step 2 lists only the available doctors in that area. Click **Change problem area** to go back.' },
           { title: 'Describe the problem', body: 'Step 3 asks for the reason (required), optional symptoms and an optional preferred time. Click **Send request**.' },
+          { title: 'Discuss the problem', body: 'The request opens in **Consultation and discussion**. Write to the doctor in the **Problem discussion** thread and read the replies.' },
           { title: 'Wait for the reply', body: 'The request shows **Requested**. When the doctor sets a time, it changes to **Scheduled** and shows the time and a **Join video consultation** link when a link is present.' },
         ],
       },
@@ -824,7 +826,7 @@ const patientPages: DocPage[] = [
         rows: [
           ['Where are my doctor\u2019s notes?', 'On the dashboard for the next appointment, and on each visit record.'],
           ['Where are my prescriptions?', 'In **Your prescriptions** on the dashboard and on the linked visit record.'],
-          ['How do I request an online consultation?', 'On the dashboard, click **Request** in **Online consultation**, choose a category, choose a doctor and send the reason.'],
+          ['How do I request an online consultation?', 'Open **Online consultation** in the sidebar (`/consultancy`), click **New request**, choose the problem area, choose a doctor, describe the problem and send. Then discuss it in the message thread.'],
           ['Why can I not see a doctor?', 'The doctor may have paused online consultations. Try again later.'],
           ['Can I cancel an online consultation?', 'Yes, click **Cancel request** while the request is open.'],
           ['Can I change the theme?', 'Yes. Open **Settings** and choose Light, Dark or Device, then click **Save changes**.'],

@@ -412,6 +412,7 @@ export const ModelName = {
   Prescription: 'Prescription',
   PrescriptionItem: 'PrescriptionItem',
   OnlineConsultancy: 'OnlineConsultancy',
+  ConsultancyMessage: 'ConsultancyMessage',
   Alert: 'Alert',
   AuditLog: 'AuditLog',
   EmailVerificationToken: 'EmailVerificationToken',
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "doctorProfile" | "patient" | "department" | "oTRoom" | "equipment" | "schedule" | "scheduleStaff" | "scheduleConfirmation" | "scheduleEquipment" | "scheduleNote" | "patientInstruction" | "prescription" | "prescriptionItem" | "onlineConsultancy" | "alert" | "auditLog" | "emailVerificationToken" | "passwordResetToken" | "userPreference" | "verificationEmailRequest"
+    modelProps: "user" | "doctorProfile" | "patient" | "department" | "oTRoom" | "equipment" | "schedule" | "scheduleStaff" | "scheduleConfirmation" | "scheduleEquipment" | "scheduleNote" | "patientInstruction" | "prescription" | "prescriptionItem" | "onlineConsultancy" | "consultancyMessage" | "alert" | "auditLog" | "emailVerificationToken" | "passwordResetToken" | "userPreference" | "verificationEmailRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1547,6 +1548,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ConsultancyMessage: {
+      payload: Prisma.$ConsultancyMessagePayload<ExtArgs>
+      fields: Prisma.ConsultancyMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConsultancyMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConsultancyMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.ConsultancyMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConsultancyMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
+        }
+        findMany: {
+          args: Prisma.ConsultancyMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>[]
+        }
+        create: {
+          args: Prisma.ConsultancyMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
+        }
+        createMany: {
+          args: Prisma.ConsultancyMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ConsultancyMessageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>[]
+        }
+        delete: {
+          args: Prisma.ConsultancyMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
+        }
+        update: {
+          args: Prisma.ConsultancyMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.ConsultancyMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConsultancyMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConsultancyMessageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>[]
+        }
+        upsert: {
+          args: Prisma.ConsultancyMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsultancyMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.ConsultancyMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConsultancyMessage>
+        }
+        groupBy: {
+          args: Prisma.ConsultancyMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConsultancyMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConsultancyMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConsultancyMessageCountAggregateOutputType> | number
+        }
+      }
+    }
     Alert: {
       payload: Prisma.$AlertPayload<ExtArgs>
       fields: Prisma.AlertFieldRefs
@@ -2257,6 +2332,18 @@ export const OnlineConsultancyScalarFieldEnum = {
 export type OnlineConsultancyScalarFieldEnum = (typeof OnlineConsultancyScalarFieldEnum)[keyof typeof OnlineConsultancyScalarFieldEnum]
 
 
+export const ConsultancyMessageScalarFieldEnum = {
+  id: 'id',
+  consultancyId: 'consultancyId',
+  senderId: 'senderId',
+  senderRole: 'senderRole',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type ConsultancyMessageScalarFieldEnum = (typeof ConsultancyMessageScalarFieldEnum)[keyof typeof ConsultancyMessageScalarFieldEnum]
+
+
 export const AlertScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2837,6 +2924,7 @@ export type GlobalOmitConfig = {
   prescription?: Prisma.PrescriptionOmit
   prescriptionItem?: Prisma.PrescriptionItemOmit
   onlineConsultancy?: Prisma.OnlineConsultancyOmit
+  consultancyMessage?: Prisma.ConsultancyMessageOmit
   alert?: Prisma.AlertOmit
   auditLog?: Prisma.AuditLogOmit
   emailVerificationToken?: Prisma.EmailVerificationTokenOmit

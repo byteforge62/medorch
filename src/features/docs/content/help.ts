@@ -263,10 +263,11 @@ export const helpPages: DocPage[] = [
       {
         type: 'steps',
         items: [
-          { title: 'Open Online consultation', body: 'On the dashboard, click **Request** in the **Online consultation** panel.' },
-          { title: 'Pick a specialist category', body: 'Choose the problem area, for example Orthopaedics. The list shows available doctors only.' },
-          { title: 'Pick a doctor', body: 'Choose a doctor from that category.' },
-          { title: 'Send the request', body: 'Write the reason, optional symptoms and an optional preferred time, then click **Send request**.' },
+          { title: 'Open Online consultation', body: 'Click **Online consultation** in the sidebar (`/consultancy`), then click **New request**.' },
+          { title: 'Pick a problem area', body: 'Choose the problem area, for example Orthopaedics. The cards show available doctors only.' },
+          { title: 'Pick a doctor', body: 'Choose an available doctor from the filtered list.' },
+          { title: 'Describe and send the problem', body: 'Write the reason, optional symptoms and an optional preferred time, then click **Send request**.' },
+          { title: 'Discuss the problem', body: 'Use the **Problem discussion** thread on the consultation to send messages to the doctor and read replies.' },
         ],
       },
       {
@@ -300,7 +301,7 @@ export const helpPages: DocPage[] = [
       },
       {
         type: 'paragraph',
-        text: 'Yes. Click **Cancel request** on any open request in the **Online consultation** panel. A completed, declined or cancelled request cannot be changed again.',
+        text: 'Yes. Select the request on the consultation page (`/consultancy`), or find it in the **Online consultation** panel on the dashboard, and click **Cancel request**. A completed, declined or cancelled request cannot be changed again, and its discussion becomes read-only.',
       },
       {
         type: 'heading',

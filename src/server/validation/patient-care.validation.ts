@@ -56,6 +56,7 @@ export const updatePrescriptionStatusSchema = z.object({
 
 export const createConsultancyRequestSchema = z.object({
   doctorId: z.string().uuid(),
+  mode: z.enum(["ONLINE", "OFFLINE"]).optional(),
   reason: z.string().trim().min(3).max(1000),
   symptoms: z.string().trim().max(2000).nullable().optional(),
   preferredAt: z.coerce.date().nullable().optional(),
@@ -78,3 +79,11 @@ export type UpdateConsultancyInput = z.infer<typeof updateConsultancySchema>;
 export const updateConsultancyAvailabilitySchema = z.object({
   available: z.boolean(),
 });
+
+export const createConsultancyMessageSchema = z.object({
+  body: z.string().trim().min(1).max(2000),
+});
+
+export type CreateConsultancyMessageInput = z.infer<
+  typeof createConsultancyMessageSchema
+>;

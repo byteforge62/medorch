@@ -21,6 +21,7 @@ import {
   Warning,
 } from '@phosphor-icons/react';
 import { MetricCard } from '@/features/dashboard/components/cards';
+import { ConsultancyThread } from '@/features/consultancy/components/ConsultancyThread';
 import {
   SchedulePriorityBadge,
   ScheduleStatusBadge,
@@ -181,6 +182,7 @@ export function DoctorDashboard({ userName }: { userName: string }) {
   >(null);
   const [availabilitySaving, setAvailabilitySaving] = useState(false);
   const [consultSavingId, setConsultSavingId] = useState<string | null>(null);
+  const [consultThreadId, setConsultThreadId] = useState<string | null>(null);
   const [consultDraft, setConsultDraft] = useState<
     Record<string, { scheduledAt: string; meetingUrl: string }>
   >({});
@@ -933,6 +935,30 @@ export function DoctorDashboard({ userName }: { userName: string }) {
                       <VideoCamera size={12} aria-hidden="true" />
                       Meeting link
                     </a>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConsultThreadId((current) =>
+                        current === item.id ? null : item.id,
+                      )
+                    }
+                    aria-expanded={consultThreadId === item.id}
+                    className="text-primary mt-2 text-[11.5px] font-semibold hover:underline"
+                  >
+                    {consultThreadId === item.id
+                      ? 'Hide discussion'
+                      : 'Discussion'}
+                  </button>
+                  {consultThreadId === item.id ? (
+                    <div className="mt-2">
+                      <ConsultancyThread
+                        consultancyId={item.id}
+                        viewerRole="DOCTOR"
+                        closed={!open}
+                      />
+                    </div>
                   ) : null}
 
                   {open ? (

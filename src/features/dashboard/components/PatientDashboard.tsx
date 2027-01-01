@@ -12,7 +12,6 @@ import {
   ClockCounterClockwise,
   MapPin,
   Pill,
-  Plus,
   UserCircle,
   VideoCamera,
   XCircle,
@@ -141,13 +140,6 @@ type OnlineConsultancy = {
       department?: { name: string } | null;
     } | null;
   };
-};
-
-type PortalDoctor = {
-  userId: string;
-  name: string;
-  specialization: string | null;
-  department: string | null;
 };
 
 const CONSULTANCY_STATUS_LABEL: Record<ConsultancyStatus, string> = {
@@ -296,16 +288,7 @@ export function PatientDashboard({ userName }: { userName?: string }) {
   const [instructions, setInstructions] = useState<PatientInstruction[]>([]);
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [consultancies, setConsultancies] = useState<OnlineConsultancy[]>([]);
-  const [portalDoctors, setPortalDoctors] = useState<PortalDoctor[]>([]);
   const [careLoading, setCareLoading] = useState(true);
-  const [consultFormOpen, setConsultFormOpen] = useState(false);
-  const [consultCategory, setConsultCategory] = useState('');
-  const [consultDoctorId, setConsultDoctorId] = useState('');
-  const [consultReason, setConsultReason] = useState('');
-  const [consultSymptoms, setConsultSymptoms] = useState('');
-  const [consultPreferredAt, setConsultPreferredAt] = useState('');
-  const [consultSaving, setConsultSaving] = useState(false);
-  const [consultError, setConsultError] = useState('');
   const [busyConsultId, setBusyConsultId] = useState<string | null>(null);
 
   useAutoRefresh(() => setReloadKey((key) => key + 1));
@@ -385,19 +368,17 @@ export function PatientDashboard({ userName }: { userName?: string }) {
 
       // Care details load together; one failure keeps the others visible.
       try {
-        const [instructionData, prescriptionData, consultancyData, doctorData] =
+        const [instructionData, prescriptionData, consultancyData] =
           await Promise.all([
             apiClient.get<PatientInstruction[]>('/api/me/instructions'),
             apiClient.get<Prescription[]>('/api/me/prescriptions'),
             apiClient.get<OnlineConsultancy[]>('/api/me/consultancies'),
-            apiClient.get<PortalDoctor[]>('/api/me/doctors'),
           ]);
 
         if (!cancelled) {
           setInstructions(Array.isArray(instructionData) ? instructionData : []);
           setPrescriptions(Array.isArray(prescriptionData) ? prescriptionData : []);
           setConsultancies(Array.isArray(consultancyData) ? consultancyData : []);
-          setPortalDoctors(Array.isArray(doctorData) ? doctorData : []);
         }
       } catch {
         // Keep the last good care details on screen
@@ -418,53 +399,8 @@ export function PatientDashboard({ userName }: { userName?: string }) {
     return () => window.clearInterval(timer);
   }, []);
 
-  async function requestConsultancy() {
-    const reason = consultReason.trim();
-    if (!consultCategory || !consultDoctorId || reason.length < 3) {
-      setConsultError(
-        'Choose a specialist category, a doctor and the reason for the visit.',
-      );
-      return;
-    }
-
-    setConsultSaving(true);
-    setConsultError('');
-
-    try {
-      const created = await apiClient.post<OnlineConsultancy>(
-        '/api/me/consultancies',
-        {
-          doctorId: consultDoctorId,
-          reason,
-          symptoms: consultSymptoms.trim() || null,
-          preferredAt: consultPreferredAt
-            ? new Date(consultPreferredAt).toISOString()
-            : null,
-        },
-      );
-      setConsultancies((current) => [created, ...current]);
-      setConsultReason('');
-      setConsultSymptoms('');
-      setConsultPreferredAt('');
-      setConsultDoctorId('');
-      setConsultCategory('');
-      setConsultFormOpen(false);
-      toast.success('Online consultation requested.');
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Could not send the online consultation request.';
-      setConsultError(message);
-      toast.error(message);
-    } finally {
-      setConsultSaving(false);
-    }
-  }
-
   async function cancelConsultancy(id: string) {
     setBusyConsultId(id);
-    setConsultError('');
 
     try {
       const cancelled = await apiClient.patch<OnlineConsultancy>(
@@ -480,7 +416,6 @@ export function PatientDashboard({ userName }: { userName?: string }) {
         error instanceof Error
           ? error.message
           : 'Could not cancel the online consultation.';
-      setConsultError(message);
       toast.error(message);
     } finally {
       setBusyConsultId(null);
@@ -554,22 +489,6 @@ export function PatientDashboard({ userName }: { userName?: string }) {
   const activePrescriptions = prescriptions.filter(
     (item) => item.status === 'ACTIVE',
   );
-  // Group doctors by specialist category (their department), so the patient
-  // first picks the problem area and then sees only the doctors in it.
-  const doctorsByCategory = new Map<string, PortalDoctor[]>();
-  for (const doctor of portalDoctors) {
-    const category =
-      doctor.department || doctor.specialization || 'General medicine';
-    const list = doctorsByCategory.get(category) ?? [];
-    list.push(doctor);
-    doctorsByCategory.set(category, list);
-  }
-  const doctorCategories = [...doctorsByCategory.keys()].sort((a, b) =>
-    a.localeCompare(b),
-  );
-  const doctorsInCategory = consultCategory
-    ? (doctorsByCategory.get(consultCategory) ?? [])
-    : [];
   const displayName =
     patient?.name || userName || session?.user?.name || 'Patient';
   const email = session?.user?.email ?? null;
@@ -848,152 +767,24 @@ export function PatientDashboard({ userName }: { userName?: string }) {
                   needed.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setConsultFormOpen((open) => !open)}
+              <Link
+                href="/consultancy"
                 className="text-primary inline-flex shrink-0 items-center gap-1 text-[11.5px] font-semibold hover:underline"
               >
-                {consultFormOpen ? 'Close' : 'Request'}
-                {consultFormOpen ? null : (
-                  <Plus size={12} aria-hidden="true" />
-                )}
-              </button>
+                Open consultations
+                <ArrowRight size={12} aria-hidden="true" />
+              </Link>
             </div>
 
             <div className="panel mt-2.5 overflow-hidden">
-              {consultFormOpen ? (
-                <form
-                  className="space-y-3 border-b border-border px-4 py-4"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void requestConsultancy();
-                  }}
-                >
-                  <label className="block">
-                    <span className="text-ink-secondary mb-1.5 block text-[11.5px] font-semibold">
-                      1. What do you need help with?
-                    </span>
-                    <select
-                      value={consultCategory}
-                      onChange={(event) => {
-                        setConsultCategory(event.target.value);
-                        setConsultDoctorId('');
-                      }}
-                      disabled={consultSaving}
-                      className="control text-ink h-10 w-full px-3 text-[12.5px] outline-none"
-                      required
-                    >
-                      <option value="">Choose a specialist category</option>
-                      {doctorCategories.map((category) => (
-                        <option key={category} value={category}>
-                          {category} ({doctorsByCategory.get(category)?.length ?? 0})
-                        </option>
-                      ))}
-                    </select>
-                    <span className="text-ink-muted mt-1 block text-[11px]">
-                      {!careLoading && portalDoctors.length === 0
-                        ? 'No doctor is accepting online consultations right now. Please try again later.'
-                        : 'For example, choose Orthopaedics for bone or joint problems.'}
-                    </span>
-                  </label>
-                  <label className="block">
-                    <span className="text-ink-secondary mb-1.5 block text-[11.5px] font-semibold">
-                      2. Choose a doctor
-                    </span>
-                    <select
-                      value={consultDoctorId}
-                      onChange={(event) =>
-                        setConsultDoctorId(event.target.value)
-                      }
-                      disabled={consultSaving || !consultCategory}
-                      className="control text-ink h-10 w-full px-3 text-[12.5px] outline-none disabled:opacity-60"
-                      required
-                    >
-                      <option value="">
-                        {consultCategory
-                          ? 'Select a doctor'
-                          : 'Choose a category first'}
-                      </option>
-                      {doctorsInCategory.map((doctor) => (
-                        <option key={doctor.userId} value={doctor.userId}>
-                          {doctor.name}
-                          {doctor.specialization
-                            ? ` · ${doctor.specialization}`
-                            : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="text-ink-secondary mb-1.5 block text-[11.5px] font-semibold">
-                      3. Reason for the consultation
-                    </span>
-                    <textarea
-                      value={consultReason}
-                      onChange={(event) => setConsultReason(event.target.value)}
-                      rows={2}
-                      maxLength={1000}
-                      disabled={consultSaving}
-                      placeholder="What do you need help with?"
-                      className="control text-ink placeholder:text-ink-subtle h-auto min-h-16 w-full resize-y px-3 py-2 text-[12.5px] outline-none"
-                      required
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-ink-secondary mb-1.5 block text-[11.5px] font-semibold">
-                      Symptoms (optional)
-                    </span>
-                    <textarea
-                      value={consultSymptoms}
-                      onChange={(event) =>
-                        setConsultSymptoms(event.target.value)
-                      }
-                      rows={2}
-                      maxLength={2000}
-                      disabled={consultSaving}
-                      placeholder="Describe how you feel."
-                      className="control text-ink placeholder:text-ink-subtle h-auto min-h-16 w-full resize-y px-3 py-2 text-[12.5px] outline-none"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-ink-secondary mb-1.5 block text-[11.5px] font-semibold">
-                      Preferred time (optional)
-                    </span>
-                    <input
-                      type="datetime-local"
-                      value={consultPreferredAt}
-                      onChange={(event) =>
-                        setConsultPreferredAt(event.target.value)
-                      }
-                      disabled={consultSaving}
-                      className="control text-ink h-10 w-full px-3 text-[12px] outline-none"
-                    />
-                  </label>
-                  {consultError ? (
-                    <p role="alert" className="text-danger text-[11.5px]">
-                      {consultError}
-                    </p>
-                  ) : null}
-                  <div className="flex justify-end">
-                    <button
-                      type="submit"
-                      disabled={consultSaving}
-                      className="bg-primary hover:bg-primary-hover inline-flex items-center rounded-[var(--radius-control)] px-4 py-2 text-[12px] font-semibold text-white shadow-sm transition-colors disabled:opacity-60"
-                    >
-                      {consultSaving ? 'Sending…' : 'Send request'}
-                    </button>
-                  </div>
-                </form>
-              ) : null}
-
               {careLoading ? (
                 <div className="space-y-2 p-3">
                   <div className="bg-surface-muted h-11 animate-pulse rounded" />
                 </div>
               ) : consultancies.length === 0 ? (
                 <p className="text-foreground-muted px-3 py-5 text-center text-[12.5px]">
-                  No online consultations yet. Request one when you do not need
-                  to visit the hospital.
+                  No online consultations yet. Open the consultation page to
+                  start a request and discuss the problem.
                 </p>
               ) : (
                 <ul className="divide-border divide-y">

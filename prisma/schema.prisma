@@ -97,6 +97,11 @@ enum ConsultancyStatus {
   DECLINED
 }
 
+enum ConsultancyMode {
+  ONLINE
+  OFFLINE
+}
+
 enum AuditAction {
   CREATE
   UPDATE
@@ -138,6 +143,7 @@ model User {
   authoredInstructions PatientInstruction[] @relation("InstructionAuthor")
   issuedPrescriptions Prescription[]       @relation("PrescriptionDoctor")
   onlineConsultancies OnlineConsultancy[]  @relation("ConsultancyDoctor")
+  consultancyMessages ConsultancyMessage[]  @relation("ConsultancyMessageSender")
   alerts           Alert[]
   auditLogs        AuditLog[]
 
@@ -427,6 +433,7 @@ model OnlineConsultancy {
   id             String            @id @default(uuid())
   patientId      String
   doctorId       String
+  mode           ConsultancyMode   @default(ONLINE)
   reason         String
   symptoms       String?
   preferredAt    DateTime?
@@ -442,10 +449,28 @@ model OnlineConsultancy {
   patient       Patient        @relation(fields: [patientId], references: [id], onDelete: Cascade)
   doctor        User           @relation("ConsultancyDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
   prescriptions Prescription[] @relation("ConsultancyPrescriptions")
+  messages      ConsultancyMessage[]
 
   @@index([patientId])
   @@index([doctorId])
   @@index([status])
+}
+
+/// One message in the discussion between the patient and the doctor for an
+/// online consultation.
+model ConsultancyMessage {
+  id            String      @id @default(uuid())
+  consultancyId String
+  senderId      String
+  senderRole    UserRole
+  body          String
+  createdAt     DateTime    @default(now())
+
+  consultancy OnlineConsultancy @relation(fields: [consultancyId], references: [id], onDelete: Cascade)
+  sender      User              @relation("ConsultancyMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([consultancyId, createdAt])
+  @@index([senderId])
 }
 
 model Alert {

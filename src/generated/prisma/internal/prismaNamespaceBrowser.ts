@@ -66,6 +66,7 @@ export const ModelName = {
   Prescription: 'Prescription',
   PrescriptionItem: 'PrescriptionItem',
   OnlineConsultancy: 'OnlineConsultancy',
+  ConsultancyMessage: 'ConsultancyMessage',
   Alert: 'Alert',
   AuditLog: 'AuditLog',
   EmailVerificationToken: 'EmailVerificationToken',
@@ -315,6 +316,18 @@ export const OnlineConsultancyScalarFieldEnum = {
 } as const
 
 export type OnlineConsultancyScalarFieldEnum = (typeof OnlineConsultancyScalarFieldEnum)[keyof typeof OnlineConsultancyScalarFieldEnum]
+
+
+export const ConsultancyMessageScalarFieldEnum = {
+  id: 'id',
+  consultancyId: 'consultancyId',
+  senderId: 'senderId',
+  senderRole: 'senderRole',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type ConsultancyMessageScalarFieldEnum = (typeof ConsultancyMessageScalarFieldEnum)[keyof typeof ConsultancyMessageScalarFieldEnum]
 
 
 export const AlertScalarFieldEnum = {

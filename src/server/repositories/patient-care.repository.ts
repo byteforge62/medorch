@@ -65,6 +65,7 @@ const consultancySelect = {
   id: true,
   patientId: true,
   doctorId: true,
+  mode: true,
   reason: true,
   symptoms: true,
   preferredAt: true,
@@ -437,6 +438,7 @@ export async function createConsultancyRecord(data: {
   patientId: string;
   doctorId: string;
   actorUserId: string;
+  mode?: "ONLINE" | "OFFLINE";
   reason: string;
   symptoms?: string | null;
   preferredAt?: Date | null;
@@ -446,6 +448,7 @@ export async function createConsultancyRecord(data: {
       data: {
         patientId: data.patientId,
         doctorId: data.doctorId,
+        mode: data.mode ?? "ONLINE",
         reason: data.reason,
         symptoms: data.symptoms ?? null,
         preferredAt: data.preferredAt ?? null,
@@ -459,16 +462,68 @@ export async function createConsultancyRecord(data: {
         action: "CREATE",
         entity: "OnlineConsultancy",
         entityId: consultancy.id,
-        description: `Online consultation was requested for doctor ${data.doctorId}.`,
+        description: `${data.mode === "OFFLINE" ? "Hospital visit" : "Online consultation"} was requested for doctor ${data.doctorId}.`,
         metadata: {
           patientId: data.patientId,
           doctorId: data.doctorId,
+          mode: data.mode ?? "ONLINE",
         },
       },
       tx,
     );
 
     return consultancy;
+  });
+}
+
+export async function findConsultancyMessages(consultancyId: string) {
+  return prisma.consultancyMessage.findMany({
+    where: { consultancyId },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      consultancyId: true,
+      senderId: true,
+      senderRole: true,
+      body: true,
+      createdAt: true,
+      sender: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
+  });
+}
+
+export async function createConsultancyMessageRecord(data: {
+  consultancyId: string;
+  senderId: string;
+  senderRole: "ADMIN" | "DOCTOR" | "OT_STAFF" | "PATIENT";
+  body: string;
+}) {
+  return prisma.consultancyMessage.create({
+    data: {
+      consultancyId: data.consultancyId,
+      senderId: data.senderId,
+      senderRole: data.senderRole,
+      body: data.body,
+    },
+    select: {
+      id: true,
+      consultancyId: true,
+      senderId: true,
+      senderRole: true,
+      body: true,
+      createdAt: true,
+      sender: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
   });
 }
 
