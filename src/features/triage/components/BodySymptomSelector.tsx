@@ -4,6 +4,7 @@ import { useRef, useState, type MouseEvent } from 'react';
 
 export type BodyLayer = 'external' | 'internal';
 export type BodyGender = 'male' | 'female';
+export type BodyView = 'front' | 'back';
 
 type RegionInfo = {
   label: string;
@@ -123,7 +124,8 @@ export const BODY_REGIONS: Record<string, RegionInfo> = {
 
 type RegionShape = { slug: string; paths: string[] };
 
-const HEAD = 'M121 74 C121 38 136 22 155 22 C174 22 189 38 189 74 C189 100 175 116 155 116 C135 116 121 100 121 74 Z';
+const HEAD =
+  'M121 74 C121 38 136 22 155 22 C174 22 189 38 189 74 C189 100 175 116 155 116 C135 116 121 100 121 74 Z';
 
 const MALE_FRONT: RegionShape[] = [
   { slug: 'head_face', paths: [HEAD] },
@@ -136,7 +138,10 @@ const MALE_FRONT: RegionShape[] = [
       'M161 68 Q167 63 173 68 Q167 73 161 68 Z',
     ],
   },
-  { slug: 'throat_neck', paths: ['M143 112 L167 112 L169 140 Q155 147 141 140 Z'] },
+  {
+    slug: 'throat_neck',
+    paths: ['M143 112 L167 112 L169 140 Q155 147 141 140 Z'],
+  },
   {
     slug: 'shoulders',
     paths: [
@@ -144,9 +149,18 @@ const MALE_FRONT: RegionShape[] = [
       'M168 140 Q198 146 214 160 Q204 172 186 170 Q174 164 168 158 Z',
     ],
   },
-  { slug: 'chest', paths: ['M124 166 L186 166 L190 240 Q155 250 120 240 Z'] },
-  { slug: 'abdomen', paths: ['M120 240 Q155 250 190 240 L187 330 Q155 341 123 330 Z'] },
-  { slug: 'pelvis', paths: ['M123 330 Q155 341 187 330 L184 386 Q155 400 126 386 Z'] },
+  {
+    slug: 'chest',
+    paths: ['M124 166 L186 166 L190 240 Q155 250 120 240 Z'],
+  },
+  {
+    slug: 'abdomen',
+    paths: ['M120 240 Q155 250 190 240 L187 330 Q155 341 123 330 Z'],
+  },
+  {
+    slug: 'pelvis',
+    paths: ['M123 330 Q155 341 187 330 L184 386 Q155 400 126 386 Z'],
+  },
   {
     slug: 'upper_arms',
     paths: [
@@ -193,7 +207,10 @@ const MALE_BACK: RegionShape[] = [
       'M189 68 Q196 72 195 84 Q192 90 188 86 Q190 78 189 68 Z',
     ],
   },
-  { slug: 'throat_neck', paths: ['M143 112 L167 112 L169 140 Q155 147 141 140 Z'] },
+  {
+    slug: 'throat_neck',
+    paths: ['M143 112 L167 112 L169 140 Q155 147 141 140 Z'],
+  },
   {
     slug: 'shoulders',
     paths: [
@@ -204,11 +221,11 @@ const MALE_BACK: RegionShape[] = [
   { slug: 'upper_back', paths: ['M124 166 L186 166 L190 250 Q155 258 120 250 Z'] },
   { slug: 'lower_back', paths: ['M120 250 Q155 258 190 250 L187 340 Q155 348 123 340 Z'] },
   { slug: 'pelvis', paths: ['M123 340 Q155 348 187 340 L184 386 Q155 400 126 386 Z'] },
-  MALE_FRONT[6],
   MALE_FRONT[7],
   MALE_FRONT[8],
   MALE_FRONT[9],
   MALE_FRONT[10],
+  MALE_FRONT[11],
 ];
 
 const FEMALE_FRONT: RegionShape[] = [
@@ -222,7 +239,10 @@ const FEMALE_FRONT: RegionShape[] = [
       'M160 68 Q166 63 172 68 Q166 73 160 68 Z',
     ],
   },
-  { slug: 'throat_neck', paths: ['M145 112 L165 112 L167 140 Q155 146 143 140 Z'] },
+  {
+    slug: 'throat_neck',
+    paths: ['M145 112 L165 112 L167 140 Q155 146 143 140 Z'],
+  },
   {
     slug: 'shoulders',
     paths: [
@@ -326,42 +346,55 @@ const ORGANS: RegionShape[] = [
   },
 ];
 
-const ORGAN_TINT: Record<string, string> = {
-  head_neuro: '#e6c9dc',
-  chest_lungs: '#cfe0f5',
-  chest_heart: '#f2b8b8',
-  abdomen_liver: '#e6c8a8',
-  abdomen_stomach: '#f0d3b0',
-  abdomen_kidneys: '#d7c7ea',
-  pelvis_reproductive: '#f4c9d6',
-};
+const BODY_FILL = '#13243a';
+const BODY_STROKE = '#8fb0cf';
+const BODY_SELECTED = '#0ea5e9';
+const BODY_HOVER = '#164e63';
+const GLOW = '#67e8f9';
 
-const BODY_BASE = '#d9e1ec';
-const BODY_HOVER = '#b9cbe6';
-const BODY_INTERNAL = '#eef2f7';
-const SELECTED = 'var(--color-primary, #2563eb)';
+function renderRegionPaths(
+  region: RegionShape,
+  options: { organ?: boolean; dim?: boolean },
+  state: { selected: boolean; hover: boolean },
+) {
+  const { organ = false, dim = false } = options;
+  const { selected, hover } = state;
 
-function Hair({ gender }: { gender: BodyGender }) {
-  if (gender === 'female') {
-    return (
-      <path
-        d="M113 62 Q112 12 155 10 Q198 12 197 62 L201 152 Q186 130 183 96 Q181 40 155 36 Q129 40 127 96 Q124 130 109 152 Z"
-        fill="#475569"
-        opacity="0.85"
-        pointerEvents="none"
-        aria-hidden="true"
-      />
-    );
+  let fill: string;
+  let stroke: string;
+  let strokeWidth: number;
+  let opacity = 1;
+  let filter: string | undefined;
+
+  if (organ) {
+    fill = selected ? '#22d3ee' : hover ? '#38bdf8' : '#0ea5e9';
+    stroke = selected ? '#ecfeff' : '#7dd3fc';
+    strokeWidth = selected ? 1.8 : 1.2;
+    opacity = dim ? 0.34 : selected ? 0.95 : hover ? 0.8 : 0.62;
+    filter = selected || hover || !dim ? 'url(#organ-glow)' : undefined;
+  } else {
+    fill = selected ? BODY_SELECTED : hover ? BODY_HOVER : BODY_FILL;
+    stroke = selected || hover ? GLOW : BODY_STROKE;
+    strokeWidth = selected || hover ? 1.7 : 1.1;
+    opacity = dim ? 0.55 : 1;
+    filter = selected ? 'url(#region-glow)' : undefined;
   }
-  return (
+
+  return region.paths.map((d, index) => (
     <path
-      d="M125 60 Q129 22 155 20 Q181 22 185 60 Q169 40 155 40 Q141 40 125 60 Z"
-      fill="#475569"
-      opacity="0.85"
-      pointerEvents="none"
-      aria-hidden="true"
+      key={index}
+      d={d}
+      fill={fill}
+      fillOpacity={organ ? opacity : 1}
+      stroke={stroke}
+      strokeOpacity={organ ? Math.min(1, opacity + 0.25) : dim ? 0.5 : 0.78}
+      strokeWidth={strokeWidth}
+      strokeLinejoin="round"
+      vectorEffect="non-scaling-stroke"
+      filter={filter}
+      style={organ && dim ? { pointerEvents: 'none' } : undefined}
     />
-  );
+  ));
 }
 
 export function BodySymptomSelector({
@@ -371,22 +404,13 @@ export function BodySymptomSelector({
   selectedRegion: string | null;
   onSelectRegion: (slug: string | null) => void;
 }) {
-  const [gender, setGender] = useState<BodyGender>('male');
+  const [view, setView] = useState<BodyView>('front');
   const [layer, setLayer] = useState<BodyLayer>('external');
   const [hovered, setHovered] = useState<string | null>(null);
-  const [tip, setTip] = useState<{ x: number; y: number } | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; w: number } | null>(
+    null,
+  );
   const canvasRef = useRef<HTMLDivElement>(null);
-
-  const frontShapes =
-    gender === 'male' ? MALE_FRONT : FEMALE_FRONT;
-  const backShapes = gender === 'male' ? MALE_BACK : FEMALE_BACK;
-
-  function regionFill(slug: string, organ = false) {
-    if (selectedRegion === slug) return SELECTED;
-    if (hovered === slug) return BODY_HOVER;
-    if (organ) return ORGAN_TINT[slug] ?? '#e2e8f0';
-    return layer === 'internal' ? BODY_INTERNAL : BODY_BASE;
-  }
 
   function pick(slug: string) {
     onSelectRegion(selectedRegion === slug ? null : slug);
@@ -394,9 +418,18 @@ export function BodySymptomSelector({
 
   function changeLayer(next: BodyLayer) {
     setLayer(next);
+    if (next === 'internal') setView('front');
+    if (selectedRegion && BODY_REGIONS[selectedRegion]?.layer !== next) {
+      onSelectRegion(null);
+    }
+  }
+
+  function changeView(next: BodyView) {
+    setView(next);
     if (
+      next === 'back' &&
       selectedRegion &&
-      BODY_REGIONS[selectedRegion]?.layer !== next
+      BODY_REGIONS[selectedRegion]?.layer === 'internal'
     ) {
       onSelectRegion(null);
     }
@@ -408,21 +441,25 @@ export function BodySymptomSelector({
     setTip({
       x: event.clientX - rect.left,
       y: event.clientY - rect.top,
+      w: rect.width,
     });
   }
 
-  function renderRegions(
+  function renderFigureRegions(
     shapes: RegionShape[],
     interactive: boolean,
-    organ = false,
+    figureKey: string,
+    options: { organ?: boolean; dim?: boolean } = {},
   ) {
     return shapes.map((region) => {
       const info = BODY_REGIONS[region.slug];
       const selected = selectedRegion === region.slug;
+      const hover = interactive && hovered === region.slug;
       return (
         <g
-          key={region.slug}
-          data-region={region.slug}
+          key={`${figureKey}-${region.slug}`}
+          data-region={interactive ? region.slug : undefined}
+          data-figure={interactive ? figureKey : undefined}
           role={interactive ? 'button' : undefined}
           tabIndex={interactive ? 0 : undefined}
           aria-label={interactive ? info.label : undefined}
@@ -450,20 +487,69 @@ export function BodySymptomSelector({
           style={interactive ? undefined : { pointerEvents: 'none' }}
         >
           <title>{`${info.label}: ${info.hint}`}</title>
-          {region.paths.map((d, index) => (
-            <path
-              key={index}
-              d={d}
-              fill={regionFill(region.slug, organ)}
-              stroke="#ffffff"
-              strokeWidth={2}
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
+          {renderRegionPaths(region, options, { selected, hover })}
         </g>
       );
     });
+  }
+
+  function renderFigure(gender: BodyGender, offsetX: number) {
+    const isMale = gender === 'male';
+    const externalShapes =
+      view === 'front'
+        ? isMale
+          ? MALE_FRONT
+          : FEMALE_FRONT
+        : isMale
+          ? MALE_BACK
+          : FEMALE_BACK;
+
+    const externalInteractive = layer === 'external';
+    const organInteractive = layer === 'internal' && view === 'front';
+    const organDim = layer !== 'internal';
+
+    return (
+      <g transform={`translate(${offsetX},8)`}>
+        <g
+          style={{
+            pointerEvents: externalInteractive ? 'auto' : 'none',
+          }}
+        >
+          {renderFigureRegions(
+            externalShapes,
+            externalInteractive,
+            `${gender}-external`,
+            { dim: layer === 'internal' },
+          )}
+        </g>
+
+        {view === 'front' ? (
+          <g
+            style={{ pointerEvents: organInteractive ? 'auto' : 'none' }}
+            transform={
+              isMale ? undefined : 'translate(155 0) scale(0.88 1) translate(-155 0)'
+            }
+          >
+            {renderFigureRegions(
+              ORGANS,
+              organInteractive,
+              `${gender}-internal`,
+              { organ: true, dim: organDim },
+            )}
+          </g>
+        ) : null}
+
+        <text
+          x="155"
+          y="726"
+          textAnchor="middle"
+          className="fill-slate-400 text-[12px] font-semibold tracking-[0.04em] uppercase"
+          pointerEvents="none"
+        >
+          {isMale ? 'Male' : 'Female'} · {view}
+        </text>
+      </g>
+    );
   }
 
   const hoveredInfo = hovered ? BODY_REGIONS[hovered] : null;
@@ -473,17 +559,18 @@ export function BodySymptomSelector({
       <div className="flex flex-wrap items-center gap-2">
         <div
           role="group"
-          aria-label="Body type"
+          aria-label="Body view"
           className="border-border inline-flex overflow-hidden rounded-full border"
         >
-          {(['male', 'female'] as BodyGender[]).map((option) => (
+          {(['front', 'back'] as BodyView[]).map((option) => (
             <button
               key={option}
               type="button"
-              aria-pressed={gender === option}
-              onClick={() => setGender(option)}
-              className={`px-3 py-1.5 text-[11.5px] font-semibold capitalize transition-colors ${
-                gender === option
+              aria-pressed={view === option}
+              disabled={layer === 'internal' && option === 'back'}
+              onClick={() => changeView(option)}
+              className={`px-3 py-1.5 text-[11.5px] font-semibold capitalize transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                view === option
                   ? 'bg-primary text-white'
                   : 'text-ink-secondary hover:bg-surface-subtle'
               }`}
@@ -507,7 +594,7 @@ export function BodySymptomSelector({
                 : 'text-ink-secondary hover:bg-surface-subtle'
             }`}
           >
-            External
+            Body parts
           </button>
           <button
             type="button"
@@ -531,82 +618,79 @@ export function BodySymptomSelector({
           setTip(null);
           setHovered(null);
         }}
-        className="relative overflow-hidden rounded-[var(--radius-panel)] border border-[color:var(--color-border)] bg-[#f6f8fb]"
+        className="relative overflow-hidden rounded-[var(--radius-panel)] border border-white/10"
+        style={{
+          background:
+            'radial-gradient(120% 90% at 50% 0%, #14253d 0%, #0a1424 62%, #081120 100%)',
+        }}
       >
         <svg
           viewBox="0 0 660 740"
           role="img"
-          aria-label={`${gender === 'male' ? 'Male' : 'Female'} body map, ${layer === 'internal' ? 'internal organs' : 'external body'} layer`}
+          aria-label={`${view === 'front' ? 'Front' : 'Back'} view of male and female body map, ${
+            layer === 'internal' ? 'internal organs' : 'body parts'
+          }`}
           className="h-auto w-full select-none"
         >
-          {/* Front figure */}
-          <g transform="translate(10,8)">
-            <Hair gender={gender} />
-            <g style={{ pointerEvents: layer === 'external' ? 'auto' : 'none' }}>
-              {renderRegions(frontShapes, layer === 'external')}
-            </g>
-            {layer === 'internal'
-              ? renderRegions(ORGANS, true, true)
-              : null}
-          </g>
-          <text
-            x="165"
-            y="728"
-            textAnchor="middle"
-            className="fill-slate-500 text-[13px] font-semibold"
-          >
-            Front
-          </text>
-
-          {/* Back figure */}
-          <g transform="translate(340,8)">
-            <Hair gender={gender} />
-            <g
-              style={{
-                pointerEvents:
-                  layer === 'external' ? 'auto' : 'none',
-              }}
+          <defs>
+            <filter
+              id="organ-glow"
+              x="-60%"
+              y="-60%"
+              width="220%"
+              height="220%"
             >
-              {renderRegions(backShapes, layer === 'external')}
-            </g>
-          </g>
-          <text
-            x="495"
-            y="728"
-            textAnchor="middle"
-            className="fill-slate-500 text-[13px] font-semibold"
-          >
-            Back
-          </text>
+              <feGaussianBlur stdDeviation="4.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter
+              id="region-glow"
+              x="-40%"
+              y="-40%"
+              width="180%"
+              height="180%"
+            >
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          {renderFigure('male', 0)}
+          {renderFigure('female', 330)}
         </svg>
 
         {hoveredInfo && tip ? (
           <div
             role="tooltip"
             style={{
-              left: Math.min(Math.max(tip.x + 14, 8), 380),
+              left: Math.min(
+                Math.max(tip.x + 14, 8),
+                Math.max(8, tip.w - 230),
+              ),
               top: Math.max(tip.y - 46, 8),
             }}
-            className="pointer-events-none absolute z-10 max-w-[220px] rounded-[8px] bg-slate-900 px-2.5 py-1.5 text-white shadow-lg"
+            className="pointer-events-none absolute z-10 max-w-[220px] rounded-[8px] border border-cyan-400/30 bg-[#0b1b2e]/95 px-2.5 py-1.5 text-white shadow-[0_0_24px_rgba(34,211,238,0.18)]"
           >
-            <p className="text-[11.5px] font-semibold">
-              {hoveredInfo.label}
-            </p>
-            <p className="text-[10.5px] text-white/70">
-              {hoveredInfo.hint}
-            </p>
+            <p className="text-[11.5px] font-semibold">{hoveredInfo.label}</p>
+            <p className="text-[10.5px] text-cyan-100/70">{hoveredInfo.hint}</p>
           </div>
         ) : null}
       </div>
 
       {layer === 'internal' ? (
         <p className="text-ink-muted text-[11px]">
-          Organs are shown on the front view. Pick a body part from the
-          External layer for back pain.
+          Organs are shown on the front view. Pick Body parts for back pain.
         </p>
       ) : (
         <p className="text-ink-muted text-[11px]">
-          Click a body part on the front or back view.
+          Tap a body part on the male or female figure. Switch to Internal
+          organs to pick an organ.
         </p>
       )}
     </div>
