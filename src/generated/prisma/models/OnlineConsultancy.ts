@@ -39,6 +39,7 @@ export type OnlineConsultancyMinAggregateOutputType = {
   doctorResponse: string | null
   advice: string | null
   completedAt: Date | null
+  doctorLastReadAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -57,6 +58,7 @@ export type OnlineConsultancyMaxAggregateOutputType = {
   doctorResponse: string | null
   advice: string | null
   completedAt: Date | null
+  doctorLastReadAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -75,6 +77,7 @@ export type OnlineConsultancyCountAggregateOutputType = {
   doctorResponse: number
   advice: number
   completedAt: number
+  doctorLastReadAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -95,6 +98,7 @@ export type OnlineConsultancyMinAggregateInputType = {
   doctorResponse?: true
   advice?: true
   completedAt?: true
+  doctorLastReadAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -113,6 +117,7 @@ export type OnlineConsultancyMaxAggregateInputType = {
   doctorResponse?: true
   advice?: true
   completedAt?: true
+  doctorLastReadAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -131,6 +136,7 @@ export type OnlineConsultancyCountAggregateInputType = {
   doctorResponse?: true
   advice?: true
   completedAt?: true
+  doctorLastReadAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -222,6 +228,7 @@ export type OnlineConsultancyGroupByOutputType = {
   doctorResponse: string | null
   advice: string | null
   completedAt: Date | null
+  doctorLastReadAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: OnlineConsultancyCountAggregateOutputType | null
@@ -261,6 +268,7 @@ export type OnlineConsultancyWhereInput = {
   doctorResponse?: Prisma.StringNullableFilter<"OnlineConsultancy"> | string | null
   advice?: Prisma.StringNullableFilter<"OnlineConsultancy"> | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"OnlineConsultancy"> | Date | string | null
+  doctorLastReadAt?: Prisma.DateTimeNullableFilter<"OnlineConsultancy"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OnlineConsultancy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OnlineConsultancy"> | Date | string
   patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
@@ -283,6 +291,7 @@ export type OnlineConsultancyOrderByWithRelationInput = {
   doctorResponse?: Prisma.SortOrderInput | Prisma.SortOrder
   advice?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  doctorLastReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   patient?: Prisma.PatientOrderByWithRelationInput
@@ -308,6 +317,7 @@ export type OnlineConsultancyWhereUniqueInput = Prisma.AtLeast<{
   doctorResponse?: Prisma.StringNullableFilter<"OnlineConsultancy"> | string | null
   advice?: Prisma.StringNullableFilter<"OnlineConsultancy"> | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"OnlineConsultancy"> | Date | string | null
+  doctorLastReadAt?: Prisma.DateTimeNullableFilter<"OnlineConsultancy"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OnlineConsultancy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OnlineConsultancy"> | Date | string
   patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
@@ -330,6 +340,7 @@ export type OnlineConsultancyOrderByWithAggregationInput = {
   doctorResponse?: Prisma.SortOrderInput | Prisma.SortOrder
   advice?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  doctorLastReadAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OnlineConsultancyCountOrderByAggregateInput
@@ -354,6 +365,7 @@ export type OnlineConsultancyScalarWhereWithAggregatesInput = {
   doctorResponse?: Prisma.StringNullableWithAggregatesFilter<"OnlineConsultancy"> | string | null
   advice?: Prisma.StringNullableWithAggregatesFilter<"OnlineConsultancy"> | string | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OnlineConsultancy"> | Date | string | null
+  doctorLastReadAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OnlineConsultancy"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OnlineConsultancy"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"OnlineConsultancy"> | Date | string
 }
@@ -370,6 +382,7 @@ export type OnlineConsultancyCreateInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutConsultanciesInput
@@ -392,6 +405,7 @@ export type OnlineConsultancyUncheckedCreateInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutConsultancyInput
@@ -410,6 +424,7 @@ export type OnlineConsultancyUpdateInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutConsultanciesNestedInput
@@ -432,6 +447,7 @@ export type OnlineConsultancyUncheckedUpdateInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutConsultancyNestedInput
@@ -452,6 +468,7 @@ export type OnlineConsultancyCreateManyInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -468,6 +485,7 @@ export type OnlineConsultancyUpdateManyMutationInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -486,6 +504,7 @@ export type OnlineConsultancyUncheckedUpdateManyInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -519,6 +538,7 @@ export type OnlineConsultancyCountOrderByAggregateInput = {
   doctorResponse?: Prisma.SortOrder
   advice?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  doctorLastReadAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -537,6 +557,7 @@ export type OnlineConsultancyMaxOrderByAggregateInput = {
   doctorResponse?: Prisma.SortOrder
   advice?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  doctorLastReadAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -555,6 +576,7 @@ export type OnlineConsultancyMinOrderByAggregateInput = {
   doctorResponse?: Prisma.SortOrder
   advice?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  doctorLastReadAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -698,6 +720,7 @@ export type OnlineConsultancyCreateWithoutDoctorInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutConsultanciesInput
@@ -718,6 +741,7 @@ export type OnlineConsultancyUncheckedCreateWithoutDoctorInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutConsultancyInput
@@ -767,6 +791,7 @@ export type OnlineConsultancyScalarWhereInput = {
   doctorResponse?: Prisma.StringNullableFilter<"OnlineConsultancy"> | string | null
   advice?: Prisma.StringNullableFilter<"OnlineConsultancy"> | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"OnlineConsultancy"> | Date | string | null
+  doctorLastReadAt?: Prisma.DateTimeNullableFilter<"OnlineConsultancy"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OnlineConsultancy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OnlineConsultancy"> | Date | string
 }
@@ -783,6 +808,7 @@ export type OnlineConsultancyCreateWithoutPatientInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   doctor: Prisma.UserCreateNestedOneWithoutOnlineConsultanciesInput
@@ -803,6 +829,7 @@ export type OnlineConsultancyUncheckedCreateWithoutPatientInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutConsultancyInput
@@ -847,6 +874,7 @@ export type OnlineConsultancyCreateWithoutPrescriptionsInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutConsultanciesInput
@@ -868,6 +896,7 @@ export type OnlineConsultancyUncheckedCreateWithoutPrescriptionsInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.ConsultancyMessageUncheckedCreateNestedManyWithoutConsultancyInput
@@ -901,6 +930,7 @@ export type OnlineConsultancyUpdateWithoutPrescriptionsInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutConsultanciesNestedInput
@@ -922,6 +952,7 @@ export type OnlineConsultancyUncheckedUpdateWithoutPrescriptionsInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.ConsultancyMessageUncheckedUpdateManyWithoutConsultancyNestedInput
@@ -939,6 +970,7 @@ export type OnlineConsultancyCreateWithoutMessagesInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutConsultanciesInput
@@ -960,6 +992,7 @@ export type OnlineConsultancyUncheckedCreateWithoutMessagesInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutConsultancyInput
@@ -993,6 +1026,7 @@ export type OnlineConsultancyUpdateWithoutMessagesInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutConsultanciesNestedInput
@@ -1014,6 +1048,7 @@ export type OnlineConsultancyUncheckedUpdateWithoutMessagesInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutConsultancyNestedInput
@@ -1032,6 +1067,7 @@ export type OnlineConsultancyCreateManyDoctorInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1048,6 +1084,7 @@ export type OnlineConsultancyUpdateWithoutDoctorInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutConsultanciesNestedInput
@@ -1068,6 +1105,7 @@ export type OnlineConsultancyUncheckedUpdateWithoutDoctorInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutConsultancyNestedInput
@@ -1087,6 +1125,7 @@ export type OnlineConsultancyUncheckedUpdateManyWithoutDoctorInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1104,6 +1143,7 @@ export type OnlineConsultancyCreateManyPatientInput = {
   doctorResponse?: string | null
   advice?: string | null
   completedAt?: Date | string | null
+  doctorLastReadAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1120,6 +1160,7 @@ export type OnlineConsultancyUpdateWithoutPatientInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   doctor?: Prisma.UserUpdateOneRequiredWithoutOnlineConsultanciesNestedInput
@@ -1140,6 +1181,7 @@ export type OnlineConsultancyUncheckedUpdateWithoutPatientInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutConsultancyNestedInput
@@ -1159,6 +1201,7 @@ export type OnlineConsultancyUncheckedUpdateManyWithoutPatientInput = {
   doctorResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   advice?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  doctorLastReadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1217,6 +1260,7 @@ export type OnlineConsultancySelect<ExtArgs extends runtime.Types.Extensions.Int
   doctorResponse?: boolean
   advice?: boolean
   completedAt?: boolean
+  doctorLastReadAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
@@ -1240,6 +1284,7 @@ export type OnlineConsultancySelectCreateManyAndReturn<ExtArgs extends runtime.T
   doctorResponse?: boolean
   advice?: boolean
   completedAt?: boolean
+  doctorLastReadAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
@@ -1260,6 +1305,7 @@ export type OnlineConsultancySelectUpdateManyAndReturn<ExtArgs extends runtime.T
   doctorResponse?: boolean
   advice?: boolean
   completedAt?: boolean
+  doctorLastReadAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
@@ -1280,11 +1326,12 @@ export type OnlineConsultancySelectScalar = {
   doctorResponse?: boolean
   advice?: boolean
   completedAt?: boolean
+  doctorLastReadAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OnlineConsultancyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "doctorId" | "mode" | "reason" | "symptoms" | "preferredAt" | "scheduledAt" | "meetingUrl" | "status" | "doctorResponse" | "advice" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["onlineConsultancy"]>
+export type OnlineConsultancyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "patientId" | "doctorId" | "mode" | "reason" | "symptoms" | "preferredAt" | "scheduledAt" | "meetingUrl" | "status" | "doctorResponse" | "advice" | "completedAt" | "doctorLastReadAt" | "createdAt" | "updatedAt", ExtArgs["result"]["onlineConsultancy"]>
 export type OnlineConsultancyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   doctor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1323,6 +1370,7 @@ export type $OnlineConsultancyPayload<ExtArgs extends runtime.Types.Extensions.I
     doctorResponse: string | null
     advice: string | null
     completedAt: Date | null
+    doctorLastReadAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["onlineConsultancy"]>
@@ -1765,6 +1813,7 @@ export interface OnlineConsultancyFieldRefs {
   readonly doctorResponse: Prisma.FieldRef<"OnlineConsultancy", 'String'>
   readonly advice: Prisma.FieldRef<"OnlineConsultancy", 'String'>
   readonly completedAt: Prisma.FieldRef<"OnlineConsultancy", 'DateTime'>
+  readonly doctorLastReadAt: Prisma.FieldRef<"OnlineConsultancy", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"OnlineConsultancy", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"OnlineConsultancy", 'DateTime'>
 }

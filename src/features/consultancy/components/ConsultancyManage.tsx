@@ -28,6 +28,7 @@ type DoctorConsultancy = {
   doctorResponse: string | null;
   advice: string | null;
   createdAt: string;
+  unreadMessageCount?: number;
   patient: { id: string; patientCode: string; name: string };
 };
 
@@ -78,7 +79,14 @@ export function ConsultancyManage() {
           '/api/consultancies',
         );
         if (!cancelled) {
-          setConsultancies(Array.isArray(data) ? data : []);
+          const list = Array.isArray(data) ? data : [];
+          setConsultancies(list);
+          setThreadId(
+            (current) =>
+              current ??
+              list.find((item) => (item.unreadMessageCount ?? 0) > 0)?.id ??
+              null,
+          );
         }
       } catch {
         // Keep the last good list on screen
@@ -166,6 +174,11 @@ export function ConsultancyManage() {
     }
   }
 
+  const unreadTotal = consultancies.reduce(
+    (total, item) => total + (item.unreadMessageCount ?? 0),
+    0,
+  );
+
   return (
     <main className="space-y-6">
       <header className="dashboard-command bg-rail relative overflow-hidden rounded-[var(--radius-panel)] px-5 pt-5 pb-6 text-white sm:px-7 sm:pt-7 sm:pb-8">
@@ -234,6 +247,11 @@ export function ConsultancyManage() {
           <span className="text-ink-subtle font-mono text-[10px] tracking-[0.12em] uppercase">
             {consultancies.filter((item) => item.status === 'REQUESTED').length}{' '}
             pending
+            {unreadTotal > 0 ? (
+              <span className="text-danger ml-2">
+                {unreadTotal} unread {unreadTotal === 1 ? 'message' : 'messages'}
+              </span>
+            ) : null}
           </span>
         </div>
 
@@ -263,6 +281,7 @@ export function ConsultancyManage() {
               const open =
                 item.status === 'REQUESTED' || item.status === 'SCHEDULED';
               const isVisit = item.mode === 'OFFLINE';
+              const unread = item.unreadMessageCount ?? 0;
 
               return (
                 <li key={item.id} className="px-4 py-4 sm:px-5">
@@ -330,15 +349,28 @@ export function ConsultancyManage() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setThreadId((current) =>
-                        current === item.id ? null : item.id,
-                      )
-                    }
+                    onClick={() => {
+                      const opening = threadId !== item.id;
+                      setThreadId(opening ? item.id : null);
+                      if (opening && unread > 0) {
+                        setConsultancies((current) =>
+                          current.map((entry) =>
+                            entry.id === item.id
+                              ? { ...entry, unreadMessageCount: 0 }
+                              : entry,
+                          ),
+                        );
+                      }
+                    }}
                     aria-expanded={threadId === item.id}
-                    className="text-primary mt-2 text-[11.5px] font-semibold hover:underline"
+                    className="text-primary mt-2 inline-flex items-center gap-1.5 text-[11.5px] font-semibold hover:underline"
                   >
                     {threadId === item.id ? 'Hide discussion' : 'Discussion'}
+                    {unread > 0 ? (
+                      <span className="bg-danger rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        {unread > 9 ? '9+' : unread} new
+                      </span>
+                    ) : null}
                   </button>
                   {threadId === item.id ? (
                     <div className="mt-2">

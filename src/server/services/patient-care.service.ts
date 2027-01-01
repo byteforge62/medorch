@@ -13,11 +13,13 @@ import {
   findInstructionsForPatientUserId,
   findInstructionsForSchedule,
   findPatientByUserId,
+  findPatientMessageTimes,
   findPortalDoctors,
   findPrescriptionById,
   findPrescriptionsForPatientUserId,
   findPrescriptionsForSchedule,
   findScheduleCareContext,
+  markConsultancyReadByDoctor,
   setDoctorConsultancyAvailability,
   updateConsultancyRecord,
   updatePrescriptionStatusRecord,
@@ -273,9 +275,23 @@ export async function getPatientConsultancies(userId: string) {
 }
 
 export async function listConsultancies(actor: Actor) {
-  return findConsultancies(
+  const consultancies = await findConsultancies(
     actor.role === "ADMIN" ? undefined : { doctorId: actor.id },
   );
+  const messageTimes = await findPatientMessageTimes(
+    consultancies.map((item) => item.id),
+  );
+
+  return consultancies.map((item) => {
+    const unreadMessageCount = messageTimes.filter(
+      (message) =>
+        message.consultancyId === item.id &&
+        (!item.doctorLastReadAt ||
+          message.createdAt.getTime() > item.doctorLastReadAt.getTime()),
+    ).length;
+
+    return { ...item, unreadMessageCount };
+  });
 }
 
 export async function updateOnlineConsultancy(
@@ -444,7 +460,13 @@ export async function getConsultancyMessages(
     throw new Error("CONSULTANCY_FORBIDDEN");
   }
 
-  return findConsultancyMessages(consultancyId);
+  const messages = await findConsultancyMessages(consultancyId);
+
+  if (actor.role === "DOCTOR") {
+    await markConsultancyReadByDoctor(consultancyId, actor.id);
+  }
+
+  return messages;
 }
 
 export async function sendConsultancyMessage(

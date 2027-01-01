@@ -75,6 +75,7 @@ const consultancySelect = {
   doctorResponse: true,
   advice: true,
   completedAt: true,
+  doctorLastReadAt: true,
   createdAt: true,
   updatedAt: true,
   doctor: {
@@ -473,6 +474,25 @@ export async function createConsultancyRecord(data: {
     );
 
     return consultancy;
+  });
+}
+
+export async function findPatientMessageTimes(consultancyIds: string[]) {
+  if (consultancyIds.length === 0) return [];
+
+  return prisma.consultancyMessage.findMany({
+    where: { consultancyId: { in: consultancyIds }, senderRole: "PATIENT" },
+    select: { consultancyId: true, createdAt: true },
+  });
+}
+
+export async function markConsultancyReadByDoctor(
+  consultancyId: string,
+  doctorId: string,
+) {
+  await prisma.onlineConsultancy.updateMany({
+    where: { id: consultancyId, doctorId },
+    data: { doctorLastReadAt: new Date() },
   });
 }
 

@@ -443,6 +443,7 @@ model OnlineConsultancy {
   doctorResponse String?
   advice         String?
   completedAt    DateTime?
+  doctorLastReadAt DateTime?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 

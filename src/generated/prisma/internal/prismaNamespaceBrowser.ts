@@ -312,6 +312,7 @@ export const OnlineConsultancyScalarFieldEnum = {
   doctorResponse: 'doctorResponse',
   advice: 'advice',
   completedAt: 'completedAt',
+  doctorLastReadAt: 'doctorLastReadAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
